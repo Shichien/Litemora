@@ -1,0 +1,590 @@
+diff --git a/crates/redstone-java-26/src/rules.rs b/crates/redstone-java-26/src/rules.rs
+index b239f35..6fef23f 100644
+--- a/crates/redstone-java-26/src/rules.rs
++++ b/crates/redstone-java-26/src/rules.rs
+@@ -24,6 +24,7 @@ mod armor_stand;
+ mod bubble_column;
+ mod comparator;
+ mod consumer;
++mod falling;
+ mod inventory;
+ mod item;
+ mod observer;
+@@ -175,6 +176,9 @@ impl Java26Rules {
+             );
+             self.block_signal_cache.clear();
+         }
++        if changed && self.state(old)?.kind != self.state(state)?.kind {
++            self.schedule_falling(ctx, pos, self.state(state)?);
++        }
+         Ok(old)
+     }
+ 
+@@ -1944,6 +1948,7 @@ impl BlockRules for Java26Rules {
+         if bubble_column::can_occupy(&state) {
+             return self.update_bubble_column(ctx, tick.pos, &state);
+         }
++        if falling::kind(state_id) != 0 { return self.tick_falling_block(ctx, tick.pos, &state); }
+         match state.behavior {
+             BlockBehavior::Button { .. } => {
+                 if state.bool_property("powered") {
+@@ -2135,6 +2140,10 @@ impl BlockRules for Java26Rules {
+         task: DeferredRuleTask,
+     ) -> Result<(), RulesError> {
+         match task.kind {
++            falling::TICK_FALLING_ENTITY => {
++                let id = EntityId((task.param_a as u32 as u64) | ((task.param_b as u32 as u64) << 32));
++                self.tick_falling_entity(ctx, id)?;
++            }
+             piston::CONTINUE_PISTON_RETRACTION => {
+                 let state_id = ctx.world.get_block(task.pos);
+                 let state = self.state(state_id)?;
+@@ -2379,6 +2388,12 @@ impl Java26Rules {
+             }
+             match kind.as_deref() {
+                 Some("minecraft:armor_stand") => self.tick_armor_stand(ctx, id)?,
++                Some("minecraft:falling_block") => ctx.run_rule_task_after_neighbors(DeferredRuleTask {
++                    kind: falling::TICK_FALLING_ENTITY,
++                    pos: BlockPos::ZERO,
++                    param_a: id.0 as u32 as i32,
++                    param_b: (id.0 >> 32) as u32 as i32,
++                }),
+                 Some("minecraft:item") => {
+                     let Some(fields) = ctx.world.entity_fields_mut(id) else {
+                         continue;
+diff --git a/crates/redstone-java-26/src/rules/shape.rs b/crates/redstone-java-26/src/rules/shape.rs
+index 8d25540..28d75ac 100644
+--- a/crates/redstone-java-26/src/rules/shape.rs
++++ b/crates/redstone-java-26/src/rules/shape.rs
+@@ -160,6 +160,9 @@ impl Java26Rules {
+             self.set_block(ctx, pos, air, "shape_support_initialize")?;
+             return Ok(air);
+         }
++        if super::falling::kind(state_id) != 0 {
++            return self.falling_shape(ctx, pos, &state);
++        }
+         let Some(family) = shape_family(&state.name) else {
+             return Ok(state_id);
+         };
+diff --git a/docs/impl.md b/docs/impl.md
+index a205ed3..17c6dfc 100644
+--- a/docs/impl.md
++++ b/docs/impl.md
+@@ -456,3 +456,14 @@ wire 有序传播使用 `Compiled`, `Interpreted` 和 `FellBack` 三种内部结
+ 默认矿车运动按车身接触、朝向及车种交换水平速度。动力矿车可推运输矿车。盔甲架能下落，穿过绊线，落在压力板上，并推动贴近的普通矿车。实体检测使用独立于方块碰撞形状的检测区域，探测铁轨与它的比较器读取相同的车身。测重压力板间隔 10 游戏刻重新称重。盔甲架使用存档里的 Small、Marker 和 NoGravity 标志。漏斗矿车能恢复保存的 Enabled 开关。
+ 
+ 灵魂沙或岩浆块上方的水源在 20 游戏刻后生成气泡柱。气泡柱在底座变化后 5 刻重新检查。连续水源上方的盔甲架随气泡柱升降，流动水和实体方块会截断柱体。对应规则在 Java 26.1.2 的 AbstractMinecart、OldMinecartBehavior、ArmorStand、LivingEntity、LiquidBlock、BubbleColumnBlock 与三类检测方块中核对。原生回归测试位于 crates/redstone-java-26/tests/entity_devices.rs。
++
++
++## 下落方块
++
++Java 26.1.2 的重力方块使用官方状态表生成的类型、流体、可替换和混凝土转换数据。支持沙子、红沙、沙砾、16 色混凝土粉末、三级铁砧、龙蛋、可疑沙子/沙砾、脚手架，以及失去支撑的滴水石锥。
++
++下落先经过计划刻，再以 0.04 重力、0.98 阻尼和 0.98 方块宽高进行连续体素形状碰撞；落位通知邻居并更新形状。每个下落实体的更新及邻居反应完成后才处理下一个，避免同刻多颗沙子落位被合并。粉末支持水中凝固，脚手架区分失去支撑破坏与 distance=7 下落，可疑方块落地摔碎。跌落铁砧和滴水石尖端执行落地伤害，铁砧保留原版磨损概率，龙蛋采用五刻延迟。
++
++27 类方块、35 个独立场景与官方 GameTest 对照 80 刻。覆盖整块、半砖、火把、水、堆叠、粉末凝固、必然磨损的高落差铁砧、脚手架和滴水石锥。5×5 瞬时门修复后的门板和电路状态与官方一致；另有独立的音符盒音色状态差异。
++
++下落实体参与模拟，Litemora 当前回放仍只显示方块变化，不绘制空中实体。未增加流体传播、滴水石生长/滴水或龙蛋传送等独立机制。实体自身随机数不与原客户端共享种子，概率事件按原版概率执行，不保证逐次随机结果相同。
+diff --git a/crates/redstone-java-26/src/rules/falling.rs b/crates/redstone-java-26/src/rules/falling.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/redstone-java-26/src/rules/falling.rs
+@@ -0,0 +1,498 @@
++//! Vanilla FallingBlock/BrushableBlock/ScaffoldingBlock lifecycle and falling entities.
++use super::physics::{Bounds, flag, motion, set_motion, swept_entity};
++use super::*;
++use crate::StateResolver;
++use redstone_core::EntityData;
++use serde::Deserialize;
++use serde_json::{Value, json};
++use std::sync::LazyLock;
++
++pub(super) const TICK_FALLING_ENTITY: &str = "tick_falling_entity";
++
++#[derive(Deserialize)]
++// kinds: 0 static, 1 sand/gravel, 2 powder, 3 anvil, 4 dragon egg,
++// 5 brushable (breaks on landing), 6 scaffolding, 7 pointed dripstone.
++struct FallingData {
++    flags: Vec<u8>,
++    fluids: Vec<u32>,
++    kinds: Vec<u8>,
++    concrete: Vec<i32>,
++}
++static DATA: LazyLock<FallingData> = LazyLock::new(|| {
++    serde_json::from_str(include_str!("../../data/26.1.2/falling.json"))
++        .expect("official falling block data")
++});
++pub(super) fn kind(id: BlockStateId) -> u8 {
++    DATA.kinds[id.0 as usize]
++}
++fn flags(id: BlockStateId) -> u8 {
++    DATA.flags[id.0 as usize]
++}
++fn free(world: &SparseWorld, pos: BlockPos) -> bool {
++    flags(world.get_block(pos)) & 1 != 0
++}
++fn water(world: &SparseWorld, pos: BlockPos) -> bool {
++    flags(world.get_block(pos)) & 4 != 0
++}
++fn drop_item(ctx: &mut EventContext<'_>, position: [f64; 3], name: &str) {
++    ctx.world.spawn_entity(EntityData {
++        kind: "minecraft:item".into(),
++        position,
++        fields: BTreeMap::from([
++            ("item_id".into(), json!(name)),
++            ("item_count".into(), json!(1)),
++            ("age".into(), json!(0)),
++            ("pickup_delay".into(), json!(10)),
++        ]),
++    });
++}
++impl Java26Rules {
++    pub(super) fn schedule_falling(
++        &self,
++        ctx: &mut EventContext<'_>,
++        pos: BlockPos,
++        state: &StateDefinition,
++    ) {
++        let k = kind(state.id);
++        if k == 7 && self.dripstone_supported(ctx.world, pos, state) {
++            return;
++        }
++        if k != 0 && !ctx.has_scheduled_tick(pos, state.kind) {
++            ctx.schedule_tick(
++                pos,
++                state.kind,
++                if k == 4 {
++                    5
++                } else if k == 6 || k == 7 && state.property("vertical_direction") == Some("up") {
++                    1
++                } else {
++                    2
++                },
++                TickPriority::Normal,
++            );
++        }
++    }
++    fn dripstone_supported(
++        &self,
++        world: &SparseWorld,
++        pos: BlockPos,
++        state: &StateDefinition,
++    ) -> bool {
++        let direction = if state.property("vertical_direction") == Some("up") {
++            Direction::Up
++        } else {
++            Direction::Down
++        };
++        self.state(world.get_block(pos.relative(direction.opposite())))
++            .is_ok_and(|support| {
++                support.supports(direction, crate::SupportType::Full)
++                    || kind(support.id) == 7
++                        && support.property("vertical_direction")
++                            == state.property("vertical_direction")
++            })
++    }
++    fn scaffold_distance(&self, world: &SparseWorld, pos: BlockPos) -> Result<i32, RulesError> {
++        let below = self.state(world.get_block(pos.relative(Direction::Down)))?;
++        let mut distance = if kind(below.id) == 6 {
++            below.int_property("distance").unwrap_or(7)
++        } else if below.supports(Direction::Up, crate::SupportType::Full) {
++            0
++        } else {
++            7
++        };
++        for direction in [
++            Direction::North,
++            Direction::South,
++            Direction::West,
++            Direction::East,
++        ] {
++            let neighbor = self.state(world.get_block(pos.relative(direction)))?;
++            if kind(neighbor.id) == 6 {
++                distance = distance.min(neighbor.int_property("distance").unwrap_or(7) + 1);
++            }
++        }
++        Ok(distance)
++    }
++    fn powder_touches_water(&self, world: &SparseWorld, pos: BlockPos) -> Result<bool, RulesError> {
++        for direction in Direction::UPDATE_ORDER {
++            if direction == Direction::Down {
++                continue;
++            }
++            let adjacent = self.state(world.get_block(pos.relative(direction)))?;
++            if flags(adjacent.id) & 4 != 0
++                && !adjacent.supports(direction.opposite(), crate::SupportType::Full)
++            {
++                return Ok(true);
++            }
++        }
++        Ok(false)
++    }
++    pub(super) fn falling_shape(
++        &mut self,
++        ctx: &mut EventContext<'_>,
++        pos: BlockPos,
++        state: &StateDefinition,
++    ) -> Result<BlockStateId, RulesError> {
++        if kind(state.id) == 2 && self.powder_touches_water(ctx.world, pos)? {
++            let solid = BlockStateId(DATA.concrete[state.id.0 as usize] as u32);
++            self.registry
++                .resolve_state_id(solid)
++                .map_err(|e| RulesError::Message(e.to_string()))?;
++            self.set_state_and_notify(ctx, pos, solid, "concrete_harden", None)?;
++            return Ok(solid);
++        }
++        self.schedule_falling(ctx, pos, state);
++        Ok(state.id)
++    }
++    pub(super) fn tick_falling_block(
++        &mut self,
++        ctx: &mut EventContext<'_>,
++        pos: BlockPos,
++        state: &StateDefinition,
++    ) -> Result<(), RulesError> {
++        let k = kind(state.id);
++        let mut id = state.id;
++        if k == 7 {
++            if state.property("vertical_direction") == Some("up") {
++                if !self.dripstone_supported(ctx.world, pos, state) {
++                    self.set_state_and_notify(
++                        ctx,
++                        pos,
++                        self.registry.air_state(),
++                        "dripstone_break",
++                        None,
++                    )?;
++                    drop_item(
++                        ctx,
++                        [pos.x as f64 + 0.5, pos.y as f64 + 0.5, pos.z as f64 + 0.5],
++                        &state.name,
++                    );
++                }
++                return Ok(());
++            }
++            let mut fall_pos = pos;
++            loop {
++                let falling = self.state(ctx.world.get_block(fall_pos))?.clone();
++                if kind(falling.id) != 7 || falling.property("vertical_direction") != Some("down") {
++                    break;
++                }
++                let tip = matches!(falling.property("thickness"), Some("tip" | "tip_merge"));
++                self.spawn_falling_block(
++                    ctx,
++                    fall_pos,
++                    &falling,
++                    falling.id,
++                    if tip {
++                        (1 + pos.y - fall_pos.y).max(6) as f64
++                    } else {
++                        0.0
++                    },
++                )?;
++                if tip {
++                    break;
++                }
++                fall_pos = fall_pos.relative(Direction::Down);
++            }
++            return Ok(());
++        }
++        if k == 6 {
++            let distance = self.scaffold_distance(ctx.world, pos)?;
++            id = self.changed_state(id, "distance", distance.to_string())?;
++            let bottom =
++                distance > 0 && kind(ctx.world.get_block(pos.relative(Direction::Down))) != 6;
++            id = self.changed_state(id, "bottom", bottom.to_string())?;
++            if distance < 7 {
++                self.set_state_and_notify(ctx, pos, id, "scaffolding_distance", None)?;
++                return Ok(());
++            }
++            if state.int_property("distance") != Some(7) {
++                self.set_state_and_notify(
++                    ctx,
++                    pos,
++                    self.registry.air_state(),
++                    "scaffolding_break",
++                    None,
++                )?;
++                drop_item(
++                    ctx,
++                    [pos.x as f64 + 0.5, pos.y as f64 + 0.5, pos.z as f64 + 0.5],
++                    &state.name,
++                );
++                return Ok(());
++            }
++        } else if pos.y < -64 || !free(ctx.world, pos.relative(Direction::Down)) {
++            return Ok(());
++        }
++        self.spawn_falling_block(ctx, pos, state, id, if k == 3 { 2.0 } else { 0.0 })
++    }
++    fn spawn_falling_block(
++        &mut self,
++        ctx: &mut EventContext<'_>,
++        pos: BlockPos,
++        state: &StateDefinition,
++        mut id: BlockStateId,
++        damage: f64,
++    ) -> Result<(), RulesError> {
++        let k = kind(state.id);
++        if state.property("waterlogged").is_some() {
++            id = self.changed_state(id, "waterlogged", "false")?;
++        }
++        let fluid = BlockStateId(DATA.fluids[state.id.0 as usize]);
++        self.registry
++            .resolve_state_id(fluid)
++            .map_err(|e| RulesError::Message(e.to_string()))?;
++        self.set_state_and_notify(ctx, pos, fluid, "falling_block_start", None)?;
++        ctx.world.spawn_entity(EntityData {
++            kind: "minecraft:falling_block".into(),
++            position: [pos.x as f64 + 0.5, pos.y as f64, pos.z as f64 + 0.5],
++            fields: BTreeMap::from([
++                ("block_state_id".into(), json!(id.0)),
++                ("Time".into(), json!(0)),
++                ("Motion".into(), json!([0.0, 0.0, 0.0])),
++                ("cancel_drop".into(), json!(k == 5)),
++                ("DropItem".into(), json!(k != 5)),
++                ("FallDistance".into(), json!(0.0)),
++                ("HurtEntities".into(), json!(damage > 0.0)),
++                ("FallHurtAmount".into(), json!(damage)),
++                ("FallHurtMax".into(), json!(40)),
++            ]),
++        });
++        Ok(())
++    }
++    fn falling_state(&mut self, entity: &EntityData) -> Result<BlockStateId, RulesError> {
++        if let Some(id) = entity.fields.get("block_state_id").and_then(Value::as_u64) {
++            return Ok(BlockStateId(id as u32));
++        }
++        let data = entity
++            .fields
++            .get("BlockState")
++            .ok_or_else(|| RulesError::Message("falling_block missing BlockState".into()))?;
++        let name = data
++            .get("Name")
++            .and_then(Value::as_str)
++            .ok_or_else(|| RulesError::Message("falling_block missing block name".into()))?;
++        let props = data
++            .get("Properties")
++            .and_then(Value::as_object)
++            .map(|p| {
++                p.iter()
++                    .map(|(k, v)| (k.clone(), v.as_str().unwrap_or("").to_owned()))
++                    .collect()
++            })
++            .unwrap_or_default();
++        self.registry
++            .resolve_state(name, &props)
++            .map_err(|e| RulesError::Message(e.to_string()))
++    }
++    pub(super) fn tick_falling_entity(
++        &mut self,
++        ctx: &mut EventContext<'_>,
++        id: EntityId,
++    ) -> Result<(), RulesError> {
++        let Some(entity) = ctx.world.entity(id).cloned() else {
++            return Ok(());
++        };
++        let mut state_id = self.falling_state(&entity)?;
++        if state_id == self.registry.air_state() {
++            ctx.world.remove_entity(id);
++            return Ok(());
++        }
++        let k = kind(state_id);
++        let mut velocity = motion(&entity);
++        if !flag(&entity, "NoGravity") {
++            velocity[1] -= 0.04;
++        }
++        let (point, clipped) = swept_entity(
++            ctx.world,
++            entity.position,
++            velocity,
++            f64::from(0.98_f32),
++            f64::from(0.98_f32),
++        );
++        ctx.world.move_entity(id, point);
++        let mut pos = entity_block_pos(point);
++        let grounded = clipped[1] && velocity[1] < 0.0;
++        let time = entity
++            .fields
++            .get("Time")
++            .and_then(Value::as_i64)
++            .unwrap_or(0)
++            + 1;
++        let distance = entity
++            .fields
++            .get("FallDistance")
++            .and_then(Value::as_f64)
++            .unwrap_or(0.0)
++            + (entity.position[1] - point[1]).max(0.0);
++        {
++            let fields = ctx.world.entity_fields_mut(id).unwrap();
++            fields.insert("Time".into(), json!(time));
++            fields.insert(
++                "FallDistance".into(),
++                json!(if grounded { 0.0 } else { distance }),
++            );
++            fields.insert("OnGround".into(), json!(grounded));
++        }
++        let mut wet = k == 2 && water(ctx.world, pos);
++        // A fast powder entity must not tunnel through a source-water cell.
++        if k == 2 && velocity.iter().map(|v| v * v).sum::<f64>() > 1.0 && !wet {
++            // Traverse every crossed voxel boundary (no distance-based sampling).
++            let start = entity.position;
++            let delta: [f64; 3] = std::array::from_fn(|axis| point[axis] - start[axis]);
++            let mut cell = entity_block_pos(start);
++            let coords = [cell.x, cell.y, cell.z];
++            let mut next: [f64; 3] = std::array::from_fn(|axis| {
++                if delta[axis] > 0.0 {
++                    (coords[axis] as f64 + 1.0 - start[axis]) / delta[axis]
++                } else if delta[axis] < 0.0 {
++                    (coords[axis] as f64 - start[axis]) / delta[axis]
++                } else {
++                    f64::INFINITY
++                }
++            });
++            loop {
++                let axis = if next[0] < next[1] && next[0] < next[2] {
++                    0
++                } else if next[1] < next[2] {
++                    1
++                } else {
++                    2
++                };
++                if next[axis] > 1.0 {
++                    break;
++                }
++                let step = if delta[axis] > 0.0 { 1 } else { -1 };
++                match axis {
++                    0 => cell.x += step,
++                    1 => cell.y += step,
++                    _ => cell.z += step,
++                }
++                next[axis] += 1.0 / delta[axis].abs();
++                if flags(ctx.world.get_block(cell)) & 8 != 0 {
++                    pos = cell;
++                    wet = true;
++                    break;
++                }
++            }
++        }
++        let expired = time > 600 || time > 100 && (pos.y <= -64 || pos.y > 319);
++        let mut cancelled = flag(&entity, "cancel_drop");
++        if grounded && flag(&entity, "HurtEntities") {
++            let fall = (distance - 1.0).ceil();
++            if fall >= 0.0 {
++                let amount = entity
++                    .fields
++                    .get("FallHurtAmount")
++                    .and_then(Value::as_f64)
++                    .unwrap_or(0.0);
++                let cap = entity
++                    .fields
++                    .get("FallHurtMax")
++                    .and_then(Value::as_f64)
++                    .unwrap_or(40.0);
++                let damage = (fall * amount).floor().min(cap);
++                let hit = Bounds::entity(ctx.world.entity(id).unwrap())
++                    .entities(ctx.world)
++                    .filter(|(other, e)| *other != id && e.fields.contains_key("Health"))
++                    .map(|(other, _)| other)
++                    .collect::<Vec<_>>();
++                for other in hit {
++                    let fields = ctx.world.entity_fields_mut(other).unwrap();
++                    let health = fields.get("Health").and_then(Value::as_f64).unwrap_or(20.0);
++                    fields.insert("Health".into(), json!((health - damage).max(0.0)));
++                }
++                if k == 3
++                    && damage > 0.0
++                    && f64::from(ctx.random_bounded(1 << 24)) / ((1 << 24) as f64)
++                        < 0.05 + fall * 0.05
++                {
++                    let state = self.state(state_id)?.clone();
++                    let next = match state.name.as_ref() {
++                        "minecraft:anvil" => Some("minecraft:chipped_anvil"),
++                        "minecraft:chipped_anvil" => Some("minecraft:damaged_anvil"),
++                        _ => None,
++                    };
++                    if let Some(name) = next {
++                        state_id = self
++                            .registry
++                            .resolve_state(name, &state.properties)
++                            .map_err(|e| RulesError::Message(e.to_string()))?;
++                    } else {
++                        cancelled = true;
++                    }
++                    ctx.world
++                        .entity_fields_mut(id)
++                        .unwrap()
++                        .insert("block_state_id".into(), json!(state_id.0));
++                }
++            }
++        }
++        if cancelled {
++            ctx.world
++                .entity_fields_mut(id)
++                .unwrap()
++                .insert("cancel_drop".into(), json!(true));
++        }
++        if clipped[0] {
++            velocity[0] = 0.0;
++        }
++        if clipped[2] {
++            velocity[2] = 0.0;
++        }
++        if grounded || wet {
++            velocity = [velocity[0] * 0.7, velocity[1] * -0.5, velocity[2] * 0.7];
++            let current = self.state(ctx.world.get_block(pos))?.clone();
++            if current.name.as_ref() != "minecraft:moving_piston" {
++                let survives = (k != 7
++                    || self.dripstone_supported(ctx.world, pos, self.state(state_id)?))
++                    && (!free(ctx.world, pos.relative(Direction::Down)) || wet)
++                    && (k != 6 || self.scaffold_distance(ctx.world, pos)? < 7);
++                if !cancelled && flags(current.id) & 2 != 0 && survives {
++                    let state = self.state(state_id)?;
++                    if state.property("waterlogged").is_some() && flags(current.id) & 8 != 0 {
++                        state_id = self.changed_state(state_id, "waterlogged", "true")?;
++                    }
++                    self.set_state_and_notify(ctx, pos, state_id, "falling_block_land", None)?;
++                    if k == 2
++                        && (water_state(current.id) || self.powder_touches_water(ctx.world, pos)?)
++                    {
++                        let solid = BlockStateId(DATA.concrete[state_id.0 as usize] as u32);
++                        self.registry
++                            .resolve_state_id(solid)
++                            .map_err(|e| RulesError::Message(e.to_string()))?;
++                        self.set_state_and_notify(ctx, pos, solid, "concrete_harden", None)?;
++                    }
++                    ctx.world.remove_entity(id);
++                    return Ok(());
++                }
++                if !cancelled
++                    && entity
++                        .fields
++                        .get("DropItem")
++                        .and_then(Value::as_bool)
++                        .unwrap_or(true)
++                {
++                    drop_item(ctx, point, &self.state(state_id)?.name);
++                }
++                ctx.world.remove_entity(id);
++                return Ok(());
++            }
++        } else if expired {
++            if entity
++                .fields
++                .get("DropItem")
++                .and_then(Value::as_bool)
++                .unwrap_or(true)
++            {
++                drop_item(ctx, point, &self.state(state_id)?.name);
++            }
++            ctx.world.remove_entity(id);
++            return Ok(());
++        }
++        set_motion(ctx.world, id, velocity.map(|v| v * 0.98));
++        Ok(())
++    }
++}
++fn water_state(id: BlockStateId) -> bool {
++    flags(id) & 4 != 0
++}

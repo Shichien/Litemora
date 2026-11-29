@@ -123,6 +123,7 @@ pnpm redstone:replay -- `
 - 只支持 `.litematic` 和 `.schem`，旧版 `.schematic` 不支持。文件中缺省的方块属性按官方默认值补齐，非法属性值和未知方块仍然报错。未压缩的 NBT 在传给预览和世界渲染器时包装为 gzip；源文件、NBT 内容和版本号保持不变，模拟的版本检查仍然生效。
 - 开关动作能往返不等于门洞完全让开：电路内部的活塞也可能往返，而门板不动。上传者需检查实际门洞；只有开关坐标无法自动判定门洞范围。
 - 门板碰撞随播放同步；移动活塞不会推玩家。
+- 沙子、红沙、沙砾、16 色混凝土粉末、三级铁砧、龙蛋、可疑沙子/沙砾、脚手架和滴水石锥支持下落、碰撞与落位更新；粉末遇水凝固，可疑方块落地摔碎，脚手架按距离判断破坏或下落。回放暂不绘制空中的下落实体，起落方块和后续红石变化正常记录。此项不包含滴水石生长、滴水、刷取考古物品或龙蛋传送。
 - 灵魂沙和岩浆块能在连续水源中形成气泡柱，盔甲架会随柱上升或下沉。水平水流传播、生物生成和作物生长尚未模拟。红石矿石支持亮起后由随机刻熄灭。
 - 上传试运行会列出模拟器报告的未知行为。回放只呈现方块和活塞变化，依赖实体画面的机构可用探测铁轨、压力板或红石灯观察输出。
 - 原理图中的容器物品会导入并参与模拟；没有保存物品的文件无法恢复原作者的库存。库存检查使用模拟器规范化后的有效字段，不能只看载入时保留的原始 `Items`。
@@ -143,7 +144,7 @@ $engine = (Resolve-Path ../redstone-rs).Path
 $client = (Resolve-Path ../client-26.1.2.jar).Path
 $patches = (Resolve-Path scripts/redstone-wasm).Path
 $data = Join-Path $engine 'crates/redstone-java-26/data/26.1.2'
-foreach ($patch in @('redstone-rs-v0.2.0-wasm.patch', 'shulker-lifecycle.patch', 'rail-scheduled-updates.patch', 'redstone-components.patch', 'redstone-entity-devices.patch')) {
+foreach ($patch in @('redstone-rs-v0.2.0-wasm.patch', 'shulker-lifecycle.patch', 'rail-scheduled-updates.patch', 'redstone-components.patch', 'redstone-entity-devices.patch', 'browser-actions-tests.patch', 'falling-blocks.patch')) {
     git -C $engine apply --whitespace=nowarn (Join-Path $patches $patch)
     if ($LASTEXITCODE -ne 0) { throw "git apply failed for $patch" }
 }
@@ -154,6 +155,11 @@ New-Item -Force -ItemType Directory "$data/reports/minecraft/components" | Out-N
 Copy-Item -Recurse -LiteralPath "$reports/minecraft/components/item" -Destination "$data/reports/minecraft/components"
 python scripts/redstone-wasm/crafting-data.py $client "$data/crafting.json"
 python scripts/redstone-wasm/physics-data.py "$reports/blocks.json" "$data/physics.json"
+# JAVA 25+，runtimeLibraries 指向官方 26.1.2 运行库 JAR 所在目录（扁平目录）。
+$java = 'D:\path\to\java.exe'
+$runtimeLibraries = 'D:\path\to\26.1.2-libraries'
+& $java --class-path "$client;$runtimeLibraries/*" scripts/redstone-wasm/FallingBlockData.java "$data/falling.json"
+if ($LASTEXITCODE -ne 0) { throw 'falling block data generation failed' }
 cargo build --manifest-path "$engine/Cargo.toml" -p redstone-wasm --release --target wasm32-unknown-unknown
 wasm-bindgen "$engine/target/wasm32-unknown-unknown/release/redstone_wasm.wasm" --target web --no-typescript --out-dir src/js/world/redstone-sim/pkg
 ```

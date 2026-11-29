@@ -44,6 +44,23 @@ export class RedstoneSim {
         }
     }
     /**
+     * Canonical simulator block entities, including current inventories.
+     * Unlike retained input NBT aliases, these reflect runtime transfers.
+     * @returns {string}
+     */
+    block_entities() {
+        let deferred1_0;
+        let deferred1_1;
+        try {
+            const ret = wasm.redstonesim_block_entities(this.__wbg_ptr);
+            deferred1_0 = ret[0];
+            deferred1_1 = ret[1];
+            return getStringFromWasm0(ret[0], ret[1]);
+        } finally {
+            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
+        }
+    }
+    /**
      * 当前世界的全部非空气方块: `[[x, y, z, "state"], ...]`.
      * @returns {string}
      */
@@ -182,6 +199,33 @@ export class RedstoneSim {
             return getStringFromWasm0(ptr1, len1);
         } finally {
             wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
+        }
+    }
+    /**
+     * Execute a JSON array of named actions, in order, during one game tick.
+     * Syntax, coordinates and block states are validated before the tick starts.
+     * Rule execution errors are not transactional and may leave partial changes.
+     * @param {string} actions_json
+     * @returns {string}
+     */
+    step_with_actions(actions_json) {
+        let deferred3_0;
+        let deferred3_1;
+        try {
+            const ptr0 = passStringToWasm0(actions_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            const len0 = WASM_VECTOR_LEN;
+            const ret = wasm.redstonesim_step_with_actions(this.__wbg_ptr, ptr0, len0);
+            var ptr2 = ret[0];
+            var len2 = ret[1];
+            if (ret[3]) {
+                ptr2 = 0; len2 = 0;
+                throw takeFromExternrefTable0(ret[2]);
+            }
+            deferred3_0 = ptr2;
+            deferred3_1 = len2;
+            return getStringFromWasm0(ptr2, len2);
+        } finally {
+            wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
         }
     }
     /**

@@ -15,6 +15,8 @@ use redstone_java_26::{JAVA_DATA_VERSION, Java26Registry, Java26Rules, StateReso
 use serde_json::{Value, json};
 use wasm_bindgen::prelude::*;
 
+mod actions;
+
 /// 站在压力板上的占位实体. 同一时刻只有一个.
 const PLATE_ENTITY: EntityId = EntityId(0x4c49_5445);
 
@@ -96,8 +98,26 @@ fn effective_block_entity_fields(
     if fields.contains_key("inventory") {
         fields.remove("Items");
         fields.remove("items");
-        // The first-item shortcut is only read when canonical inventory is absent.
-        fields.remove("item_id");
+        // The engine still reads the fallback if every canonical entry is invalid/empty.
+        let has_stack = fields
+            .get("inventory")
+            .and_then(Value::as_array)
+            .is_some_and(|entries| {
+                entries.iter().any(|entry| {
+                    entry
+                        .get("slot")
+                        .and_then(Value::as_u64)
+                        .is_some_and(|slot| u32::try_from(slot).is_ok())
+                        && entry.get("item_id").and_then(Value::as_str).is_some()
+                        && entry
+                            .get("count")
+                            .and_then(Value::as_i64)
+                            .is_some_and(|count| count > 0)
+                })
+            });
+        if has_stack {
+            fields.remove("item_id");
+        }
     }
     if fields.contains_key("cooldown") {
         fields.remove("TransferCooldown");
@@ -315,6 +335,7 @@ impl Core {
     }
 
     fn action(pos: BlockPos, kind: &str) -> Result<Action, String> {
+        let pos = actions::position([pos.x, pos.y, pos.z])?;
         Ok(match kind {
             "use" => Action::UseBlock { pos },
             "lever" => Action::PullLever { pos },
@@ -351,6 +372,12 @@ impl Core {
             "plate_off" => Action::RemoveEntity { id: PLATE_ENTITY },
             other => return Err(format!("unsupported interaction: {other}")),
         })
+    }
+
+    fn step_json_actions(&mut self, json: &str) -> Result<Value, String> {
+        // Decode and resolve the entire batch before mutating the world or clock.
+        let actions = actions::parse(json)?;
+        self.step_once(&actions)
     }
 
     fn step_once(&mut self, actions: &[Action]) -> Result<Value, String> {
@@ -497,6 +524,41 @@ impl RedstoneSim {
             .step_once(&[action])
             .map_err(|error| JsError::new(&error))?;
         Ok(Value::Array(vec![frame]).to_string())
+    }
+
+    /// Execute a JSON array of named actions, in order, during one game tick.
+    /// Syntax, coordinates and block states are validated before the tick starts.
+    /// Rule execution errors are not transactional and may leave partial changes.
+    pub fn step_with_actions(&mut self, actions_json: &str) -> Result<String, JsError> {
+        self.0
+            .step_json_actions(actions_json)
+            .map(|frame| Value::Array(vec![frame]).to_string())
+            .map_err(|error| JsError::new(&error))
+    }
+
+    /// Canonical simulator block entities, including current inventories.
+    /// Unlike retained input NBT aliases, these reflect runtime transfers.
+    pub fn block_entities(&self) -> String {
+        let current_tick = self.0.simulation.current_tick().0;
+        let registry = self.0.simulation.rules().registry();
+        Value::Array(
+            self.0
+                .simulation
+                .world()
+                .block_entities()
+                .map(|(pos, data)| {
+                    let is_comparator = registry
+                        .state(self.0.simulation.world().get_block(*pos))
+                        .is_some_and(|state| state.name.as_ref() == "minecraft:comparator");
+                    json!({
+                        "pos": [pos.x, pos.y, pos.z],
+                        "kind": data.kind,
+                        "fields": effective_block_entity_fields(data, current_tick, is_comparator),
+                    })
+                })
+                .collect(),
+        )
+        .to_string()
     }
 
     /// 推进 `ticks` 个游戏刻, 返回每刻的方块变化帧.
@@ -687,6 +749,32 @@ mod tests {
     }
 
     #[test]
+    fn empty_or_invalid_inventory_keeps_effective_fallback_items() {
+        for inventory in [
+            json!([]),
+            json!([{"slot": 0, "item_id": "minecraft:diamond", "count": 0}]),
+            json!([{"slot": 4294967296_u64, "item_id": "minecraft:diamond", "count": 1}]),
+        ] {
+            let make = |item_id| {
+                core_with_entity(
+                    "minecraft:dropper",
+                    BTreeMap::from([
+                        ("inventory".to_owned(), inventory.clone()),
+                        ("item_id".to_owned(), json!(item_id)),
+                        ("item_count".to_owned(), json!(1)),
+                    ]),
+                )
+            };
+            let stone = make("minecraft:stone");
+            let dirt = make("minecraft:dirt");
+            assert_ne!(stone.auxiliary_fingerprint(), dirt.auxiliary_fingerprint());
+            let entities: Value =
+                serde_json::from_str(&RedstoneSim(stone).block_entities()).unwrap();
+            assert_eq!(entities[0]["fields"]["item_id"], "minecraft:stone");
+        }
+    }
+
+    #[test]
     fn comparator_cache_changes_signature_without_changing_blocks() {
         let make = |output| {
             core_with_entity(
@@ -861,6 +949,110 @@ mod tests {
             assert_eq!(replay, block_map(&core));
         }
         assert!(core.initialize().unwrap().is_empty());
+    }
+
+    #[test]
+    fn batched_actions_keep_order_share_one_tick_and_resolve_new_states() {
+        let (mut core, _) = plate_core();
+        let frame = core
+            .step_json_actions(
+                r#"[
+            {"type":"place","pos":[10,0,0],"name":"minecraft:redstone_block"},
+            {"type":"remove","pos":[10,0,0]}
+        ]"#,
+            )
+            .unwrap();
+        assert_eq!(frame["tick"], 1);
+        assert_eq!(core.simulation.current_tick().0, 1);
+        assert_eq!(core.block_at(BlockPos::new(10, 0, 0)), "minecraft:air");
+        let changes = frame["changes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|c| c["x"] == 10 && c["y"] == 0 && c["z"] == 0)
+            .collect::<Vec<_>>();
+        assert_eq!(changes.len(), 2);
+        assert_eq!(changes[0]["state"], "minecraft:redstone_block");
+        assert_eq!(changes[1]["state"], "minecraft:air");
+        assert!(
+            changes[0]["microStep"].as_u64().unwrap() < changes[1]["microStep"].as_u64().unwrap()
+        );
+    }
+
+    #[test]
+    fn invalid_action_batches_do_not_advance_or_partially_apply() {
+        let (mut core, _) = plate_core();
+        let fingerprint = core.fingerprint();
+        for json in [
+            r#"[{"type":"place","pos":[10,0,0],"name":"minecraft:stone"},{"type":"place","pos":[11,0,0],"name":"minecraft:observer","properties":{"facing":"sideways"}}]"#,
+            r#"[{"type":"remove","pos":[1.5,0,0]}]"#,
+            r#"[{"type":"remove","pos":[2147483648,0,0]}]"#,
+            r#"[{"type":"place","pos":[10,0,0],"name":"minecraft:stone"},{"type":"place","pos":[30000001,0,0],"name":"minecraft:stone"}]"#,
+            r#"[{"type":"place","pos":[2147483647,0,0],"name":"minecraft:stone"}]"#,
+            r#"[{"type":"place","pos":[0,-2147483648,0],"name":"minecraft:stone"}]"#,
+            r#"[{"type":"plate_on","pos":[0,0,-30000001]}]"#,
+            r#"[{"type":"remove","pos":[0,0]}]"#,
+            r#"[{"type":"lever","pos":[0,1,0],"typo":true}]"#,
+            r#"[{"type":"set_block_entity","pos":[0,0,0],"data":{"fields":{}}}]"#,
+            r#"[{"type":"dance","pos":[0,0,0]}]"#,
+            r#"{"type":"lever","pos":[0,1,0]}"#,
+        ] {
+            assert!(core.step_json_actions(json).is_err(), "{json}");
+            assert_eq!(core.simulation.current_tick().0, 0);
+            assert_eq!(core.fingerprint(), fingerprint);
+            assert!(core.simulation.take_trace().is_empty());
+        }
+    }
+
+    #[test]
+    fn action_position_limits_allow_boundary_and_reject_overflowing_interactions() {
+        for value in [-30_000_000, 30_000_000] {
+            let pos = BlockPos::new(value, value, value);
+            assert_eq!(actions::position([value; 3]).unwrap(), pos);
+            assert!(Core::action(pos, "use").is_ok());
+        }
+        for value in [i32::MIN, -30_000_001, 30_000_001, i32::MAX] {
+            for axis in 0..3 {
+                let mut pos = [0; 3];
+                pos[axis] = value;
+                assert!(actions::position(pos).is_err());
+                assert!(Core::action(BlockPos::new(pos[0], pos[1], pos[2]), "use").is_err());
+            }
+        }
+    }
+
+    #[test]
+    fn batch_can_place_and_fill_container_then_trigger_its_transfer() {
+        let (mut core, _) = plate_core();
+        core.step_json_actions(r#"[
+            {"type":"place","pos":[10,1,0],"name":"minecraft:dropper","properties":{"facing":"east"}},
+            {"type":"place","pos":[11,0,0],"name":"minecraft:stone"},
+            {"type":"place","pos":[11,1,0],"name":"minecraft:hopper","properties":{"facing":"down"}},
+            {"type":"set_block_entity","pos":[10,1,0],"data":{"kind":"minecraft:dropper","fields":{"inventory":[{"slot":0,"item_id":"minecraft:stone","count":1}],"item_count":1,"slot_count":9,"capacity":576}}},
+            {"type":"set_block_entity","pos":[11,1,0],"data":{"kind":"minecraft:hopper","fields":{"inventory":[],"item_count":0,"slot_count":5,"capacity":320}}},
+            {"type":"place","pos":[10,1,-1],"name":"minecraft:redstone_block"}
+        ]"#).unwrap();
+        for _ in 0..8 {
+            core.step_once(&[]).unwrap();
+        }
+        let world = core.simulation.world();
+        assert_eq!(
+            world.block_entity(BlockPos::new(10, 1, 0)).unwrap().fields["item_count"],
+            0
+        );
+        assert_eq!(
+            world.block_entity(BlockPos::new(11, 1, 0)).unwrap().fields["item_count"],
+            1
+        );
+        let exposed: Value = serde_json::from_str(&RedstoneSim(core).block_entities()).unwrap();
+        assert!(
+            exposed
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|be| be["pos"] == json!([11, 1, 0])
+                    && be["fields"]["inventory"][0]["item_id"] == "minecraft:stone")
+        );
     }
 
     #[test]
