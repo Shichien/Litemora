@@ -11,7 +11,7 @@ const source = await readFile(new URL('../src/js/world/redstone-replay-controlle
 const executable = source.replace(/^import[\s\S]*?from ['"][^'"]+['"]\s*$/gm, '')
   .replace('export default class RedstoneReplayController', 'class RedstoneReplayController')
   .replaceAll('export function ', 'function ')
-const { Controller, getReplaySwitches, validateDoorControl } = vm.runInNewContext(`${executable}\n;({ Controller: RedstoneReplayController, getReplaySwitches, validateDoorControl })`, {
+const { Controller, getReplaySwitches, validateDoorControl, verifyDoorwaySegments } = vm.runInNewContext(`${executable}\n;({ Controller: RedstoneReplayController, getReplaySwitches, validateDoorControl, verifyDoorwaySegments })`, {
   resolveSwitchType,
   blockKey: (x, y, z) => `${x},${y},${z}`,
   emitter: { emit() {} },
@@ -187,4 +187,47 @@ test('ordinary replay restart starts at zero with autoplay; unavailable worlds i
   instance.available = false
   instance._handleCommand({ type: 'pause' })
   assert.equal(instance.playing, true)
+})
+
+test('explicit open and close controls do not toggle an already requested state', async () => {
+  const instance = controller()
+  await instance.toggleDoor('open')
+  assert.equal(instance.playing, false)
+  assert.equal(instance.currentTick, 0)
+  await instance.toggleDoor('closed')
+  assert.equal(instance.currentTick, 99)
+  instance.update()
+  assert.equal(instance._doorState, 'closed')
+  await instance.toggleDoor('closed')
+  assert.equal(instance.playing, false)
+  assert.equal(instance.currentTick, 122)
+  await instance.toggleDoor('open')
+  instance.update()
+  assert.equal(instance._doorState, 'open')
+  assert.equal(instance.currentTick, 536)
+  await instance.toggleDoor('invalid')
+  assert.equal(instance.playing, false)
+})
+
+test('a precomputed door verifies actual aperture endpoints before enabling button inputs', async () => {
+  const { packRedstoneReplay } = await import('../src/js/world/redstone-replay-data.js')
+  const replay = {
+    format: 'litemora-redstone-replay-v1',
+    ticksPerSecond: 20,
+    totalTicks: 4,
+    palette: ['minecraft:air', 'minecraft:stone', 'minecraft:stone_button[face=floor,facing=north,powered=false]'],
+    baseline: [{ x: 0, y: 1, z: 0, state: 1 }, { x: 1, y: 1, z: 0, state: 1 }, { x: 2, y: 0, z: 0, state: 2 }],
+    frames: [
+      { tick: 2, changes: [{ x: 0, y: 1, z: 0, state: 0, previousState: 1 }, { x: 1, y: 1, z: 0, state: 0, previousState: 1 }], actions: [{ action: { type: 'press_button', pos: { x: 2, y: 0, z: 0 } } }] },
+      { tick: 4, changes: [{ x: 0, y: 1, z: 0, state: 1, previousState: 0 }, { x: 1, y: 1, z: 0, state: 1, previousState: 0 }], actions: [] },
+    ],
+  }
+  const packed = packRedstoneReplay(replay)
+  const control = { type: 'door', mode: 'toggle', initialState: 'closed', switchPosition: { x: 2, y: 0, z: 0 }, aperture: { normal: 'z', depth: [0], a: [0, 1], b: [1, 1] }, segments: { open: { fromTick: 0, toTick: 2 }, close: { fromTick: 2, toTick: 4 } } }
+  assert.equal(verifyDoorwaySegments(control, packed), true)
+  assert.ok(validateDoorControl(control, 4, getReplaySwitches(packed), {}, { allowAnySwitch: verifyDoorwaySegments(control, packed) }))
+  const broken = structuredClone(replay)
+  broken.frames[0].changes.pop()
+  assert.equal(verifyDoorwaySegments(control, packRedstoneReplay(broken)), false, 'one blocked doorway cell must reject opening')
+  assert.equal(verifyDoorwaySegments({ ...control, aperture: { ...control.aperture, depth: [0, 1] } }, packed), false, 'missing depth data cannot count as air')
 })

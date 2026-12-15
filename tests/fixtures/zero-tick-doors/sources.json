@@ -1,0 +1,215 @@
+[
+  {
+    "id": "avogaado-ten-1",
+    "file": "avogaado-ten-1.litematic",
+    "source": "https://www.youtube.com/watch?v=79Lte8YUPcU",
+    "claim": "zero-tick",
+    "count": 848640,
+    "gate": null
+  },
+  {
+    "id": "avogaado-ten-2",
+    "file": "avogaado-ten-2.litematic",
+    "source": "https://www.youtube.com/watch?v=79Lte8YUPcU",
+    "claim": "zero-tick",
+    "count": 938400,
+    "gate": {
+      "axis": 0,
+      "planes": [
+        -1
+      ],
+      "a": [
+        28,
+        30
+      ],
+      "b": [
+        57,
+        61
+      ],
+      "title": "5×3 瞬时门（合集）",
+      "total": 15,
+      "blocked": [
+        0,
+        15,
+        3,
+        14,
+        2,
+        15,
+        3,
+        14,
+        2,
+        15,
+        3,
+        14,
+        2,
+        15,
+        3,
+        14,
+        2,
+        15,
+        3,
+        14,
+        2,
+        15
+      ]
+    }
+  },
+  {
+    "id": "avogaado-ten-3",
+    "file": "avogaado-ten-3.litematic",
+    "source": "https://www.youtube.com/watch?v=79Lte8YUPcU",
+    "claim": "zero-tick",
+    "count": 203840,
+    "gate": {
+      "axis": 0,
+      "planes": [
+        3,
+        4
+      ],
+      "a": [
+        28,
+        32
+      ],
+      "b": [
+        78,
+        82
+      ],
+      "title": "5×5 瞬时门（合集）",
+      "total": 25,
+      "blocked": [
+        0,
+        0,
+        19,
+        8,
+        19,
+        8,
+        19,
+        8,
+        19,
+        8,
+        19,
+        8,
+        19,
+        8,
+        19,
+        8,
+        19,
+        8,
+        19,
+        8,
+        19,
+        8
+      ]
+    }
+  },
+  {
+    "id": "avogaado-ten-5",
+    "file": "avogaado-ten-5.litematic",
+    "source": "https://www.youtube.com/watch?v=79Lte8YUPcU",
+    "claim": "zero-tick",
+    "count": 96000,
+    "gate": null
+  },
+  {
+    "id": "theb0b-glass2",
+    "file": "theb0b-glass2.litematic",
+    "source": "https://www.youtube.com/watch?v=RA9dgCg7eGA",
+    "claim": "zero-tick",
+    "count": 422400,
+    "gate": {
+      "axis": 2,
+      "planes": [
+        7
+      ],
+      "a": [
+        -4,
+        -3
+      ],
+      "b": [
+        -40,
+        -39
+      ],
+      "title": "theb0b 2×2 玻璃瞬时门",
+      "total": 4,
+      "blocked": [
+        0,
+        0,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ]
+    }
+  },
+  {
+    "id": "avogaado-fast5x3",
+    "file": "avogaado-fast5x3.litematic",
+    "source": "https://www.youtube.com/watch?v=M-psnTsrtqY",
+    "claim": "zero-tick",
+    "count": 938400,
+    "gate": {
+      "axis": 2,
+      "planes": [
+        116
+      ],
+      "a": [
+        50,
+        54
+      ],
+      "b": [
+        3,
+        5
+      ],
+      "title": "avogaado 5×3 瞬时门",
+      "total": 15,
+      "blocked": [
+        0,
+        15,
+        2,
+        15,
+        2,
+        15,
+        2,
+        15,
+        2,
+        15,
+        2,
+        15,
+        2,
+        15,
+        2,
+        15,
+        2,
+        15,
+        2,
+        15,
+        2,
+        15
+      ]
+    }
+  },
+  {
+    "id": "lumendo-fast3",
+    "file": "lumendo-fast3.litematic",
+    "source": "https://www.youtube.com/watch?v=lSY1s11D4Rg",
+    "claim": "fast-comparison",
+    "count": 64000,
+    "gate": null
+  }
+]

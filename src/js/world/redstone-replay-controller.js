@@ -1,8 +1,7 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { prepareMinecraftLightGeometry } from './terrain/minecraft-light-field-render.js'
-
 import emitter from '../utils/event/event-bus.js'
+
 import {
   AIR_BLOCK_STRING,
   blockKey,
@@ -11,8 +10,9 @@ import {
   PISTON_MOTION_DURATION_TICKS,
 } from './redstone-replay-data.js'
 import { loadRedstoneReplayTimeline } from './redstone-replay-loader.js'
-
 import { resolveSwitchType } from './redstone-sim/switch-types.js'
+
+import { prepareMinecraftLightGeometry } from './terrain/minecraft-light-field-render.js'
 
 export function getReplaySwitches(timeline, offset = {}) {
   const initialBlocks = new Map()
@@ -69,6 +69,57 @@ export function validateDoorControl(control, totalTicks, switches, offset = {}, 
     segments[direction] = { fromTick: segment.fromTick, toTick: segment.toTick }
   }
   return { initialState: control.initialState, switchKey: key, mode, segments }
+}
+
+// A precomputed door can use a button or pressure plate only when its actual
+// timeline proves the declared opening is empty and the closed panel fills it.
+export function verifyDoorwaySegments(control, timeline) {
+  const gate = control?.aperture
+  if (!gate || !['x', 'y', 'z'].includes(gate.normal)
+    || !Array.isArray(gate.depth) || !gate.depth.length || gate.depth.length > 64
+    || !Array.isArray(gate.a) || gate.a.length !== 2
+    || !Array.isArray(gate.b) || gate.b.length !== 2
+    || ![...gate.depth, ...gate.a, ...gate.b].every(Number.isInteger)) {
+    return false
+  }
+  const width = gate.a[1] - gate.a[0] + 1
+  const height = gate.b[1] - gate.b[0] + 1
+  if (width < 1 || height < 1 || width * height > 4096)
+    return false
+  const index = new Map()
+  for (let i = 0; i < timeline.positionCount; i++) index.set(blockKey(timeline.posX[i], timeline.posY[i], timeline.posZ[i]), i)
+  const rays = []
+  for (let a = gate.a[0]; a <= gate.a[1]; a++) {
+    for (let b = gate.b[0]; b <= gate.b[1]; b++) {
+      const ray = gate.depth.map(d => gate.normal === 'x' ? [d, a, b] : gate.normal === 'y' ? [a, d, b] : [a, b, d]).map(p => index.get(blockKey(...p)))
+      if (ray.includes(undefined))
+        return false
+      rays.push(ray)
+    }
+  }
+  for (const direction of ['open', 'close']) {
+    const end = control.segments?.[direction]?.toTick
+    if (!Number.isInteger(end) || end < 0 || end > timeline.meta.totalTicks)
+      return false
+    const states = new Map()
+    for (let i = 0; i < timeline.baselinePos.length; i++) states.set(timeline.baselinePos[i], timeline.palette[timeline.baselineState[i]])
+    for (let f = 0; f < timeline.frameCount && timeline.frameTicks[f] <= end; f++) {
+      for (let i = timeline.frameChangeStart[f]; i < timeline.frameChangeStart[f + 1]; i++) states.set(timeline.changePos[i], timeline.palette[timeline.changeState[i]])
+    }
+    for (const ray of rays) {
+      const blocks = ray.map(i => states.get(i))
+      if (blocks.some(s => !s || s.startsWith('minecraft:moving_piston[')))
+        return false
+      if (direction === 'open') {
+        if (blocks.some(s => !/^minecraft:(?:air|cave_air|void_air)$/.test(s)))
+          return false
+      }
+      else if (!blocks.some(s => !/^minecraft:(?:air|cave_air|void_air)$/.test(s))) {
+        return false
+      }
+    }
+  }
+  return true
 }
 
 const DEFAULT_SPEED = 1
@@ -546,7 +597,7 @@ export default class RedstoneReplayController {
         timeline.meta.totalTicks,
         this._switches,
         this.offset,
-        { allowAnySwitch: !!this._simulatedControl },
+        { allowAnySwitch: !!this._simulatedControl || verifyDoorwaySegments(this.world.activeProjectionContext?.item?.redstoneControl, timeline) },
       )
       if (this._simulatedControl?.type === 'door' && !this._doorControl) {
         throw new Error('红石模拟结果与标记的开关不一致')
@@ -914,6 +965,12 @@ export default class RedstoneReplayController {
     }
 
     switch (command.type) {
+      case 'door-open':
+        void this.toggleDoor('open')
+        break
+      case 'door-close':
+        void this.toggleDoor('closed')
+        break
       case 'door-toggle':
         void this.toggleDoor()
         break
@@ -994,16 +1051,22 @@ export default class RedstoneReplayController {
     this._emitState()
   }
 
-  async toggleDoor() {
+  async toggleDoor(requestedState = null) {
     if (!this.ready || !this._doorControl || this._doorStarting || this._doorSegment || this.playing) {
       return
     }
-    if (this._doorState === 'custom') {
+    if (requestedState !== null && !['open', 'closed'].includes(requestedState)) {
+      return
+    }
+    if (requestedState !== null && requestedState === this._doorState) {
+      return
+    }
+    if (this._doorState === 'custom' && requestedState === null) {
       await this.seek(0)
       return
     }
     const pulse = this._doorControl.mode === 'pulse'
-    const direction = pulse ? 'pulse' : this._doorState === 'open' ? 'close' : 'open'
+    const direction = pulse ? 'pulse' : requestedState === 'open' ? 'open' : requestedState === 'closed' ? 'close' : this._doorState === 'open' ? 'close' : 'open'
     const segment = this._doorControl.segments[direction]
     // 脉冲段播完机器已经自己复位，门回到初始状态
     const endState = pulse ? this._doorControl.initialState : direction === 'close' ? 'closed' : 'open'

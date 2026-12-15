@@ -41,6 +41,8 @@ export function translateSimulator(sim, delta = {}) {
     fingerprint: () => sim.fingerprint(),
     auxiliaryFingerprint: () => sim.auxiliaryFingerprint?.() ?? null,
     initialize: () => shift(sim.initialize?.() || []),
+    ...(sim.initializeSaved ? { initializeSaved: () => shift(sim.initializeSaved()) } : {}),
+    ...(sim.activityFingerprint ? { activityFingerprint: () => sim.activityFingerprint() } : {}),
     step: ticks => shift(sim.step(ticks)),
     interact: (x, y, z, kind) => shift(sim.interact(x - dx, y - dy, z - dz, kind)),
   }
@@ -111,6 +113,9 @@ export function recordSwitchReplay(sim, { position, initialState = 'closed', tit
       lastTick = Number(simFrame.tick) - tickOrigin
       for (const event of simFrame.unsupported || []) {
         unsupportedEvents.add(event.behavior)
+        if (recording !== 'machine') {
+          throw new SwitchSimulationError('unsupported_behavior', `电路使用了尚未实现的行为：${event.behavior}，不能确认开关门运行正确`)
+        }
       }
       for (const change of simFrame.changes || []) {
         const key = blockKey(change.x, change.y, change.z)
@@ -200,8 +205,8 @@ export function recordSwitchReplay(sim, { position, initialState = 'closed', tit
     }
   }
 
-  // 新加载的静态结构没有已有世界的计划刻，先刷新其电路并保留这部分变化。
-  record(sim.initialize?.())
+  // 门从保存状态续接，避免人为启动零刻电路；机器演示保留主动刷新入口。
+  record(recording !== 'machine' && sim.initializeSaved ? sim.initializeSaved() : sim.initialize?.())
   if (recording === 'machine') {
     // Record one finite run, including machines which consume items or never go idle.
     if (switchType) {
@@ -238,17 +243,36 @@ export function recordSwitchReplay(sim, { position, initialState = 'closed', tit
   cycleChanges.clear()
   mechanismChanged = false
 
+  // 音符盒右键会调高音高；这是输入动作的持久结果，不是门未复位。
+  // 只允许选中音符盒的 note 改变；其他方块属性、库存和实体仍须完全复位。
+  const isRestored = () => {
+    if (sim.fingerprint() === idleFingerprint)
+      return true
+    if (switchType !== 'note_block' || idleAuxiliaryFingerprint === null
+      || sim.auxiliaryFingerprint?.() !== idleAuxiliaryFingerprint) {
+      return false
+    }
+    const differences = [...cycleChanges.entries()].filter(([, change]) => change.before !== change.after)
+    if (differences.length !== 1 || differences[0][0] !== switchKey)
+      return false
+    const { before, after } = differences[0][1]
+    const withoutPitch = state => state.replace(/([[,])note=\d+(?=[,\]])/, '$1note=0')
+    return before.startsWith('minecraft:note_block[')
+      && after.startsWith('minecraft:note_block[')
+      && withoutPitch(before) === withoutPitch(after)
+  }
+
   // 操作一次就回到原状的是「脉冲」；操作两次才回到原状的是「开 / 关」。
   const recordCycle = () => {
     const result = [activate()]
-    if (sim.fingerprint() !== idleFingerprint) {
+    if (!isRestored()) {
       result.push(activate())
     }
     return result
   }
   let segments = recordCycle()
   let normalizedWireConnections = false
-  if (sim.fingerprint() !== idleFingerprint) {
+  if (!isRestored()) {
     // 一些旧格式转换文件把红石线连接全写成 none；首次更新才形成真实连接。
     // 仅允许四个连接方向变化，电量、门板位置和其他状态必须原样恢复。
     const withoutConnections = state => state.replace(/(?:east|north|south|west)=(?:none|side|up),?/g, '')
@@ -274,7 +298,7 @@ export function recordSwitchReplay(sim, { position, initialState = 'closed', tit
       segments = recordCycle()
       normalizedWireConnections = true
     }
-    if (sim.fingerprint() !== idleFingerprint) {
+    if (!isRestored()) {
       throw new SwitchSimulationError('not_reversible', '操作两次开关后机器没有回到初始状态，无法作为开关门使用')
     }
   }

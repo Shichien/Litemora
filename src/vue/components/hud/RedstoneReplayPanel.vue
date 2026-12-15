@@ -1,6 +1,6 @@
 <script setup>
-import { SWITCH_INPUTS } from '@three/world/redstone-sim/switch-types.js'
 import emitter from '@three/utils/event/event-bus.js'
+import { SWITCH_INPUTS } from '@three/world/redstone-sim/switch-types.js'
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 
 const SPEEDS = [0.25, 0.5, 1, 2, 4]
@@ -26,6 +26,7 @@ const replay = reactive({
   error: '',
 })
 const sliderTick = ref(0)
+const isOpenCloseDoor = computed(() => replay.door?.mode === 'toggle')
 
 const progress = computed(() => {
   if (!replay.totalTicks) {
@@ -59,8 +60,6 @@ const statusLabel = computed(() => {
   }
   return replay.playing ? '运行中' : '已暂停'
 })
-
-
 
 // 门模式下主按钮和状态行的文案。pulse：操作一次，机器自己复位（按钮 / 压力板门）。
 const doorActionLabel = computed(() => {
@@ -160,7 +159,6 @@ onUnmounted(() => {
 })
 </script>
 
-
 <template>
   <section
     v-if="replay.available"
@@ -171,7 +169,7 @@ onUnmounted(() => {
   >
     <header class="replay-heading">
       <strong class="replay-title">{{ replay.title }}</strong>
-      <div class="replay-meta">
+      <div v-if="!isOpenCloseDoor" class="replay-meta">
         <a
           class="replay-credit"
           href="https://github.com/azazo1/redstone-rs"
@@ -189,7 +187,26 @@ onUnmounted(() => {
       </div>
     </header>
 
-    <div class="replay-entry">
+    <div v-if="isOpenCloseDoor" class="replay-entry">
+      <button
+        type="button"
+        class="rs-btn rs-btn--primary"
+        :disabled="!replay.ready || !!replay.error || replay.door.busy || replay.door.state === 'open'"
+        @click="emitCommand('door-open')"
+      >
+        开门
+      </button>
+      <button
+        type="button"
+        class="rs-btn rs-btn--primary"
+        :disabled="!replay.ready || !!replay.error || replay.door.busy || replay.door.state === 'closed'"
+        @click="emitCommand('door-close')"
+      >
+        关门
+      </button>
+      <span>{{ replay.door.state === 'open' ? '已打开' : replay.door.state === 'closed' ? '已关闭' : '' }}</span>
+    </div>
+    <div v-else class="replay-entry">
       <button
         type="button"
         class="rs-btn rs-btn--primary"
@@ -204,7 +221,7 @@ onUnmounted(() => {
     <p v-if="replay.error" class="replay-error" role="alert">
       {{ replay.error }}
     </p>
-    <details class="replay-switches">
+    <details v-if="!isOpenCloseDoor" class="replay-switches">
       <summary>真实开关：{{ replay.switches.length }} 个 · 世界坐标</summary>
       <p v-if="replay.switches.length">
         {{ replay.door ? '走近登记的开关并右键，效果与上方按钮相同；每段结束停止保持。自定义进度时先恢复初始状态。' : '走近下列开关并右键，也会从头运行整段回放。' }}
@@ -220,7 +237,7 @@ onUnmounted(() => {
       </ul>
     </details>
 
-    <div class="transport">
+    <div v-if="!isOpenCloseDoor" class="transport">
       <div class="control-row">
         <button
           type="button"

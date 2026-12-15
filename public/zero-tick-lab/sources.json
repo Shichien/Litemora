@@ -1,0 +1,72 @@
+[
+  {
+    "id": "spiral-vault-3x3",
+    "title": "3×3 零刻螺旋无痕门",
+    "author": "griffoen",
+    "sourceUrl": "https://www.mediafire.com/file/owj851eotoheo1f/3x3+seamless+spiral+vault+door+(0t).litematic/file",
+    "downloadPage": "https://www.mediafire.com/file/owj851eotoheo1f/3x3+seamless+spiral+vault+door+(0t).litematic/file",
+    "initialState": "open",
+    "gate": {
+      "axis": "z",
+      "planes": [
+        6,
+        7
+      ],
+      "a": [
+        7,
+        9
+      ],
+      "b": [
+        6,
+        8
+      ]
+    }
+  },
+  {
+    "id": "vault-4x4",
+    "title": "4×4 零刻保险库门",
+    "author": "griffoen",
+    "sourceUrl": "https://www.mediafire.com/file/ced5i65thzpberu/0t+4x4+vault+door.litematic/file",
+    "downloadPage": "https://www.mediafire.com/file/ced5i65thzpberu/0t+4x4+vault+door.litematic/file",
+    "initialState": "closed",
+    "gate": {
+      "axis": "x",
+      "planes": [
+        7,
+        8
+      ],
+      "a": [
+        5,
+        8
+      ],
+      "b": [
+        4,
+        7
+      ]
+    }
+  },
+  {
+    "id": "vault-5x5",
+    "title": "5×5 零刻保险库门",
+    "author": "griffoen",
+    "sourceUrl": "https://www.mediafire.com/file/jno7w8x5xv6ehta/0t_5x5_vault_door.litematic/file",
+    "downloadPage": "https://www.mediafire.com/file/jno7w8x5xv6ehta/0t_5x5_vault_door.litematic/file",
+    "initialState": "open",
+    "gate": {
+      "axis": "x",
+      "planes": [
+        8,
+        9,
+        10
+      ],
+      "a": [
+        9,
+        13
+      ],
+      "b": [
+        9,
+        13
+      ]
+    }
+  }
+]

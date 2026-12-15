@@ -344,3 +344,50 @@ test('the real simulator records the single-lever 3x3 door as an open/close togg
   assert.deepEqual([...packed.actionTargets], [3, 1, 0])
   assert.ok(packed.motionCount > 0)
 })
+
+test('selected note input may change pitch while every other block and auxiliary state restores', () => {
+  for (const fault of ['none', 'inventory', 'other-note', 'instrument']) {
+    const note = 'minecraft:note_block[instrument=harp,note=0,powered=false]'
+    const sim = fakeSim({
+      blocks: { '0,0,0': note, '1,0,0': 'minecraft:stone', '2,0,0': note },
+      reactions: {
+        use(world) {
+          const old = world.get('0,0,0')
+          const pitch = (Number(old.match(/note=(\d+)/)[1]) + 1) % 25
+          const next = old.replace(/note=\d+/, `note=${pitch}`)
+          const closed = world.get('1,0,0') === 'minecraft:stone'
+          const writes = [[0, 0, 0, fault === 'instrument' ? next.replace('harp', 'bass') : next], [1, 0, 0, closed ? 'minecraft:air' : 'minecraft:stone']]
+          if (fault === 'other-note')
+            writes.push([2, 0, 0, note.replace('note=0', 'note=1')])
+          return [writes]
+        },
+      },
+    })
+    const start = sim.fingerprint()
+    sim.auxiliaryFingerprint = () => fault === 'inventory' && sim.fingerprint() !== start ? 'changed' : 'initial'
+    if (fault === 'none') {
+      const result = recordSwitchReplay(sim, { position: { x: 0, y: 0, z: 0 } })
+      assert.equal(result.control.mode, 'toggle')
+      assert.equal(sim.blockAt(0, 0, 0), note.replace('note=0', 'note=2'))
+      assert.equal(sim.blockAt(1, 0, 0), 'minecraft:stone')
+    }
+    else {
+      assert.throws(() => recordSwitchReplay(sim, { position: { x: 0, y: 0, z: 0 } }), error => error.code === 'not_reversible')
+    }
+  }
+})
+
+test('stationary detector polling does not block rest, but unresolved timers still do', async () => {
+  const { advanceUntilRest } = await import('../src/js/world/redstone-sim/switch-animation.js')
+  const sim = { activityFingerprint: () => 'stationary', step: () => [{ changes: [], pendingScheduledTicks: 1, pendingBlockingTicks: 0 }] }
+  assert.equal(advanceUntilRest(sim, () => {}), true)
+  sim.step = () => [{ changes: [], pendingScheduledTicks: 1, pendingBlockingTicks: 1 }]
+  assert.equal(advanceUntilRest(sim, () => {}), false)
+})
+
+test('door verification rejects unsupported active behavior instead of accepting static command blocks', () => {
+  const sim = fakeSim({ blocks: { '0,0,0': 'minecraft:lever[powered=false]' }, reactions: {} })
+  sim.initialize = () => [{ tick: 0, changes: [], unsupported: [{ behavior: 'unsupported_active:minecraft:command_block' }] }]
+  assert.throws(() => recordSwitchReplay(sim, { position: { x: 0, y: 0, z: 0 } }), error => error.code === 'unsupported_behavior')
+  assert.doesNotThrow(() => recordSwitchReplay(sim, { position: null, recording: 'machine', durationTicks: 40 }))
+})
