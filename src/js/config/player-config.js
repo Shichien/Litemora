@@ -10,7 +10,7 @@ export const MOVEMENT_DIRECTION_WEIGHTS = {
 }
 
 export const MOVEMENT_CONSTANTS = {
-  COMBAT_DECELERATION: 0.9,
+  MINING_DECELERATION: 0.9,
 }
 
 // 玩家默认配置（数值集中管理，便于调优）

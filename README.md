@@ -23,7 +23,7 @@
 | --- | --- |
 | `W A S D` / 方向键 | 移动 |
 | `Space` | 跳跃（飞行时上升） |
-| `Shift` / `V` | 潜行（飞行时下降） |
+| `Shift` | 潜行（飞行时下降） |
 | `Ctrl` | 疾跑 |
 | `F` | 切换飞行 |
 | `Y` | 切换视角 |
@@ -96,7 +96,7 @@ Cloudflare Pages 的生产和预览环境需分别设置变量。平台名使用
 - [**azazo1/redstone-rs**](https://github.com/azazo1/redstone-rs)：确定性、无需 JVM 的 Minecraft Java 版红石模拟器。红石档案中的三段活塞扩展器、飞行器阵列、数字时钟和八位红石计算机，以及它们的每一段回放，都来自这个项目。非常感谢 azazo1！
 - [Cubane](https://www.npmjs.com/package/cubane) 与 [schematic-renderer](https://www.npmjs.com/package/schematic-renderer)：方块模型与原理图渲染。
 - [Three.js](https://threejs.org/)、[Vue](https://vuejs.org/)、[Pinia](https://pinia.vuejs.org/)、[Vite](https://vitejs.dev/)。
-- 皮肤作者 hibiki_ekko 与 holland0519。
+- 早期版本的皮肤作者 hibiki_ekko 与 holland0519。
 - 本项目与 [Third-Person-MC](https://github.com/Shichien/Third-Person-MC) 有关。
 
 Minecraft 是 Mojang Studios 的商标。Litemora 不是官方 Minecraft 产品，与 Mojang 或 Microsoft 无关。

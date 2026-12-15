@@ -1,3 +1,5 @@
+import { SKIN_LIST } from './config/skin-config.js'
+
 /**
  * 定义项目所需的静态资源列表。
  * Resources 类会根据 'type' 属性自动选择合适的加载器。
@@ -13,20 +15,15 @@
 const sources = [
   // ===== 玩家皮肤模型 =====
   {
-    name: 'steveModel',
-    type: 'gltfModel',
-    path: 'models/character/steve.glb',
-  },
-  {
-    name: 'alexModel',
-    type: 'gltfModel',
-    path: 'models/character/alex.glb',
-  },
-  {
     name: 'playerModel',
     type: 'gltfModel',
     path: 'models/character/player.glb',
   },
+  ...SKIN_LIST.map(({ id }) => ({
+    name: `skin-${id}`,
+    type: 'texture',
+    path: `textures/skins/${id}.png`,
+  })),
   // ===== 方块破坏纹理（10 阶段）=====
   {
     name: 'destroy_stage_0',

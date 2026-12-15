@@ -97,7 +97,7 @@ export class PlayerAnimationStateMachine extends AnimationStateMachine {
     this.addState(AnimationStates.LOCOMOTION, {
       enter: (prevState, _params) => {
         // 從其他狀態進入時，需要重新激活 blend tree
-        // 包括 INTRO, COMBAT, AIRBORNE 等非 LOCOMOTION 狀態
+        // 包括 INTRO, MINING, AIRBORNE 等非 LOCOMOTION 狀態
         if (prevState && prevState !== AnimationStates.LOCOMOTION) {
           this.anim.fadeToLocomotion()
         }
@@ -145,29 +145,10 @@ export class PlayerAnimationStateMachine extends AnimationStateMachine {
     })
 
     // ==========================================
-    // 3. Combat State (Attack, Block, Hit)
+    // 3. 挖掘由鼠标开始，取消或完成时结束
     // ==========================================
-    this.addState(AnimationStates.COMBAT, {
-      enter: (prevState, params) => {
-        // Combat 動作通常是 one-shot，由外部直接 playAction 觸發
-        // 這裡只負責標記狀態，避免 locomotion 干擾
-        if (params.actionName) {
-          this.anim.playAction(params.actionName, 0.1)
-        }
-      },
-      update: (dt, params) => {
-        // 挖掘中保持 Combat 狀態，不自動回到 Locomotion
-        if (params.isMining) {
-          return
-        }
-        // 檢查動作是否結束
-        if (!this.anim.isActionPlaying(params.currentActionName)) {
-          this.setState(AnimationStates.LOCOMOTION)
-        }
-      },
-      exit: () => {
-        // 離開戰鬥狀態時，確保清理權重（雖然 fadeToLocomotion 會處理，但雙保險）
-      },
+    this.addState(AnimationStates.MINING, {
+      enter: () => this.anim.playAction(AnimationClips.MINE, 0.1),
     })
   }
 }

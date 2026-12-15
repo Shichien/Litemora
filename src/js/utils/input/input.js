@@ -9,10 +9,6 @@ const GAMEPLAY_SHORTCUT_KEYS = new Set([
   'f',
   'q',
   'y',
-  'z',
-  'x',
-  'c',
-  'v',
   ' ',
   'arrowup',
   'arrowdown',
@@ -51,11 +47,7 @@ export default class InputManager {
       control: false,
       sprint: false,
       shift: false,
-      v: false,
       space: false,
-      z: false,
-      x: false,
-      c: false,
       q: false,
       r: false,
       f: false,
@@ -236,33 +228,12 @@ export default class InputManager {
       case 'control':
         this.keys.control = isPressed
         break
-      case 'v':
-        this.keys.v = isPressed
-        break
       case ' ':
         if (isPressed && !this.keys.space) {
           // 跳跃：仅在初次按下时触发
           emitter.emit('input:jump')
         }
         this.keys.space = isPressed
-        break
-      // Z/X 键保留作为备用攻击键
-      case 'z':
-        if (isPressed && !this.keys.z) {
-          emitter.emit('input:punch_straight')
-        }
-        this.keys.z = isPressed
-        break
-      case 'x':
-        if (isPressed && !this.keys.x) {
-          emitter.emit('input:punch_hook')
-        }
-        this.keys.x = isPressed
-        break
-      case 'c':
-        this.keys.c = isPressed
-        // 格挡：需要持续状态
-        emitter.emit('input:block', isPressed)
         break
       case 'q':
         if (isPressed && !this.keys.q) {
@@ -296,6 +267,8 @@ export default class InputManager {
         }
         this.keys.y = isPressed
         break
+      default:
+        return
     }
 
     // 发送连续状态更新

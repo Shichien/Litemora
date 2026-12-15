@@ -1,13 +1,12 @@
 import * as THREE from 'three'
 import { useSkinStore } from '../../../pinia/skinStore.js'
+import { applySkin } from '../../components/player-skin.js'
 import { PLAYER_CONFIG } from '../../config/player-config.js'
 import { SHADOW_QUALITY } from '../../config/shadow-config.js'
-import { SKIN_LIST } from '../../config/skin-config.js'
 import Experience from '../../experience.js'
 import emitter from '../../utils/event/event-bus.js'
 import {
   AnimationCategories,
-  AnimationClips,
   AnimationStates,
   timeScaleConfig,
 } from './animation-config.js'
@@ -56,46 +55,21 @@ export default class Player {
       control: false,
       sprint: false,
       shift: false,
-      v: false,
       space: false,
     }
 
-    // 攻击左右手交替状态（toggle）
-    this._useLeftStraight = true // 直拳：true=左手, false=右手
-    this._useLeftHook = true // 勾拳：true=左手, false=右手
-    // 挖掘状态
-    this.isMining = false
     this._hideForFirstPerson = false
 
-    // Resource - 使用当前选中的皮肤
-    const skinStore = useSkinStore()
-    this.resource = this._getModelResource(skinStore.currentSkinId)
-
-    // Controllers
     this.movement = new PlayerMovementController(this.config)
-
-    // Only set up model if resource is available
-    if (this.resource) {
-      this.setModel()
-      // Animation Controller needs model
-      this.animation = new PlayerAnimationController(this.model, this.resource.animations)
-    }
-    else {
-      // Create a placeholder model that will be replaced when resources load
-      this.model = new THREE.Group()
-      this.model.name = 'player-placeholder'
-      this.movement.group.add(this.model)
-      this.animation = null
-
-      // Listen for core:ready to set up model later (emitted when resources finish loading)
-      this._onCoreReady = this._onCoreReady.bind(this)
-      emitter.once('core:ready', this._onCoreReady)
-    }
-
+    const { scene, animations } = this.resources.items.playerModel
+    this.model = scene
+    this.setModel()
+    this.animation = new PlayerAnimationController(this.model, animations)
     this.setupInputListeners()
 
-    // 监听皮肤变更事件
-    emitter.on('skin:changed', this._handleSkinChange.bind(this))
+    this._onSkinChanged = ({ skinId }) => applySkin(this.model, this.resources.items[`skin-${skinId}`])
+    this._onSkinChanged({ skinId: useSkinStore().currentSkinId })
+    emitter.on('skin:changed', this._onSkinChanged)
 
     // Shadow quality event listener
     this._handleShadowQuality = this._handleShadowQuality.bind(this)
@@ -133,98 +107,7 @@ export default class Player {
     this.config.mouseSensitivity = Math.max(0.0001, numericValue * PLAYER_MOUSE_SENSITIVITY_RATIO)
   }
 
-  /**
-   * 根据 skinId 获取模型资源
-   * @param {string} skinId - 皮肤 ID
-   * @returns {object} GLTF resource
-   */
-  _getModelResource(skinId) {
-    // Check if resources are loaded yet
-    if (!this.resources.items) {
-      console.warn('[Player] Resources not loaded yet, will retry on resources ready')
-      return null
-    }
-
-    const skinConfig = SKIN_LIST.find(s => s.id === skinId)
-    if (!skinConfig) {
-      // Try to get playerModel, but handle case where resources aren't loaded
-      const fallback = this.resources.items?.playerModel
-      if (!fallback) {
-        console.warn('[Player] Player model not loaded yet, will retry on resources ready')
-        return null
-      }
-      return fallback
-    }
-
-    // 资源名称约定：skinId + 'Model' (如 steveModel, alexModel)
-    const resourceName = `${skinId}Model`
-    const resource = this.resources.items[resourceName] || this.resources.items.playerModel
-    if (!resource) {
-      console.warn('[Player] Model resource not found:', resourceName)
-      return null
-    }
-    return resource
-  }
-
-  /**
-   * Handler for when core is ready (resources loaded) - set up player model
-   */
-  _onCoreReady() {
-    if (this.debug.active)
-      console.debug('[Player] Core ready, setting up player model')
-    const skinStore = useSkinStore()
-    this.resource = this._getModelResource(skinStore.currentSkinId)
-
-    if (!this.resource) {
-      console.warn('[Player] Still no resource after core ready, player will use placeholder')
-      return
-    }
-
-    // Remove placeholder
-    if (this.model && this.model.name === 'player-placeholder') {
-      this.movement.group.remove(this.model)
-    }
-
-    this.setModel()
-    this.animation = new PlayerAnimationController(this.model, this.resource.animations)
-    if (this.debug.active)
-      console.debug('[Player] Player model set up successfully')
-  }
-
-  /**
-   * 切换皮肤模型
-   * @param {{ skinId: string }} payload - 皮肤变更事件参数
-   */
-  _handleSkinChange({ skinId }) {
-    const resource = this._getModelResource(skinId)
-
-    // 移除旧模型 (only if it's not a placeholder)
-    if (this.model && this.model.name !== 'player-placeholder') {
-      this.movement.group.remove(this.model)
-    }
-
-    // 设置新模型资源
-    this.resource = resource
-    if (!resource) {
-      console.warn('[Player] Cannot change skin: resource is null')
-      return
-    }
-
-    this.setModel()
-
-    // 重新初始化动画控制器
-    if (this.animation) {
-      this.animation.dispose()
-    }
-    this.animation = new PlayerAnimationController(this.model, this.resource.animations)
-  }
-
   setModel() {
-    if (!this.resource) {
-      console.warn('[Player] Cannot setModel: resource is null')
-      return
-    }
-    this.model = this.resource.scene
     // 模型始終保持 rotation.y = Math.PI，確保動畫正常播放
     // 整體朝向通過父容器 movement.group 控制
     this.model.rotation.y = Math.PI
@@ -239,15 +122,9 @@ export default class Player {
       }
     })
 
-    this.model.children[0].children[0].traverse((child) => {
-      if (child instanceof THREE.Mesh) {
-        child.renderOrder = 1
-      }
-    })
-    this.model.children[0].children[1].traverse((child) => {
-      if (child instanceof THREE.Mesh) {
-        child.renderOrder = 2
-      }
+    this.model.traverse((child) => {
+      if (child.isMesh)
+        child.renderOrder = child.material.alphaTest > 0 ? 2 : 1
     })
 
     // Add model to movement controller's group
@@ -372,48 +249,14 @@ export default class Player {
       this._applySettingsMouseSensitivity(value)
     })
 
-    // ==================== 攻击输入 ====================
-
-    // 直拳（Z键）- 左右交替
-    emitter.on('input:punch_straight', () => {
-      const anim = this._useLeftStraight
-        ? AnimationClips.STRAIGHT_PUNCH // 左直拳
-        : AnimationClips.RIGHT_STRAIGHT_PUNCH // 右直拳
-      this._useLeftStraight = !this._useLeftStraight // 切换下次使用的手
-      this.animation.triggerAttack(anim)
-    })
-
-    // 勾拳（X键）- 左右交替
-    emitter.on('input:punch_hook', () => {
-      const anim = this._useLeftHook
-        ? AnimationClips.HOOK_PUNCH // 左勾拳
-        : AnimationClips.RIGHT_HOOK_PUNCH // 右勾拳
-      this._useLeftHook = !this._useLeftHook // 切换下次使用的手
-      this.animation.triggerAttack(anim)
-    })
-
-    // 格挡（C键）- 保持原逻辑
-    emitter.on('input:block', (isBlocking) => {
-      if (isBlocking) {
-        this.animation.triggerAttack(AnimationClips.BLOCK)
-      }
-    })
-
-    // ==================== 挖掘事件 ====================
     emitter.on('game:mining-start', () => {
-      this.isMining = true
-      this.animation.triggerAttack(AnimationClips.QUICK_COMBO)
+      this.animation.stateMachine.setState(AnimationStates.MINING)
     })
-
-    emitter.on('game:mining-cancel', () => {
-      this.isMining = false
+    const stopMining = () => {
       this.animation.stateMachine.setState(AnimationStates.LOCOMOTION)
-    })
-
-    emitter.on('game:mining-complete', () => {
-      this.isMining = false
-      this.animation.stateMachine.setState(AnimationStates.LOCOMOTION)
-    })
+    }
+    emitter.on('game:mining-cancel', stopMining)
+    emitter.on('game:mining-complete', stopMining)
 
     // ==================== 鼠标旋转（Pointer Lock 模式） ====================
     emitter.on('input:mouse_move', ({ movementX }) => {
@@ -474,12 +317,7 @@ export default class Player {
   }
 
   update() {
-    // Skip update if animation controller not initialized yet
-    if (!this.animation) {
-      return
-    }
-
-    const isCombat = this.animation.stateMachine.currentState?.name === AnimationStates.COMBAT
+    const isMining = this.animation.stateMachine.currentState?.name === AnimationStates.MINING
 
     // Resolve Input (Conflict & Normalize)
     const { resolvedInput, weights } = resolveDirectionInput(this.inputState)
@@ -487,7 +325,7 @@ export default class Player {
     const effectiveInput = resolvedInput
 
     // Update Movement
-    this.movement.update(effectiveInput, isCombat)
+    this.movement.update(effectiveInput, isMining)
 
     // Prepare state for animation
     const playerState = {
@@ -496,7 +334,6 @@ export default class Player {
       isMoving: this.movement.isMoving(effectiveInput),
       isGrounded: simulateGroundWalk ? true : this.movement.isGrounded,
       speedProfile: this.movement.getSpeedProfile(effectiveInput),
-      isMining: this.isMining,
     }
 
     // Update Animation
@@ -669,8 +506,8 @@ export default class Player {
       step: 0.1,
     }).on('change', updateTimeScales)
 
-    categoriesFolder.addBinding(timeScaleConfig.categories, AnimationCategories.COMBAT, {
-      label: 'Combat',
+    categoriesFolder.addBinding(timeScaleConfig.categories, AnimationCategories.MINING, {
+      label: 'Mining',
       min: 0.1,
       max: 3.0,
       step: 0.1,
@@ -691,10 +528,6 @@ export default class Player {
     subGroupsFolder.addBinding(timeScaleConfig.subGroups, 'run', { label: 'Run', min: 0.1, max: 3.0 }).on('change', updateTimeScales)
     subGroupsFolder.addBinding(timeScaleConfig.subGroups, 'sneak', { label: 'Sneak', min: 0.1, max: 3.0 }).on('change', updateTimeScales)
     subGroupsFolder.addBinding(timeScaleConfig.subGroups, 'idle', { label: 'Idle', min: 0.1, max: 3.0 }).on('change', updateTimeScales)
-
-    // Combat Subgroups
-    subGroupsFolder.addBinding(timeScaleConfig.subGroups, 'punch', { label: 'Punch', min: 0.1, max: 3.0 }).on('change', updateTimeScales)
-    subGroupsFolder.addBinding(timeScaleConfig.subGroups, 'block', { label: 'Block', min: 0.1, max: 3.0 }).on('change', updateTimeScales)
 
     // Action Subgroups
     subGroupsFolder.addBinding(timeScaleConfig.subGroups, 'jump', { label: 'Jump', min: 0.1, max: 3.0 }).on('change', updateTimeScales)
@@ -741,7 +574,8 @@ export default class Player {
   }
 
   destroy() {
-    // Cleanup
+    emitter.off('skin:changed', this._onSkinChanged)
+    this.animation.dispose()
     this.movement?.destroy?.()
   }
 }

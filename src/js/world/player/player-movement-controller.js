@@ -128,7 +128,7 @@ export class PlayerMovementController {
     return THREE.MathUtils.lerp(this.fovModifierO, this.fovModifier, this.partialTick)
   }
 
-  update(inputState, isCombatActive) {
+  update(inputState, isMining) {
     if (this.isFlying) {
       this.isInWater = false
       this.isClimbing = false
@@ -150,12 +150,12 @@ export class PlayerMovementController {
     while (this.tickAccumulator >= this.physicsTick && iterations < 8) {
       this.previousPosition.copy(this.position)
       this._beginTick()
-      this._tickControls(inputState, isCombatActive)
+      this._tickControls(inputState, isMining)
       if (this.isFlying) {
-        this._stepFlightPhysics(inputState, isCombatActive)
+        this._stepFlightPhysics(inputState, isMining)
       }
       else {
-        this._stepCustomPhysics(inputState, isCombatActive)
+        this._stepCustomPhysics(inputState, isMining)
       }
       this._endTick()
       this.tickAccumulator -= this.physicsTick
@@ -216,7 +216,7 @@ export class PlayerMovementController {
    * Per-tick input handling (MC LocalPlayer.aiStep / LivingEntity.aiStep):
    * sprint latch, double-tap-Space flight toggle and held-Space jumping.
    */
-  _tickControls(inputState, isCombatActive) {
+  _tickControls(inputState, isMining) {
     const jumpHeld = !!inputState.space
     const jumpPressed = jumpHeld && !this._wasJumpHeld
     this._wasJumpHeld = jumpHeld
@@ -224,7 +224,7 @@ export class PlayerMovementController {
     const isMovingSlowly = !this.isFlying && this.currentPoseKey === 'crouching'
 
     // Sprint latch. inputState.sprint is the request (Ctrl held or W double-tap).
-    if (!this.isSprinting && inputState.sprint && hasForwardImpulse && !isMovingSlowly && !isCombatActive) {
+    if (!this.isSprinting && inputState.sprint && hasForwardImpulse && !isMovingSlowly && !isMining) {
       this.isSprinting = true
     }
     if (this.isSprinting && (!hasForwardImpulse || (this.horizontalCollision && !this.minorHorizontalCollision))) {
@@ -265,7 +265,7 @@ export class PlayerMovementController {
     }
     // Coyote grace only for a fresh press, so holding Space off a ledge does not jump.
     const canJumpFromGround = this.isGrounded || (jumpPressed && this.groundedGraceTimer > 0)
-    if (canJumpFromGround && this.jumpDelayTicks === 0 && !isCombatActive && !this.isInWater && !this.isClimbing) {
+    if (canJumpFromGround && this.jumpDelayTicks === 0 && !isMining && !this.isInWater && !this.isClimbing) {
       this._jumpFromGround()
       this.jumpDelayTicks = this.config.physics?.jumpDelayTicks ?? 10
     }
@@ -319,18 +319,18 @@ export class PlayerMovementController {
    * horizontal accel flyingSpeed (x2 sprinting), drag 0.91; vertical input
    * +-3*flyingSpeed per tick and vy = vy_before * 0.6. Noclip, floor clamped.
    */
-  _stepFlightPhysics(inputState, isCombatActive) {
+  _stepFlightPhysics(inputState, isMining) {
     const tickRate = this.physicsTickRate
     const defaultMultiplier = DEFAULT_FLIGHT_SPEED_MULTIPLIER
     const scale = (this.flightConfig.speedMultiplier || defaultMultiplier) / defaultMultiplier
     const abilitySpeed = 0.05 * scale
     let horizontalAccel = abilitySpeed * (this.isSprinting ? 2 : 1)
-    if (isCombatActive) {
-      horizontalAccel *= MOVEMENT_CONSTANTS.COMBAT_DECELERATION
+    if (isMining) {
+      horizontalAccel *= MOVEMENT_CONSTANTS.MINING_DECELERATION
     }
 
     const ascend = inputState.space ? 1 : 0
-    const descend = inputState.sneak || inputState.shift || inputState.v ? 1 : 0
+    const descend = inputState.sneak ? 1 : 0
     const verticalInput = ascend - descend
     let vy = this.worldVelocity.y / tickRate
     vy += verticalInput * abilitySpeed * 3
@@ -371,7 +371,7 @@ export class PlayerMovementController {
    * worldVelocity therefore holds the post-friction velocity between ticks,
    * like MC deltaMovement. Units are m/s (= blocks/tick * 20).
    */
-  _stepCustomPhysics(inputState, isCombatActive) {
+  _stepCustomPhysics(inputState, isMining) {
     this.collision.prepareFrame()
 
     const provider = this.experience.terrainDataManager || this.terrainProvider
@@ -394,7 +394,7 @@ export class PlayerMovementController {
     // Friction uses the ground state from before the move.
     const frictionGrounded = this.isGrounded
     const groundFriction = this._getGroundFriction()
-    this._applyMoveAcceleration(inputState, isCombatActive, frictionGrounded)
+    this._applyMoveAcceleration(inputState, isMining, frictionGrounded)
 
     if (this.isInWater) {
       this._updateWaterVerticalVelocity(inputState)
@@ -496,7 +496,7 @@ export class PlayerMovementController {
    * movement-speed attribute (x0.216/f^3 on slippery blocks), air accel is
    * 0.02 (0.026 sprinting). Friction is applied after the move.
    */
-  _applyMoveAcceleration(inputState, isCombatActive, isGrounded) {
+  _applyMoveAcceleration(inputState, isMining, isGrounded) {
     const tickRate = this.physicsTickRate
     const { worldX, worldZ, magnitude } = this._computeMoveInput(inputState, this.currentPoseKey === 'crouching')
 
@@ -517,8 +517,8 @@ export class PlayerMovementController {
     if (this.isSprinting) {
       attribute *= sprintRatio
     }
-    if (isCombatActive) {
-      attribute *= MOVEMENT_CONSTANTS.COMBAT_DECELERATION
+    if (isMining) {
+      attribute *= MOVEMENT_CONSTANTS.MINING_DECELERATION
     }
 
     let acceleration
@@ -531,8 +531,8 @@ export class PlayerMovementController {
     }
     else {
       acceleration = (this.isSprinting ? 0.026 : 0.02) * (walk / 4.317)
-      if (isCombatActive) {
-        acceleration *= MOVEMENT_CONSTANTS.COMBAT_DECELERATION
+      if (isMining) {
+        acceleration *= MOVEMENT_CONSTANTS.MINING_DECELERATION
       }
     }
 
@@ -606,7 +606,7 @@ export class PlayerMovementController {
   _updateClimbVerticalVelocity(inputState) {
     const climbSpeed = Math.max(this.config.speed.walk * 0.9, 1.6)
     const ascend = inputState.space || inputState.forward ? 1 : 0
-    const descend = inputState.sneak || inputState.shift || inputState.v || inputState.backward ? 1 : 0
+    const descend = inputState.sneak || inputState.backward ? 1 : 0
     const verticalInput = ascend - descend
 
     if (verticalInput === 0) {

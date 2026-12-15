@@ -52,11 +52,11 @@
     "sensitivity": "鼠标灵敏度"
   },
   "skin": {
-    "steve": "史蒂夫",
-    "alex": "艾莉克斯",
-    "player": "经典角色",
+    "panda": "小熊猫邮差",
+    "polar": "雪地巡林员",
+    "sakura": "樱林旅人",
+    "frog": "苔原护林员",
     "equipped": "已装备",
-    "credits": "特别感谢皮肤作者：",
     "rotateLeft": "向左旋转",
     "rotateRight": "向右旋转",
     "resetView": "重置视角"
@@ -67,9 +67,7 @@
     "run": "奔跑",
     "tpose": "T型姿势",
     "mine": "挖掘",
-    "jump": "跳跃",
-    "attack": "攻击",
-    "block": "格挡"
+    "jump": "跳跃"
   },
   "common": {
     "cancel": "取消",

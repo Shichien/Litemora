@@ -4,16 +4,16 @@
  * 不依赖 Experience 单例，可独立运行
  */
 import * as THREE from 'three'
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
-
-import { resolvePublicAssetUrl } from '../utils/public-asset-url.js'
+import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
+import { applySkin } from './player-skin.js'
 
 export default class SkinPreviewScene {
   /**
    * 创建皮肤预览场景
    * @param {HTMLCanvasElement} canvas - 渲染目标画布
+   * @param {object} playerModel - 游戏已加载的角色模型
    */
-  constructor(canvas) {
+  constructor(canvas, playerModel) {
     // 画布引用
     this.canvas = canvas
 
@@ -30,23 +30,27 @@ export default class SkinPreviewScene {
       antialias: true,
     })
 
-    // GLTF 加载器
-    this.loader = new GLTFLoader()
-
-    // 模型相关
-    this.currentModel = null
-    this.animations = [] // 存储所有动画 clips
-    this.mixer = null
+    // 预览独立控制骨骼和材质，几何体与纹理由游戏资源管理。
+    this.currentModel = clone(playerModel.scene)
+    this.currentModel.traverse((child) => {
+      if (child.isMesh) {
+        child.visible = true
+        child.material = child.material.clone()
+        child.material.opacity = 1
+      }
+    })
+    this.scene.add(this.currentModel)
+    this.animations = playerModel.animations
+    this.mixer = new THREE.AnimationMixer(this.currentModel)
     this.currentAction = null
+    this.playAnimation('idle')
+    this.mixer.update(0)
 
     // 旋转控制
-    this.modelRotation = 0 // 初始朝向（面向相机）
-    this.targetRotation = 0
+    this.modelRotation = Math.PI - 0.28
+    this.targetRotation = Math.PI - 0.28
     this.isDragging = false
     this.lastMouseX = 0
-
-    // 加载控制（防止重复加载）
-    this.loadingId = 0
 
     // 时钟（用于动画更新）
     this.clock = new THREE.Clock()
@@ -73,14 +77,13 @@ export default class SkinPreviewScene {
    */
   _setupScene() {
     // 相机位置（正面稍偏上，看向角色胸部位置）
-    this.camera.position.set(0, 1.2, 3.5)
-    this.camera.lookAt(0, 0.9, 0)
+    this.camera.position.set(0, 1.35, 3.3)
+    this.camera.lookAt(0, 0.83, 0)
 
     // 渲染器设置
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping
-    this.renderer.toneMappingExposure = 1.0
+    this.renderer.toneMapping = THREE.NoToneMapping
   }
 
   /**
@@ -89,12 +92,12 @@ export default class SkinPreviewScene {
    */
   _setupLights() {
     // 主光源（从相机方向照射，照亮正面）
-    const sunLight = new THREE.DirectionalLight(0xFFFFFF, 1.5)
-    sunLight.position.set(0, 5, 5) // 从正面稍上方照射
+    const sunLight = new THREE.DirectionalLight(0xFFF8F2, 2.25)
+    sunLight.position.set(-3, 4, 6) // 从正面稍上方照射
     this.scene.add(sunLight)
 
     // 环境光（天空散射光）
-    const ambientLight = new THREE.AmbientLight(0x87CEEB, 0.6)
+    const ambientLight = new THREE.AmbientLight(0xE0EEFF, 1.0)
     this.scene.add(ambientLight)
 
     // 补光（从侧面补充，减少阴影过暗）
@@ -241,87 +244,14 @@ export default class SkinPreviewScene {
     window.addEventListener('touchend', this._onTouchEnd)
   }
 
-  /**
-   * 加载并显示皮肤模型
-   * @param {string} modelPath - 模型路径（相对于 public 目录）
-   * @returns {Promise<void>}
-   */
-  async loadModel(modelPath) {
-    // 生成新的加载 ID
-    this.loadingId++
-    const currentLoadId = this.loadingId
-
-    // 移除旧模型
-    if (this.currentModel) {
-      this.scene.remove(this.currentModel)
-
-      // 停止并清理动画混合器
-      if (this.mixer) {
-        this.mixer.stopAllAction()
-        this.mixer = null
-      }
-
-      // 释放旧模型资源
-      this._disposeModel(this.currentModel)
-
-      this.currentModel = null
-      this.animations = []
-      this.currentAction = null
-    }
-
-    try {
-      // 加载新模型
-      const gltf = await this.loader.loadAsync(resolvePublicAssetUrl(modelPath))
-
-      // 检查是否是最新的加载请求（防止并发加载导致重复模型）
-      if (currentLoadId !== this.loadingId) {
-        // 这不是最新的加载请求，释放已加载的模型并返回
-        this._disposeModel(gltf.scene)
-        return
-      }
-
-      this.currentModel = gltf.scene
-
-      // 设置初始旋转
-      this.currentModel.rotation.y = this.modelRotation
-
-      // 添加到场景
-      this.scene.add(this.currentModel)
-
-      // 存储动画 clips
-      this.animations = gltf.animations
-
-      // 初始化动画混合器
-      if (this.animations.length > 0) {
-        this.mixer = new THREE.AnimationMixer(this.currentModel)
-        // 默认播放 idle 动画
-        this.playAnimation('idle')
-      }
-    }
-    catch (error) {
-      console.error('加载皮肤模型失败:', error)
-      throw error
-    }
+  setSkin(texture) {
+    applySkin(this.currentModel, texture)
   }
 
-  /**
-   * 播放指定动画
-   * @param {string} clipName - 动画名称（支持模糊匹配）
-   */
   playAnimation(clipName) {
-    if (!this.mixer || this.animations.length === 0)
+    const clip = THREE.AnimationClip.findByName(this.animations, clipName)
+    if (!clip)
       return
-
-    // 查找匹配的动画 clip（模糊匹配，不区分大小写）
-    const clip
-      = this.animations.find(a =>
-        a.name.toLowerCase().includes(clipName.toLowerCase()),
-      ) || this.animations[0]
-
-    if (!clip) {
-      console.warn(`未找到动画: ${clipName}`)
-      return
-    }
 
     // 平滑过渡：淡出当前动画
     if (this.currentAction) {
@@ -332,7 +262,8 @@ export default class SkinPreviewScene {
     this.currentAction = this.mixer.clipAction(clip)
     this.currentAction.reset()
     this.currentAction.timeScale = 1.5 // 设置播放速度为 1.5X
-    this.currentAction.fadeIn(0.3)
+    if (this.mixer.time > 0)
+      this.currentAction.fadeIn(0.3)
     this.currentAction.play()
   }
 
@@ -348,7 +279,7 @@ export default class SkinPreviewScene {
    * 重置旋转到初始位置
    */
   resetRotation() {
-    this.targetRotation = 0
+    this.targetRotation = Math.PI - 0.28
   }
 
   /**
@@ -394,48 +325,6 @@ export default class SkinPreviewScene {
   }
 
   /**
-   * 释放模型资源
-   * @param {THREE.Object3D} model - 要释放的模型
-   */
-  _disposeModel(model) {
-    model.traverse((child) => {
-      if (child.isMesh) {
-        // 释放几何体
-        if (child.geometry) {
-          child.geometry.dispose()
-        }
-
-        // 释放材质
-        if (child.material) {
-          if (Array.isArray(child.material)) {
-            child.material.forEach(material =>
-              this._disposeMaterial(material),
-            )
-          }
-          else {
-            this._disposeMaterial(child.material)
-          }
-        }
-      }
-    })
-  }
-
-  /**
-   * 释放材质资源
-   * @param {THREE.Material} material - 要释放的材质
-   */
-  _disposeMaterial(material) {
-    // 释放材质中的所有纹理
-    for (const key of Object.keys(material)) {
-      const value = material[key]
-      if (value && value.isTexture) {
-        value.dispose()
-      }
-    }
-    material.dispose()
-  }
-
-  /**
    * 清理所有资源
    * 在 Vue 组件卸载时调用
    */
@@ -468,12 +357,13 @@ export default class SkinPreviewScene {
       window.removeEventListener('touchend', this._onTouchEnd)
     }
 
-    // 释放当前模型
-    if (this.currentModel) {
-      this.scene.remove(this.currentModel)
-      this._disposeModel(this.currentModel)
-      this.currentModel = null
-    }
+    this.currentModel.traverse((child) => {
+      if (child.isMesh) {
+        child.material.map = null
+        child.material.dispose()
+        child.skeleton?.dispose()
+      }
+    })
 
     // 释放背景纹理
     if (this.scene.background && this.scene.background.isTexture) {

@@ -26,9 +26,6 @@ export const useSkinStore = defineStore('skin', () => {
   /** 预览界面临时选中的皮肤 ID */
   const previewSkinId = ref(null)
 
-  /** 模型加载状态 */
-  const isLoading = ref(false)
-
   // ----------------------------------------
   // Persistence
   // ----------------------------------------
@@ -102,7 +99,6 @@ export const useSkinStore = defineStore('skin', () => {
     // State
     currentSkinId,
     previewSkinId,
-    isLoading,
 
     // Persistence
     loadSkin,

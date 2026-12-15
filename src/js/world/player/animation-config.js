@@ -4,7 +4,7 @@ import * as THREE from 'three'
 export const AnimationCategories = Object.freeze({
   LOCOMOTION: 'locomotion',
   ACTION: 'action',
-  COMBAT: 'combat',
+  MINING: 'mining',
 })
 
 // ===== 动画状态常量（状态机用） =====
@@ -12,7 +12,7 @@ export const AnimationStates = Object.freeze({
   INTRO: 'intro',
   LOCOMOTION: 'locomotion',
   AIRBORNE: 'airborne',
-  COMBAT: 'combat',
+  MINING: 'mining',
 })
 
 // ===== 动画剪辑名称集中定义，避免 magic string =====
@@ -32,14 +32,7 @@ export const AnimationClips = Object.freeze({
   RUN_RIGHT: 'running_right',
   JUMP: 'jump',
   FALL: 'falling',
-  BLOCK: 'left_block',
-  STRAIGHT_PUNCH: 'left_straight_punch',
-  HOOK_PUNCH: 'left_hook_punch',
-  QUICK_COMBO: 'quick_combo_punch',
-  // 新增动画
-  RIGHT_STRAIGHT_PUNCH: 'right_straight_punch',
-  RIGHT_HOOK_PUNCH: 'right_hook_punch',
-  RIGHT_BLOCK: 'right_block',
+  MINE: 'quick_combo_punch',
   STANDUP: 'standup',
   TPOSE: 'tpose',
 })
@@ -64,13 +57,7 @@ export const animationSettings = {
   [AnimationClips.RUN_RIGHT]: { timeScale: 1.2, category: AnimationCategories.LOCOMOTION, loop: THREE.LoopRepeat },
   [AnimationClips.JUMP]: { timeScale: 1.0, category: AnimationCategories.ACTION, loop: THREE.LoopOnce },
   [AnimationClips.FALL]: { timeScale: 1.0, category: AnimationCategories.ACTION, loop: THREE.LoopRepeat },
-  [AnimationClips.STRAIGHT_PUNCH]: { timeScale: 1.5, category: AnimationCategories.COMBAT, loop: THREE.LoopOnce },
-  [AnimationClips.HOOK_PUNCH]: { timeScale: 1.5, category: AnimationCategories.COMBAT, loop: THREE.LoopOnce },
-  [AnimationClips.QUICK_COMBO]: { timeScale: 1.5, category: AnimationCategories.COMBAT, loop: THREE.LoopRepeat },
-  [AnimationClips.BLOCK]: { timeScale: 1.0, category: AnimationCategories.COMBAT, loop: THREE.LoopOnce },
-  [AnimationClips.RIGHT_STRAIGHT_PUNCH]: { timeScale: 1.5, category: AnimationCategories.COMBAT, loop: THREE.LoopOnce },
-  [AnimationClips.RIGHT_HOOK_PUNCH]: { timeScale: 1.5, category: AnimationCategories.COMBAT, loop: THREE.LoopOnce },
-  [AnimationClips.RIGHT_BLOCK]: { timeScale: 1.0, category: AnimationCategories.COMBAT, loop: THREE.LoopOnce },
+  [AnimationClips.MINE]: { timeScale: 2.25, category: AnimationCategories.MINING, loop: THREE.LoopRepeat },
   [AnimationClips.STANDUP]: { timeScale: 1.0, category: AnimationCategories.ACTION, loop: THREE.LoopOnce },
 }
 
@@ -80,8 +67,7 @@ export const transitionDurations = {
   [`${AnimationCategories.LOCOMOTION}:${AnimationCategories.LOCOMOTION}`]: 0.2,
   [`${AnimationCategories.LOCOMOTION}:${AnimationCategories.ACTION}`]: 0.1,
   [`${AnimationCategories.ACTION}:${AnimationCategories.LOCOMOTION}`]: 0.15,
-  [`${AnimationCategories.COMBAT}:${AnimationCategories.LOCOMOTION}`]: 0.2,
-  [`${AnimationCategories.COMBAT}:${AnimationCategories.COMBAT}`]: 0.1,
+  [`${AnimationCategories.MINING}:${AnimationCategories.LOCOMOTION}`]: 0.2,
 }
 
 // ===== 统一的移动模式，跑步与行走共用同一套 blend tree 定义 =====
@@ -124,7 +110,7 @@ export const timeScaleConfig = {
   categories: {
     [AnimationCategories.LOCOMOTION]: 1.0,
     [AnimationCategories.ACTION]: 1.8,
-    [AnimationCategories.COMBAT]: 1.3,
+    [AnimationCategories.MINING]: 1.3,
   },
   subGroups: {
     // Locomotion
@@ -132,9 +118,6 @@ export const timeScaleConfig = {
     sneak: 0.9,
     run: 1.5,
     idle: 1.8,
-    // Combat
-    punch: 1.5,
-    block: 2.0,
     // Action
     jump: 1.0,
     fall: 1.0,
@@ -159,13 +142,6 @@ export const animationSubGroupMap = {
   [AnimationClips.RUN_RIGHT]: 'run',
   [AnimationClips.JUMP]: 'jump',
   [AnimationClips.FALL]: 'fall',
-  [AnimationClips.STRAIGHT_PUNCH]: 'punch',
-  [AnimationClips.HOOK_PUNCH]: 'punch',
-  [AnimationClips.QUICK_COMBO]: 'punch',
-  [AnimationClips.RIGHT_STRAIGHT_PUNCH]: 'punch',
-  [AnimationClips.RIGHT_HOOK_PUNCH]: 'punch',
-  [AnimationClips.BLOCK]: 'block',
-  [AnimationClips.RIGHT_BLOCK]: 'block',
   [AnimationClips.STANDUP]: 'standup',
   [AnimationClips.TPOSE]: 'idle',
 }

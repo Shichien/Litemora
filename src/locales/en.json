@@ -52,11 +52,11 @@
     "sensitivity": "Mouse Sensitivity"
   },
   "skin": {
-    "steve": "Steve",
-    "alex": "Alex",
-    "player": "Classic",
+    "panda": "Panda Courier",
+    "polar": "Snow Ranger",
+    "sakura": "Sakura Wayfarer",
+    "frog": "Mossland Ranger",
     "equipped": "Equipped",
-    "credits": "Special thanks to skin creators:",
     "rotateLeft": "Rotate left",
     "rotateRight": "Rotate right",
     "resetView": "Reset view"
@@ -67,9 +67,7 @@
     "run": "Run",
     "tpose": "T-Pose",
     "mine": "Mine",
-    "jump": "Jump",
-    "attack": "Attack",
-    "block": "Block"
+    "jump": "Jump"
   },
   "common": {
     "cancel": "Cancel",

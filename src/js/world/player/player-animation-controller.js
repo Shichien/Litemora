@@ -113,19 +113,7 @@ export class PlayerAnimationController {
   update(dt, playerState) {
     this.mixer.update(dt * 0.001)
 
-    // In debug mode, we might want to continuously update timescales if we expect them to change per frame
-    // But for performance, we usually rely on the debug panel callback to trigger updateTimeScales()
-    // However, to be safe and simple for this implementation, we can call it if debug is active
-    // or just let the debug panel callbacks handle it.
-    // Let's assume debug panel callbacks will handle it for efficiency.
-
-    // Update State Machine
-    this.stateMachine.update(dt, {
-      ...playerState,
-      // 透傳挖掘狀態給狀態機
-      isMining: playerState?.isMining,
-      currentActionName: this.currentAction ? this.currentAction.getClip().name : null,
-    })
+    this.stateMachine.update(dt, playerState)
   }
 
   /**
@@ -186,7 +174,7 @@ export class PlayerAnimationController {
 
   /**
    * 淡出所有 Locomotion Blend Tree 动画
-   * 用于进入 Combat/Airborne 等非 Locomotion 状态时
+   * 用于进入 Mining/Airborne 等非 Locomotion 状态时
    */
   fadeOutLocomotion(duration = 0.1) {
     const blendAnims = [
@@ -214,7 +202,7 @@ export class PlayerAnimationController {
   }
 
   /**
-   * 從 Combat/Airborne 平滑過渡回 Locomotion Blend Tree
+   * 從 Mining/Airborne 平滑過渡回 Locomotion Blend Tree
    */
   fadeToLocomotion() {
     // Locomotion 狀態下，我們不播放單一 Action，而是依賴 updateLocomotion 計算權重
@@ -233,7 +221,7 @@ export class PlayerAnimationController {
 
   /**
    * 重新激活所有 Locomotion Blend Tree 动画
-   * 在从 Combat/Airborne 返回 Locomotion 时调用
+   * 在从 Mining/Airborne 返回 Locomotion 时调用
    */
   reactivateLocomotion() {
     const blendAnims = [
@@ -338,27 +326,16 @@ export class PlayerAnimationController {
     })
   }
 
-  isActionPlaying(name) {
-    const action = this.actions[name]
-    return action && action.isRunning() && action.getEffectiveWeight() > 0
-  }
-
   // 外部觸發事件
   triggerJump() {
-    if (this.stateMachine.currentState.name !== AnimationStates.COMBAT) {
+    if (this.stateMachine.currentState.name !== AnimationStates.MINING) {
       this.stateMachine.setState(AnimationStates.AIRBORNE)
       this.playAction(AnimationClips.JUMP)
     }
   }
 
-  triggerAttack(name) {
-    // 允許 Combat -> Combat (Combo)
-    this.stateMachine.setState(AnimationStates.COMBAT, { actionName: name })
-  }
-
   /**
    * 清理动画控制器资源
-   * 在切换皮肤模型时调用
    */
   dispose() {
     // 停止所有动画

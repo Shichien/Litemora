@@ -13,10 +13,6 @@ const keys = reactive({
   control: false,
   shift: false,
   space: false,
-  z: false,
-  x: false,
-  c: false,
-  v: false,
   q: false,
   r: false,
   f: false,
@@ -33,10 +29,6 @@ function handleInputUpdate(inputKeys) {
   keys.control = inputKeys.control || false
   keys.shift = inputKeys.shift || false
   keys.space = inputKeys.space || false
-  keys.z = inputKeys.z || false
-  keys.x = inputKeys.x || false
-  keys.c = inputKeys.c || false
-  keys.v = inputKeys.v || false
   keys.r = inputKeys.r || false
   keys.y = inputKeys.y || false
 }
@@ -83,10 +75,6 @@ function resetKeys() {
   keys.control = false
   keys.shift = false
   keys.space = false
-  keys.z = false
-  keys.x = false
-  keys.c = false
-  keys.v = false
   keys.r = false
 }
 
@@ -141,6 +129,7 @@ onUnmounted(() => {
       style="grid-area: y"
       :class="{
         'pressed': keys.y,
+        'disabled': !ui.controlPermissions.allowPerspectiveToggle,
         'camera-mode-first': keys.cameraMode === 'first-person',
         'camera-mode-back': keys.cameraMode === 'third-person-back',
         'camera-mode-front': keys.cameraMode === 'third-person-front',
@@ -157,18 +146,6 @@ onUnmounted(() => {
     <div class="kf-cell rs-kbd key-cap" style="grid-area: f" :class="{ pressed: keys.f, disabled: !ui.controlPermissions.allowFlightToggle }">
       F
     </div>
-    <div class="kf-cell rs-kbd key-cap" style="grid-area: z" :class="{ pressed: keys.z, disabled: !ui.controlPermissions.allowPerspectiveToggle }">
-      Z
-    </div>
-    <div class="kf-cell rs-kbd key-cap" style="grid-area: x" :class="{ pressed: keys.x }">
-      X
-    </div>
-    <div class="kf-cell rs-kbd key-cap" style="grid-area: c" :class="{ pressed: keys.c }">
-      C
-    </div>
-    <div class="kf-cell rs-kbd key-cap" style="grid-area: v" :class="{ pressed: keys.v }">
-      V
-    </div>
   </div>
 </template>
 
@@ -177,16 +154,14 @@ onUnmounted(() => {
   --kf-cell: 22px;
   --kf-gap: 3px;
   display: grid;
-  /* A tiny keyboard: movement + modifiers on top, the 4×2 action block below */
   grid-template-columns: repeat(5, var(--kf-cell));
-  grid-template-rows: repeat(3, var(--kf-cell)) 1px repeat(2, var(--kf-cell));
+  grid-template-rows: repeat(3, var(--kf-cell)) 1px var(--kf-cell);
   grid-template-areas:
     '.     w     .     ctrl  ctrl'
     'a     s     d     shift shift'
     'space space space space space'
     'div   div   div   div   div'
-    '.     y     q     r     f'
-    '.     z     x     c     v';
+    '.     y     q     r     f';
   gap: var(--kf-gap);
   padding: 6px;
   border: 1px solid var(--hud-edge);

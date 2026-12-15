@@ -3,13 +3,7 @@ import { useSkinStore } from '@pinia/skinStore.js'
 import { useUiStore } from '@pinia/uiStore.js'
 import SkinPreviewScene from '@three/components/skin-preview-scene.js'
 import { ANIMATION_BUTTONS, SKIN_LIST } from '@three/config/skin-config.js'
-/**
- * SkinSelector - 皮肤选择界面
- * - 上方: 3D 预览区域（左侧动画按钮组 + 旋转控制）
- * - 下方: 皮肤卡片选择
- * - 底部: 取消/应用按钮
- */
-import { onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
+import { onMounted, onUnmounted, ref, shallowRef } from 'vue'
 
 const skinStore = useSkinStore()
 const ui = useUiStore()
@@ -66,6 +60,7 @@ function resetRotation() {
  */
 function selectSkin(skinId) {
   skinStore.setPreviewSkin(skinId)
+  previewScene.value.setSkin(window.Experience.resources.items[`skin-${skinId}`])
 }
 
 // ----------------------------------------
@@ -102,25 +97,12 @@ function updateCanvasSize() {
 // ----------------------------------------
 
 onMounted(() => {
-  // 初始化预览场景
-  if (previewCanvas.value) {
-    previewScene.value = new SkinPreviewScene(previewCanvas.value)
-
-    // 初始化尺寸
-    updateCanvasSize()
-
-    // 监听窗口大小变化
-    window.addEventListener('resize', updateCanvasSize)
-  }
-
-  // 初始化皮肤预览状态
+  const { items } = window.Experience.resources
+  previewScene.value = new SkinPreviewScene(previewCanvas.value, items.playerModel)
+  updateCanvasSize()
+  window.addEventListener('resize', updateCanvasSize)
   skinStore.initPreview()
-
-  // 加载当前预览皮肤模型
-  const skin = SKIN_LIST.find(s => s.id === skinStore.previewSkinId)
-  if (skin && previewScene.value) {
-    previewScene.value.loadModel(skin.modelPath)
-  }
+  previewScene.value.setSkin(items[`skin-${skinStore.previewSkinId}`])
 })
 
 onUnmounted(() => {
@@ -134,21 +116,6 @@ onUnmounted(() => {
   previewScene.value?.dispose()
 })
 
-// ----------------------------------------
-// 监听预览皮肤变化
-// ----------------------------------------
-
-watch(
-  () => skinStore.previewSkinId,
-  (skinId) => {
-    const skin = SKIN_LIST.find(s => s.id === skinId)
-    if (skin && previewScene.value) {
-      previewScene.value.loadModel(skin.modelPath)
-      // 切换皮肤时重置动画到 idle
-      currentAnim.value = 'idle'
-    }
-  },
-)
 </script>
 
 <template>
@@ -168,15 +135,15 @@ watch(
           :key="btn.id"
           class="anim-btn"
           :class="{ active: currentAnim === btn.id }"
-          :title="$t(btn.labelKey)"
-          :aria-label="$t(btn.labelKey)"
+          :title="$t(`anim.${btn.id}`)"
+          :aria-label="$t(`anim.${btn.id}`)"
           :aria-pressed="currentAnim === btn.id"
           @click="playAnimation(btn.id)"
         >
           <span
             class="anim-icon"
             :style="{
-              backgroundPositionX: `calc(${index} * 100% / 7)`,
+              backgroundPositionX: `calc(${index} * 100% / 5)`,
             }"
           />
         </button>
@@ -185,7 +152,6 @@ watch(
       <!-- 3D 预览区域 -->
       <div ref="previewContainer" class="skin-preview">
         <canvas ref="previewCanvas" />
-        <div v-if="skinStore.isLoading" class="loading-spinner" />
 
         <!-- 旋转控制 -->
         <div class="rotate-controls">
@@ -212,6 +178,7 @@ watch(
             equipped: skin.id === skinStore.currentSkinId,
           }"
           :aria-pressed="skin.id === skinStore.previewSkinId"
+          :style="{ '--skin-accent': skin.color }"
           @click="selectSkin(skin.id)"
         >
           <span class="skin-thumb">
@@ -235,26 +202,6 @@ watch(
     </div>
 
     <footer class="rs-panel__foot">
-      <!-- 皮肤作者致谢 -->
-      <div class="skin-credits">
-        <span class="credits-text">{{ $t('skin.credits') }}</span>
-        <span class="credits-links">
-          <a
-            href="https://www.planetminecraft.com/member/hibiki_ekko/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="credit-link"
-          >hibiki_ekko</a>
-          <span class="credits-separator">&amp;</span>
-          <a
-            href="https://www.minecraftskins.com/profile/5521971/holland0519"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="credit-link"
-          >holland0519</a>
-        </span>
-      </div>
-
       <!-- 操作按钮 -->
       <div class="rs-panel__row skin-actions">
         <button class="rs-btn rs-btn--ghost rs-muted" @click="cancel">
@@ -283,9 +230,7 @@ watch(
   max-width: calc(100vw - 32px);
   max-height: calc(100vh - 72px - 16px);
   /* rs-panel--glass drops the deepslate tiles the in-game panels sit on; keep them under the glass. */
-  background:
-    linear-gradient(rgba(14, 16, 19, 0.84), rgba(14, 16, 19, 0.9)),
-    var(--rs-tex-deepslate-tiles) 0 0 / 64px 64px;
+  background: var(--rs-bg-1);
   image-rendering: pixelated;
   /* rs-panel's edge is --rs-line; over a bright world the panel needs the stronger edge. */
   border-color: var(--rs-line-strong);
@@ -309,6 +254,7 @@ watch(
   gap: 16px;
   min-height: 0;
   padding: 18px 24px;
+  overflow-y: auto;
 }
 
 /* 动画按钮 */
@@ -343,7 +289,7 @@ watch(
 
 .anim-btn.active {
   border-color: var(--rs-red-hot);
-  background: linear-gradient(180deg, #3a1410, #24100d);
+  background: var(--rs-red-soft);
   box-shadow: inset 0 0 0 1px rgba(255, 74, 46, 0.35), var(--rs-glow-soft);
 }
 
@@ -352,7 +298,7 @@ watch(
   height: 28px;
   background-image: url('/textures/btns/buttons.webp');
   background-repeat: no-repeat;
-  background-size: 900% 100%;
+  background-size: 600% 100%;
   image-rendering: pixelated;
   opacity: 0.85;
   pointer-events: none;
@@ -391,7 +337,7 @@ watch(
   padding: 3px;
   border: 1px solid var(--rs-line-strong);
   border-radius: var(--rs-radius);
-  background: rgba(14, 16, 19, 0.82);
+  background: var(--rs-bg-1);
 }
 
 .rotate-btn {
@@ -421,7 +367,7 @@ watch(
 .rotate-btn:hover {
   border-color: rgba(255, 74, 46, 0.6);
   background: var(--rs-bg-3);
-  color: #fff;
+  color: var(--rs-text);
 }
 
 /* 皮肤卡片：选中 = 通电 */
@@ -440,7 +386,7 @@ watch(
   padding: 10px 12px 10px 18px;
   border: 1px solid var(--rs-line-strong);
   border-radius: var(--rs-radius);
-  background: rgba(22, 25, 29, 0.85);
+  background: var(--rs-bg-1);
   color: var(--rs-text);
   text-align: left;
   cursor: pointer;
@@ -455,13 +401,13 @@ watch(
   top: 10px;
   bottom: 10px;
   width: 4px;
-  background: var(--rs-red-off);
+  background: var(--skin-accent);
   transition: background 0.15s, box-shadow 0.15s;
 }
 
 .skin-card:hover {
-  border-color: rgba(255, 74, 46, 0.55);
-  background: rgba(31, 35, 40, 0.92);
+  border-color: var(--skin-accent);
+  background: var(--rs-bg-1);
 }
 
 .skin-card:hover::before {
@@ -469,14 +415,14 @@ watch(
 }
 
 .skin-card.selected {
-  border-color: var(--rs-red-hot);
-  background: linear-gradient(90deg, rgba(255, 74, 46, 0.16), rgba(22, 25, 29, 0.9) 70%);
-  box-shadow: var(--rs-glow-soft);
+  border-color: var(--skin-accent);
+  background: color-mix(in srgb, var(--skin-accent) 12%, var(--rs-bg-1));
+  box-shadow: 0 0 14px color-mix(in srgb, var(--skin-accent) 25%, transparent);
 }
 
 .skin-card.selected::before {
-  background: var(--rs-red-hot);
-  box-shadow: var(--rs-glow);
+  background: var(--skin-accent);
+  box-shadow: 0 0 8px var(--skin-accent);
 }
 
 .skin-thumb {
@@ -521,7 +467,7 @@ watch(
   padding: 0 7px;
   border: 1px solid rgba(255, 195, 90, 0.45);
   border-radius: 2px;
-  background: rgba(60, 40, 8, 0.6);
+  background: #eee0c9;
   color: var(--rs-lamp);
   font: 500 11px/1 var(--rs-font-body);
 }
@@ -536,57 +482,14 @@ watch(
 
 .anim-btn:focus-visible,
 .rotate-btn:focus-visible,
-.skin-card:focus-visible,
-.credit-link:focus-visible {
+.skin-card:focus-visible {
   outline: 2px solid var(--rs-red-hot);
   outline-offset: 2px;
 }
 
-/* Footer */
-.skin-credits {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
-  min-width: 0;
-  color: var(--rs-text-3);
-  font-size: 12px;
-}
-
-.credits-links {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.credit-link {
-  color: var(--rs-text-2);
-  text-decoration: underline;
-  text-decoration-color: rgba(255, 255, 255, 0.2);
-  text-underline-offset: 3px;
-  transition: color 0.15s, text-decoration-color 0.15s;
-}
-
-.credit-link:hover {
-  color: var(--rs-text);
-  text-decoration-color: var(--rs-red-hot);
-}
-
 .skin-actions {
-  flex: none;
-}
-
-/* Loading: a pulsing redstone dot */
-.loading-spinner {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 12px;
-  height: 12px;
-  margin: -6px 0 0 -6px;
-  background: var(--rs-red-hot);
-  box-shadow: var(--rs-glow);
-  animation: rs-pulse 1s ease-in-out infinite;
+  width: 100%;
+  justify-content: flex-end;
 }
 
 @media (max-height: 720px) {
@@ -617,24 +520,35 @@ watch(
 }
 
 @media (max-width: 760px) {
+  .skin-preview {
+    height: clamp(250px, 38vh, 320px);
+  }
+
   .skin-body {
     grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+    gap: 10px;
   }
 
   .anim-buttons {
     flex-direction: row;
+    justify-content: center;
     flex-wrap: wrap;
     order: 2;
   }
 
   .skin-list {
+    gap: 4px;
     flex-direction: row;
     order: 3;
   }
 
   .skin-card {
+    flex: 1 1 0;
+    width: 0;
     flex-direction: column;
-    padding: 14px 8px 10px;
+    min-width: 0;
+    padding: 12px 2px 6px;
   }
 
   .skin-card::before {
@@ -644,6 +558,10 @@ watch(
     bottom: auto;
     width: auto;
     height: 3px;
+  }
+
+  .skin-name {
+    font-size: 12px;
   }
 
   .skin-meta {
@@ -657,10 +575,6 @@ watch(
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .loading-spinner {
-    animation: none;
-  }
-
   /* rs-btn always animates; the menu buttons used to go still under reduced motion. */
   .skin-selector .rs-btn {
     transition: none;

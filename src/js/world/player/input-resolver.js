@@ -1,10 +1,10 @@
 /**
  * 解析原始输入，处理冲突并返回有效方向 + 归一化权重
- * @param {object} rawInput - { forward, backward, left, right, control, sprint, shift, v }
+ * @param {object} rawInput - { forward, backward, left, right, control, sprint, shift, space }
  * @returns {{ resolvedInput: object, weights: object }} 解析后的输入状态与方向权重
  */
 export function resolveDirectionInput(rawInput) {
-  const sneak = !!(rawInput.shift || rawInput.v)
+  const sneak = !!rawInput.shift
   const sprintIntent = !!(rawInput.sprint || rawInput.control)
   const resolvedInput = {
     forward: false,
@@ -13,8 +13,6 @@ export function resolveDirectionInput(rawInput) {
     right: false,
     control: !!rawInput.control,
     sprint: false,
-    shift: rawInput.shift,
-    v: rawInput.v,
     space: rawInput.space,
     sneak,
   }

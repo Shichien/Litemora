@@ -22,7 +22,7 @@ Live site: <https://litemora.art>
 | --- | --- |
 | `W A S D` / arrow keys | Move |
 | `Space` | Jump (ascend while flying) |
-| `Shift` / `V` | Sneak (descend while flying) |
+| `Shift` | Sneak (descend while flying) |
 | `Ctrl` | Sprint |
 | `F` | Toggle flight |
 | `Y` | Switch perspective |
@@ -87,7 +87,7 @@ The site runs on Cloudflare Pages and builds automatically when the deploy branc
 - [**azazo1/redstone-rs**](https://github.com/azazo1/redstone-rs): a deterministic, JVM-free redstone simulator for Minecraft Java Edition. The Redstone Archive's triple piston extender, flying machine array, digital clock and 8-bit redstone computer, and every replay of them, come from this project. Many thanks to azazo1!
 - [Cubane](https://www.npmjs.com/package/cubane) and [schematic-renderer](https://www.npmjs.com/package/schematic-renderer) for block models and schematic rendering.
 - [Three.js](https://threejs.org/), [Vue](https://vuejs.org/), [Pinia](https://pinia.vuejs.org/), [Vite](https://vitejs.dev/).
-- Skin authors hibiki_ekko and holland0519.
+- Original skin authors hibiki_ekko and holland0519.
 - This project is related to [Third-Person-MC](https://github.com/Shichien/Third-Person-MC).
 
 Minecraft is a trademark of Mojang Studios. Litemora is not an official Minecraft product and is not affiliated with Mojang or Microsoft.
