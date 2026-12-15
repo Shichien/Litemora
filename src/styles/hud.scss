@@ -24,6 +24,16 @@
 }
 
 .hud-root {
+  --rs-bg-0: #08090b;
+  --rs-bg-1: #0f1114;
+  --rs-bg-2: #16191d;
+  --rs-bg-3: #1f2328;
+  --rs-bg-4: #2a2f36;
+  --rs-line: rgba(255, 255, 255, 0.08);
+  --rs-line-strong: rgba(255, 255, 255, 0.16);
+  --rs-text: #ede8e2;
+  --rs-text-2: #b5aea6;
+  --rs-text-3: #99958f;
   position: fixed;
   inset: 0;
   pointer-events: none;

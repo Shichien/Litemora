@@ -203,7 +203,7 @@ function handleReset() {
   padding: 14px 16px;
   border: 1px solid var(--rs-line);
   border-radius: var(--rs-radius);
-  background: rgba(8, 9, 11, 0.5);
+  background: var(--rs-bg-1);
 }
 
 .profile-avatar,
@@ -214,9 +214,7 @@ function handleReset() {
   overflow: hidden;
   border: 1px solid var(--rs-line-strong);
   border-radius: var(--rs-radius);
-  background:
-    linear-gradient(180deg, rgba(255, 90, 60, 0.28), rgba(80, 8, 0, 0.5)),
-    var(--rs-tex-redstone-block) center / 24px 24px;
+  background: var(--rs-red);
   image-rendering: pixelated;
 }
 
@@ -344,7 +342,7 @@ function handleReset() {
   border: 1px solid var(--rs-line);
   border-left: 3px solid var(--rs-copper);
   border-radius: var(--rs-radius);
-  background: rgba(8, 9, 11, 0.5);
+  background: var(--rs-bg-1);
 }
 
 .profile-rss-copy {
@@ -370,8 +368,8 @@ function handleReset() {
   padding: 10px 14px;
   border: 1px solid rgba(255, 195, 90, 0.35);
   border-radius: var(--rs-radius);
-  background: rgba(60, 40, 8, 0.35);
-  color: #ffd897;
+  background: var(--rs-red-soft);
+  color: var(--rs-red);
   font-size: 13.5px;
   line-height: 1.5;
 }

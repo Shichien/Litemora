@@ -234,9 +234,7 @@ function adjustSensitivity(delta) {
   max-width: calc(100vw - 32px);
   max-height: min(760px, calc(100vh - 32px));
   /* rs-panel--glass drops the deepslate tiles the in-game panels sit on; keep them under the glass. */
-  background:
-    linear-gradient(rgba(14, 16, 19, 0.84), rgba(14, 16, 19, 0.9)),
-    var(--rs-tex-deepslate-tiles) 0 0 / 64px 64px;
+  background: var(--rs-bg-1);
   image-rendering: pixelated;
   /* rs-panel's edge is --rs-line; over a bright world the panel needs the stronger edge. */
   border-color: var(--rs-line-strong);
@@ -272,7 +270,7 @@ function adjustSensitivity(delta) {
   padding: 14px 16px 16px;
   border: 1px solid var(--rs-line);
   border-radius: var(--rs-radius);
-  background: rgba(8, 9, 11, 0.42);
+  background: var(--rs-bg-1);
 }
 
 .section-title {
@@ -353,8 +351,8 @@ function adjustSensitivity(delta) {
 
 .option-btn.active {
   border-color: rgba(255, 74, 46, 0.55);
-  background: linear-gradient(180deg, #3a1410, #2a0e0b);
-  color: #fff;
+  background: var(--rs-red-soft);
+  color: var(--rs-text);
 }
 
 .option-btn.active::before {

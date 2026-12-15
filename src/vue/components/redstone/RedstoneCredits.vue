@@ -51,9 +51,9 @@ const REDSTONE_RS_URL = 'https://github.com/azazo1/redstone-rs'
   max-width: 46em;
   padding: 10px 14px;
   border: 1px solid var(--rs-line);
-  border-left: 2px solid var(--rs-red);
+  border-left: 1px solid var(--rs-line);
   border-radius: var(--rs-radius);
-  background: rgba(15, 17, 20, 0.6);
+  background: transparent;
 }
 
 .redstone-credits--inline {

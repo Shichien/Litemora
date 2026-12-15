@@ -86,10 +86,7 @@ onUnmounted(() => {
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: var(--rs-radius);
   background-color: var(--rs-bg-1);
-  background-image:
-    linear-gradient(rgba(17, 19, 23, 0.92), rgba(12, 14, 17, 0.96)),
-    var(--rs-tex-polished-deepslate);
-  background-size: auto, 48px 48px;
+
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
   color: var(--rs-text);
   font: 500 13px/1.3 var(--rs-font-body);

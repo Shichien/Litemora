@@ -171,9 +171,7 @@ function exitWorld() {
   max-width: calc(100vw - 32px);
   max-height: calc(100vh - 72px - 16px);
   /* rs-panel--glass drops the deepslate tiles the in-game panels sit on; keep them under the glass. */
-  background:
-    linear-gradient(rgba(14, 16, 19, 0.84), rgba(14, 16, 19, 0.9)),
-    var(--rs-tex-deepslate-tiles) 0 0 / 64px 64px;
+  background: var(--rs-bg-1);
   image-rendering: pixelated;
   /* rs-panel's edge is --rs-line; over a bright world the panel needs the stronger edge. */
   border-color: var(--rs-line-strong);

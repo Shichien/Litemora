@@ -213,7 +213,7 @@ function backToWorlds() {
 
 .ls-lamp-remark {
   margin: 12px 0 0;
-  color: #b5aea6;
+  color: var(--rs-text-2);
   font-size: 13px;
   line-height: 1.5;
   text-align: center;
@@ -232,7 +232,7 @@ function backToWorlds() {
   border: 1px solid var(--rs-line-strong);
   border-top: 2px solid var(--rs-red-dim);
   border-radius: var(--rs-radius-lg);
-  background: rgba(14, 16, 19, 0.86);
+  background: var(--rs-bg-1);
   box-shadow: var(--rs-shadow);
   text-align: center;
   pointer-events: auto;
