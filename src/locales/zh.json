@@ -85,6 +85,60 @@
       "leverOn": "ON",
       "leverOff": "OFF"
     },
+    "circuit": {
+      "and": "与门",
+      "or": "或门",
+      "not": "非门",
+      "nand": "与非门",
+      "toggle": "{gate}：切换输入 B"
+    },
+    "showcase": {
+      "cabin": "云杉小屋",
+      "scene": "预览光照",
+      "day": "晴昼",
+      "dusk": "黄昏",
+      "night": "月夜",
+      "headline": "每一座建筑，",
+      "highlight": "都值得再走一遍。",
+      "layers": "小屋建造进度",
+      "blocks": "{count} 个方块",
+      "play": "播放搭建过程",
+      "pause": "暂停搭建",
+      "download": "下载示例原理图",
+      "files": "导入原理图",
+      "formats": "切换文件格式",
+      "light": "还原方块状态",
+      "lamp": "红石灯",
+      "lit": "已点亮",
+      "unlit": "已熄灭",
+      "walk": "走进作品",
+      "visit": "游览示例",
+      "input": "空间名称",
+      "random": "随机取名",
+      "copy": "复制预览地址",
+      "copied": "已复制预览地址",
+      "copyFailed": "复制失败，请手动复制地址。",
+      "creating": "创建中…",
+      "signIn": "登录后创建",
+      "signingIn": "登录中…",
+      "search": "搜索作品或作者",
+      "clear": "清空搜索",
+      "more": "显示更多作品",
+      "noResults": "没有匹配的作品。",
+      "discoverError": "作品加载失败。",
+      "retry": "重试",
+      "loading": "正在加载作品…",
+      "empty": "暂无公开作品。",
+      "supportedFormats": "支持的文件格式",
+      "sampleFile": "云杉小屋示例原理图",
+      "openWork": "打开精选作品",
+      "resetView": "复位视角",
+      "fullscreen": "全屏查看",
+      "exitFullscreen": "退出全屏",
+      "nextWork": "换一件作品",
+      "fileTypes": "支持格式",
+      "signalLevel": "红石信号强度 {level}"
+    },
     "quote": {
       "line1": "每个原理图都承载着一个回忆。",
       "line2": "每个建筑都值得被记忆重走。"
@@ -96,15 +150,16 @@
     },
     "features": {
       "step1": {
-        "title": "导入"
+        "title": "导入",
+        "desc": "打开一份真实原理图，查看小屋如何从地基一步步搭起。"
       },
       "step2": {
         "title": "还原",
-        "desc": "直接解析真实 Minecraft 方块状态与资源包，实现 1:1 外观保真。"
+        "desc": "点亮红石灯，观察原版方块材质与信号状态如何同步变化。"
       },
       "step3": {
         "title": "游览",
-        "desc": "具有真实物理碰撞，在你的作品中自由长廊漫步。"
+        "desc": "从社区精选中打开真实作品，进入方块搭建的空间。"
       }
     },
     "create": {
@@ -134,7 +189,57 @@
       "title": "探索空间"
     },
     "documentation": "文档",
-    "footer": "Litemora - 开源的原理图查看器。由 Cubane 与 Three.js 提供支持。"
+    "footer": "Litemora - 开源的原理图查看器。由 Cubane 与 Three.js 提供支持。",
+    "editorial": {
+      "introLead": "让每一座方块建筑，都成为可以走进的世界。",
+      "introBody": "Litemora 将 Minecraft 原理图还原为可游览的三维空间。从一扇活塞门到一座红石计算机，让你的创造被看见、被分享、被重新探索。",
+      "features": "功能",
+      "redstone": "红石",
+      "community": "社区",
+      "create": "创建空间",
+      "search": "搜索空间",
+      "menu": "打开导航",
+      "heroLine1": "Litemora",
+      "heroLine2": "让红石再次亮起",
+      "viewModel": "操作模型",
+      "viewCover": "返回封面",
+      "openDoor": "打开活塞门",
+      "closeDoor": "关闭活塞门",
+      "modelHint": "拖动旋转 · 滚轮缩放",
+      "step1Title": "把原理图带进浏览器",
+      "step1Body": "导入你的 Minecraft 建筑与红石机器，用一个链接打开可以亲自走进的世界。",
+      "step2Title": "还原每一个方块",
+      "step2Body": "读取真实方块状态与资源包。活塞、红石灯与中继器，保留作品原本的细节。",
+      "step3Title": "让红石机器动起来",
+      "step3Body": "探索建筑、操作活塞门，或查看记录下来的机器运行过程。让静态原理图重新有了生命。",
+      "formats": "支持格式",
+      "formatValue": ".litematic · .schem · .schematic",
+      "rendering": "方块渲染",
+      "renderValue": "真实材质与状态",
+      "interaction": "交互体验",
+      "interactionValue": "漫步 · 操作 · 回放",
+      "details": "了解详情",
+      "start": "开始创建",
+      "explore": "探索空间",
+      "more": "查看全部空间",
+      "empty": "没有找到匹配的空间。",
+      "mission": "关于 Litemora",
+      "missionBody": "一个开放的方块世界。让建筑被看见，让红石被理解，让每一次创造都值得被重新探索。",
+      "account": "账户",
+      "source": "项目源码",
+      "footerImport": "原理图与导入",
+      "footerMaterials": "方块与资源包",
+      "footerRedstone": "红石模拟",
+      "footerReplay": "录像与回放",
+      "footerWorlds": "空间与分享",
+      "footerDocs": "开发文档",
+      "footerCommunity": "开源项目",
+      "footerCredits": "致谢",
+      "footerAccount": "创建与登录",
+      "close": "关闭",
+      "searchPlaceholder": "搜索名称、作者或空间",
+      "createLogin": "登录后即可创建自己的空间。"
+    }
   },
   "credits": {
     "redstoneLead": "特别感谢",

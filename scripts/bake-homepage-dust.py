@@ -52,6 +52,8 @@ def bake():
         button.paste(lamp, (2 * TILE, frame * TILE))
 
     rail.save(OUTPUT / "redstone-rail.png")
+    horizontal[0].save(OUTPUT / "redstone-wire-horizontal.png")
+    horizontal[1].save(OUTPUT / "redstone-wire-horizontal-on.png")
     button.save(OUTPUT / "redstone-button.png")
 
 

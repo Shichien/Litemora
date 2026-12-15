@@ -85,6 +85,60 @@
       "leverOn": "ON",
       "leverOff": "OFF"
     },
+    "circuit": {
+      "and": "AND gate",
+      "or": "OR gate",
+      "not": "NOT gate",
+      "nand": "NAND gate",
+      "toggle": "{gate}: toggle input B"
+    },
+    "showcase": {
+      "cabin": "Spruce cabin",
+      "scene": "Preview lighting",
+      "day": "Day",
+      "dusk": "Dusk",
+      "night": "Night",
+      "headline": "Every build is",
+      "highlight": "worth revisiting.",
+      "layers": "Cabin construction progress",
+      "blocks": "{count} blocks",
+      "play": "Play construction",
+      "pause": "Pause construction",
+      "download": "Download sample",
+      "files": "Import schematics",
+      "formats": "Next file format",
+      "light": "Block states",
+      "lamp": "Redstone lamp",
+      "lit": "On",
+      "unlit": "Off",
+      "walk": "Step inside",
+      "visit": "Visit demo",
+      "input": "Space name",
+      "random": "Suggest a name",
+      "copy": "Copy preview URL",
+      "copied": "Preview URL copied",
+      "copyFailed": "Copy failed. Select the address to copy it.",
+      "creating": "Creating…",
+      "signIn": "Sign in to create",
+      "signingIn": "Signing in…",
+      "search": "Search builds or creators",
+      "clear": "Clear search",
+      "more": "Show more builds",
+      "noResults": "No matching builds.",
+      "discoverError": "Could not load builds.",
+      "retry": "Retry",
+      "loading": "Loading builds…",
+      "empty": "No public builds yet.",
+      "supportedFormats": "Supported formats",
+      "sampleFile": "Spruce cabin sample schematic",
+      "openWork": "Open featured build",
+      "resetView": "Reset view",
+      "fullscreen": "Full screen",
+      "exitFullscreen": "Exit full screen",
+      "nextWork": "Next build",
+      "fileTypes": "File formats",
+      "signalLevel": "Redstone signal strength {level}"
+    },
     "quote": {
       "line1": "Every schematic carries a memory.",
       "line2": "Every build deserves to be revisited."
@@ -96,15 +150,16 @@
     },
     "features": {
       "step1": {
-        "title": "Typical"
+        "title": "Import",
+        "desc": "Open a real schematic and watch the cabin take shape layer by layer."
       },
       "step2": {
-        "title": "Create",
-        "desc": "Uses real Minecraft block states and resource packs for 1:1 fidelity."
+        "title": "Render",
+        "desc": "Switch on the redstone lamp and see original block textures respond."
       },
       "step3": {
-        "title": "Share",
-        "desc": "Walk through your creations with true physics and collision."
+        "title": "Explore",
+        "desc": "Open a real community build and step into its voxel world."
       }
     },
     "create": {
@@ -134,7 +189,57 @@
       "title": "Discover Spaces"
     },
     "documentation": "Documentation",
-    "footer": "Litemora - Open Source Schematic Viewer. Powered by Cubane & Three.js."
+    "footer": "Litemora - Open Source Schematic Viewer. Powered by Cubane & Three.js.",
+    "editorial": {
+      "introLead": "Every block deserves a world you can walk into. ",
+      "introBody": "Litemora turns Minecraft schematics into explorable spaces. From a piston door to a redstone computer, bring your creations to life, share them with others, and discover them all over again.",
+      "features": "Features",
+      "redstone": "Redstone",
+      "community": "Community",
+      "create": "Create a space",
+      "search": "Search spaces",
+      "menu": "Open navigation",
+      "heroLine1": "Litemora",
+      "heroLine2": "Bring redstone to life",
+      "viewModel": "Explore the model",
+      "viewCover": "Back to cover",
+      "openDoor": "Open piston door",
+      "closeDoor": "Close piston door",
+      "modelHint": "Drag to orbit · Scroll to zoom",
+      "step1Title": "Bring your schematics to the browser",
+      "step1Body": "Import your Minecraft builds and redstone machines. Share a link to a world people can step inside.",
+      "step2Title": "Every block, as you built it",
+      "step2Body": "Real block states and resource packs preserve the details of pistons, redstone lamps, and repeaters.",
+      "step3Title": "Bring your machines to life",
+      "step3Body": "Walk through a build, open a piston door, or explore a recorded machine in action.",
+      "formats": "Supported formats",
+      "formatValue": ".litematic · .schem · .schematic",
+      "rendering": "Block rendering",
+      "renderValue": "Real textures and states",
+      "interaction": "Interaction",
+      "interactionValue": "Explore · Interact · Replay",
+      "details": "Read more",
+      "start": "Start creating",
+      "explore": "Explore spaces",
+      "more": "View all spaces",
+      "empty": "No matching spaces found.",
+      "mission": "About Litemora",
+      "missionBody": "An open world of blocks. Make builds visible, redstone understandable, and every creation worth exploring again.",
+      "account": "Account",
+      "source": "Source code",
+      "footerImport": "Schematics and import",
+      "footerMaterials": "Blocks and resource packs",
+      "footerRedstone": "Redstone simulation",
+      "footerReplay": "Recording and replay",
+      "footerWorlds": "Spaces and sharing",
+      "footerDocs": "Developer documentation",
+      "footerCommunity": "Open source",
+      "footerCredits": "Acknowledgements",
+      "footerAccount": "Create and sign in",
+      "close": "Close",
+      "searchPlaceholder": "Search names, creators, or spaces",
+      "createLogin": "Sign in to create your own space."
+    }
   },
   "credits": {
     "redstoneLead": "Special thanks to",
