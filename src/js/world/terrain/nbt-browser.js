@@ -176,7 +176,7 @@ class NbtReader {
             type: TAG_NAME[childType] || 'unknown',
             value: childPayload,
           }
-          if (childName === this.trackTag)
+          if ((Array.isArray(this.trackTag) ? this.trackTag.includes(childName) : childName === this.trackTag))
             result[childName].range = [start, this.offset]
         }
         return result

@@ -1,6 +1,7 @@
 /* eslint-disable node/prefer-global/buffer */
 // eslint-disable-next-line unicorn/prefer-node-protocol
 import { Buffer as BufferPolyfill } from 'buffer'
+import { restoreRedstoneConnections } from './redstone-connections.js'
 import { isAxiomBlueprint, parseAxiomBlueprint, parseLegacySchematic } from './schematic-extra-formats.js'
 import { normalizePaletteState } from './schematic-renderer-encode.js'
 
@@ -222,6 +223,7 @@ class SchematicService {
       : root?.Blocks && root?.Data && !root?.Palette
         ? await parseLegacySchematic(root, this, options)
         : this._normalizeParsedSchematic(root, options)
+    schematic.restoredRedstoneRegions = restoreRedstoneConnections(schematic, this)
     this._attachRuntimeSource(schematic, arrayBuffer, options)
 
     if (options.includeRawNbt) {

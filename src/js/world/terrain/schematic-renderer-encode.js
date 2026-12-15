@@ -25,6 +25,10 @@ function encodeNbt(type, value, root = false) {
     if (type === 3 || type === 4) {
       number(value, type === 3 ? 4 : 8)
     }
+    else if (type === 7) {
+      number(value.length, 4)
+      chunks.push(Uint8Array.from(value))
+    }
     else if (type === 8) {
       string(value)
     }
@@ -106,4 +110,24 @@ export function encodeRendererLitematic(schematic) {
     }],
     Regions: [10, regions],
   }, true)
+}
+
+export function encodeRendererBlockStates(values) {
+  return encodeNbt(12, values)
+}
+
+export function encodeRendererSpongeBlocks(region) {
+  const palette = Object.fromEntries(Object.entries(region.palette).map(([index, state]) => {
+    const properties = Object.entries(state.properties).map(([key, value]) => `${key}=${value}`).join(',')
+    return [state.name + (properties ? `[${properties}]` : ''), [3, Number(index)]]
+  }))
+  const bytes = []
+  for (let value of region._decodedIndices) {
+    while (value > 127) {
+      bytes.push((value & 127) | 128)
+      value >>>= 7
+    }
+    bytes.push(value)
+  }
+  return { palette: encodeNbt(10, palette), data: encodeNbt(7, bytes) }
 }

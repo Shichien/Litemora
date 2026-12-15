@@ -55,6 +55,7 @@ yarn-error.log*
 /src/js/generated/*
 !/src/js/generated/minecraft-selection-shapes.json
 !/src/js/generated/legacy-block-states.js
+!/src/js/generated/redstone-shape-traits.js
 
 # local artifacts
 /output/
