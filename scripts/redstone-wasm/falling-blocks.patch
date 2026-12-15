@@ -67,13 +67,12 @@ index 8d25540..28d75ac 100644
              return Ok(state_id);
          };
 diff --git a/docs/impl.md b/docs/impl.md
-index a205ed3..17c6dfc 100644
 --- a/docs/impl.md
 +++ b/docs/impl.md
-@@ -456,3 +456,14 @@ wire 有序传播使用 `Compiled`, `Interpreted` 和 `FellBack` 三种内部结
- 默认矿车运动按车身接触、朝向及车种交换水平速度。动力矿车可推运输矿车。盔甲架能下落，穿过绊线，落在压力板上，并推动贴近的普通矿车。实体检测使用独立于方块碰撞形状的检测区域，探测铁轨与它的比较器读取相同的车身。测重压力板间隔 10 游戏刻重新称重。盔甲架使用存档里的 Small、Marker 和 NoGravity 标志。漏斗矿车能恢复保存的 Enabled 开关。
- 
- 灵魂沙或岩浆块上方的水源在 20 游戏刻后生成气泡柱。气泡柱在底座变化后 5 刻重新检查。连续水源上方的盔甲架随气泡柱升降，流动水和实体方块会截断柱体。对应规则在 Java 26.1.2 的 AbstractMinecart、OldMinecartBehavior、ArmorStand、LivingEntity、LiquidBlock、BubbleColumnBlock 与三类检测方块中核对。原生回归测试位于 crates/redstone-java-26/tests/entity_devices.rs。
+@@ -463,3 +463,14 @@
+ - 空或无效的规范化库存仍按引擎实际规则保留有效的单物品字段，避免错误合并不同库存的指纹。
+ - 浏览器输入坐标校验和内存结构读取测试已保留；新增动作引用的官方方块状态在规则执行前登记。
+ - Litemora 后续实现的新版原理图兼容、靶标、踩踏、雷击、矿车、传感器指纹和待处理振动计数继续使用主项目版本。
 +
 +
 +## 下落方块

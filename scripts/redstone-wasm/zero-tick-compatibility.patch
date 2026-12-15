@@ -1,0 +1,2022 @@
+diff --git a/crates/redstone-java-26/src/rules.rs b/crates/redstone-java-26/src/rules.rs
+index 6fef23f..5f539be 100644
+--- a/crates/redstone-java-26/src/rules.rs
++++ b/crates/redstone-java-26/src/rules.rs
+@@ -16,9 +16,9 @@ use crate::compiled::{
+     CompiledExecutor, CompiledOrderedWireEvent, CompiledWireTransition, NetworkInputPower,
+     OrderedPropagation, WirePlan,
+ };
++use crate::environment::daylight_detector_power;
+ use crate::orientation::{Orientation, SideBias};
+ use crate::{BlockBehavior, JAVA_VERSION, Java26Registry, PushReaction, StateDefinition};
+-use crate::environment::daylight_detector_power;
+ 
+ mod armor_stand;
+ mod bubble_column;
+@@ -35,6 +35,7 @@ mod rail_cart;
+ mod removal;
+ mod shape;
+ mod shelf;
++mod state_updates;
+ mod vibration;
+ 
+ use inventory::block_entity_i64;
+@@ -50,6 +51,7 @@ pub struct Java26RuleCacheFingerprint {
+ 
+ pub struct Java26Rules {
+     registry: Java26Registry,
++    current_tick: u64,
+     listeners: vibration::Listeners,
+     ore: ore::OreTicks,
+     comparator_outputs: BTreeMap<BlockPos, u8>,
+@@ -77,6 +79,7 @@ impl Java26Rules {
+             .map(|state| state.kind);
+         Self {
+             registry,
++            current_tick: 0,
+             listeners: vibration::Listeners::default(),
+             ore: ore::OreTicks::default(),
+             comparator_outputs: BTreeMap::new(),
+@@ -176,7 +179,7 @@ impl Java26Rules {
+             );
+             self.block_signal_cache.clear();
+         }
+-        if changed && self.state(old)?.kind != self.state(state)?.kind {
++        if changed {
+             self.schedule_falling(ctx, pos, self.state(state)?);
+         }
+         Ok(old)
+@@ -386,7 +389,7 @@ impl Java26Rules {
+ 
+     fn weak_signal(
+         &self,
+-        _world: &SparseWorld,
++        world: &SparseWorld,
+         pos: BlockPos,
+         state: &StateDefinition,
+         direction: Direction,
+@@ -399,11 +402,12 @@ impl Java26Rules {
+                     Direction::Down => 0,
+                     Direction::Up => power,
+                     horizontal => {
+-                        let property = direction_name(horizontal.opposite());
+-                        if state
+-                            .property(property)
+-                            .is_none_or(|connection| connection != "none")
+-                        {
++                        let connections = self.wire_connections(world, pos, state);
++                        let index = Direction::HORIZONTAL
++                            .into_iter()
++                            .position(|d| d == horizontal.opposite())
++                            .unwrap();
++                        if connections[index] != "none" {
+                             power
+                         } else {
+                             0
+@@ -462,7 +466,7 @@ impl Java26Rules {
+                 .unwrap_or_else(|| i32::from(state.bool_property("powered")) * 15)
+                 .clamp(0, 15) as u8,
+             BlockBehavior::Lectern if state.bool_property("powered") => 15,
+-            BlockBehavior::TrappedChest => block_entity_i64(_world, pos, "open_count")
++            BlockBehavior::TrappedChest => block_entity_i64(world, pos, "open_count")
+                 .unwrap_or(0)
+                 .clamp(0, 15) as u8,
+             _ => 0,
+@@ -547,11 +551,7 @@ impl Java26Rules {
+                 continue;
+             };
+             if !matches!(neighbor.behavior, BlockBehavior::Wire) {
+-                signal = signal.max(self.direct_signal(
+-                    world,
+-                    neighbor_pos,
+-                    neighbor_direction,
+-                ));
++                signal = signal.max(self.direct_signal(world, neighbor_pos, neighbor_direction));
+                 if signal == 15 {
+                     break;
+                 }
+@@ -582,9 +582,7 @@ impl Java26Rules {
+             let mut power = 0u8;
+             for direction in Direction::UPDATE_ORDER {
+                 let neighbor = pos.relative(direction);
+-                power = power.max(
+-                    self.signal_without_wire_feedback(world, neighbor, direction),
+-                );
++                power = power.max(self.signal_without_wire_feedback(world, neighbor, direction));
+                 if power == 15 {
+                     break;
+                 }
+@@ -624,11 +622,7 @@ impl Java26Rules {
+         block_power.max(wire_power.saturating_sub(1))
+     }
+ 
+-    fn compiled_wire_block_power(
+-        &self,
+-        world: &SparseWorld,
+-        plan: &WirePlan,
+-    ) -> u8 {
++    fn compiled_wire_block_power(&self, world: &SparseWorld, plan: &WirePlan) -> u8 {
+         let mut block_power = 0;
+         for input in &plan.block_inputs {
+             let Some(input_state) = self.registry.state(world.get_block(input.pos)) else {
+@@ -642,7 +636,8 @@ impl Java26Rules {
+             let mut input_power = own_signal.max(input.constant_power);
+             if input_state.redstone_conductor {
+                 for source in &input.conductor_sources {
+-                    let Some(source_state) = self.registry.state(world.get_block(source.pos)) else {
++                    let Some(source_state) = self.registry.state(world.get_block(source.pos))
++                    else {
+                         continue;
+                     };
+                     if !matches!(source_state.behavior, BlockBehavior::Wire) {
+@@ -677,9 +672,7 @@ impl Java26Rules {
+             BlockBehavior::Torch { .. } => {
+                 self.refresh_compiled_torch(ctx, pos, state_id, input)?
+             }
+-            BlockBehavior::Repeater => {
+-                self.refresh_compiled_repeater(ctx, pos, state_id, input)?
+-            }
++            BlockBehavior::Repeater => self.refresh_compiled_repeater(ctx, pos, state_id, input)?,
+             BlockBehavior::Comparator => self.refresh_comparator(ctx, pos, state_id)?,
+             BlockBehavior::Lamp
+             | BlockBehavior::Shelf
+@@ -730,10 +723,7 @@ impl Java26Rules {
+                             self.apply_compiled_wire_transition(ctx, transition)?;
+                         }
+                     }
+-                    CompiledOrderedWireEvent::Boundary {
+-                        target,
+-                        input,
+-                    } => {
++                    CompiledOrderedWireEvent::Boundary { target, input } => {
+                         boundary_events += 1;
+                         let (pos, source_pos) = self.compiled.resolve_boundary(target)?;
+                         let state_id = ctx.world.get_block(pos);
+@@ -747,11 +737,7 @@ impl Java26Rules {
+                             )
+                         };
+                         if !self.refresh_compiled_electrical_target(
+-                            ctx,
+-                            pos,
+-                            state_id,
+-                            behavior,
+-                            input,
++                            ctx, pos, state_id, behavior, input,
+                         )? && (is_rail || is_piston_head || handles_neighbor_update)
+                         {
+                             ctx.neighbor_changed(NeighborUpdate {
+@@ -786,8 +772,8 @@ impl Java26Rules {
+             self.compiled_wire_overlay_powers.resize(wire + 1, 0);
+             self.compiled_wire_overlay_epochs.resize(wire + 1, 0);
+         }
+-        let first_transition = self.compiled_wire_overlay_epochs[wire]
+-            != self.compiled_wire_overlay_epoch;
++        let first_transition =
++            self.compiled_wire_overlay_epochs[wire] != self.compiled_wire_overlay_epoch;
+         self.compiled_wire_overlay_epochs[wire] = self.compiled_wire_overlay_epoch;
+         self.compiled_wire_overlay_powers[wire] = transition.new_power;
+         if first_transition {
+@@ -841,16 +827,10 @@ impl Java26Rules {
+     ) -> Result<(), RulesError> {
+         let state_id = ctx.world.get_block(transition.pos);
+         let state = self.state(state_id)?.clone();
+-        if !matches!(state.behavior, BlockBehavior::Wire)
+-            || state.power == transition.new_power
+-        {
++        if !matches!(state.behavior, BlockBehavior::Wire) || state.power == transition.new_power {
+             return Ok(());
+         }
+-        let next = self.changed_state(
+-            state_id,
+-            "power",
+-            power_value(transition.new_power),
+-        )?;
++        let next = self.changed_state(state_id, "power", power_value(transition.new_power))?;
+         self.set_block(ctx, transition.pos, next, "compiled_network_wire")?;
+         self.update_compiled_wire_observers(ctx, &transition)?;
+         Ok(())
+@@ -1073,18 +1053,13 @@ impl Java26Rules {
+             .unwrap_or(0)
+     }
+ 
+-    fn control_input_signal(
+-        &self,
+-        world: &SparseWorld,
+-        pos: BlockPos,
+-        direction: Direction,
+-    ) -> u8 {
++    fn control_input_signal(&self, world: &SparseWorld, pos: BlockPos, direction: Direction) -> u8 {
+         let Ok(state) = self.state(world.get_block(pos)) else {
+             return 0;
+         };
+         match state.behavior {
+             BlockBehavior::RedstoneBlock => 15,
+-            BlockBehavior::Wire => self.visible_wire_power(pos, state),
++            BlockBehavior::Wire => self.weak_signal(world, pos, state, direction),
+             BlockBehavior::Lever
+             | BlockBehavior::Button { .. }
+             | BlockBehavior::Torch { .. }
+@@ -1577,9 +1552,9 @@ impl BlockRules for Java26Rules {
+         changes: &[BlockChange],
+     ) -> Result<(), RulesError> {
+         self.synchronize_comparator_cache(ctx.world, changes)?;
+-        let synchronization = self
+-            .compiled
+-            .synchronize(&self.registry, ctx.world, changes, ctx.tick)?;
++        let synchronization =
++            self.compiled
++                .synchronize(&self.registry, ctx.world, changes, ctx.tick)?;
+         if synchronization.full_recompile || synchronization.recompiled_nodes > 0 {
+             debug!(
+                 full = synchronization.full_recompile,
+@@ -1622,6 +1597,7 @@ impl BlockRules for Java26Rules {
+     }
+ 
+     fn begin_tick(&mut self, _tick: redstone_core::GameTick) {
++        self.current_tick = _tick.0;
+         self.block_signal_cache.clear();
+         self.active_hopper = None;
+     }
+@@ -1682,6 +1658,23 @@ impl BlockRules for Java26Rules {
+         Ok(())
+     }
+ 
++    fn initialize_loaded(
++        &mut self,
++        ctx: &mut EventContext<'_>,
++        positions: &[BlockPos],
++    ) -> Result<(), RulesError> {
++        for pos in positions {
++            let state = self.state(ctx.world.get_block(*pos))?.clone();
++            if falling::kind(state.id) != 0 {
++                self.schedule_falling(ctx, *pos, &state);
++            }
++            if bubble_column::can_occupy(&state) {
++                self.schedule_bubble_column(ctx, *pos, &state, None)?;
++            }
++        }
++        Ok(())
++    }
++
+     fn apply_update_side_effects(
+         &mut self,
+         ctx: &mut EventContext<'_>,
+@@ -1850,9 +1843,7 @@ impl BlockRules for Java26Rules {
+         }
+         let state_id = current_state_id;
+         let behavior = current_state.behavior;
+-        let piston_head_state = current_state
+-            .is_piston_head
+-            .then(|| current_state.clone());
++        let piston_head_state = current_state.is_piston_head.then(|| current_state.clone());
+         if let Some(state) = piston_head_state.as_ref() {
+             self.refresh_piston_head(ctx, update.pos, state, update)?;
+         }
+@@ -1862,21 +1853,21 @@ impl BlockRules for Java26Rules {
+                 let propagated = self.compiled.propagate_ordered(update.pos, &mut events);
+                 let mut applied_counts = None;
+                 let result = match propagated {
+-                    Ok(OrderedPropagation::Compiled) => match self
+-                        .apply_compiled_ordered_wire_events(ctx, &events)
+-                    {
+-                        Ok(counts) => {
+-                            applied_counts = Some(counts);
+-                            Ok(())
+-                        }
+-                        Err(error) => match self.compiled.fail_ordered_application(error) {
+-                            Ok(()) => {
+-                                self.restore_interpreted_caches(ctx.world);
+-                                self.update_wire(ctx, update.pos, update.orientation)
++                    Ok(OrderedPropagation::Compiled) => {
++                        match self.apply_compiled_ordered_wire_events(ctx, &events) {
++                            Ok(counts) => {
++                                applied_counts = Some(counts);
++                                Ok(())
+                             }
+-                            Err(error) => Err(error),
+-                        },
+-                    },
++                            Err(error) => match self.compiled.fail_ordered_application(error) {
++                                Ok(()) => {
++                                    self.restore_interpreted_caches(ctx.world);
++                                    self.update_wire(ctx, update.pos, update.orientation)
++                                }
++                                Err(error) => Err(error),
++                            },
++                        }
++                    }
+                     Ok(OrderedPropagation::Interpreted) => {
+                         self.update_wire(ctx, update.pos, update.orientation)
+                     }
+@@ -1899,9 +1890,7 @@ impl BlockRules for Java26Rules {
+             BlockBehavior::Repeater => self.refresh_repeater(ctx, update.pos, state_id)?,
+             BlockBehavior::Comparator => self.refresh_comparator(ctx, update.pos, state_id)?,
+             BlockBehavior::Observer => {}
+-            BlockBehavior::Hopper => {
+-                self.refresh_hopper_enabled(ctx, update.pos, state_id)?
+-            }
++            BlockBehavior::Hopper => self.refresh_hopper_enabled(ctx, update.pos, state_id)?,
+             BlockBehavior::Dropper | BlockBehavior::Dispenser | BlockBehavior::Crafter => {
+                 self.refresh_triggered_container(ctx, update.pos, state_id, true)?
+             }
+@@ -1948,7 +1937,12 @@ impl BlockRules for Java26Rules {
+         if bubble_column::can_occupy(&state) {
+             return self.update_bubble_column(ctx, tick.pos, &state);
+         }
+-        if falling::kind(state_id) != 0 { return self.tick_falling_block(ctx, tick.pos, &state); }
++        if state.name.ends_with("_leaves") {
++            return self.tick_leaf_distance(ctx, tick.pos, &state);
++        }
++        if falling::kind(state_id) != 0 {
++            return self.tick_falling_block(ctx, tick.pos, &state);
++        }
+         match state.behavior {
+             BlockBehavior::Button { .. } => {
+                 if state.bool_property("powered") {
+@@ -2140,8 +2134,12 @@ impl BlockRules for Java26Rules {
+         task: DeferredRuleTask,
+     ) -> Result<(), RulesError> {
+         match task.kind {
++            piston::FINISH_PISTON_RETRACTION => {
++                self.finish_piston_retraction(ctx, task.pos, task.param_a, task.param_b != 0)?;
++            }
+             falling::TICK_FALLING_ENTITY => {
+-                let id = EntityId((task.param_a as u32 as u64) | ((task.param_b as u32 as u64) << 32));
++                let id =
++                    EntityId((task.param_a as u32 as u64) | ((task.param_b as u32 as u64) << 32));
+                 self.tick_falling_entity(ctx, id)?;
+             }
+             piston::CONTINUE_PISTON_RETRACTION => {
+@@ -2197,6 +2195,17 @@ impl BlockRules for Java26Rules {
+         pos: BlockPos,
+     ) -> Result<(), RulesError> {
+         let state = self.state(ctx.world.get_block(pos))?.clone();
++        if let Some(data) = ctx
++            .world
++            .block_entity(pos)
++            .filter(|d| d.kind == "minecraft:moving_piston")
++            .cloned()
++        {
++            let mut data = data;
++            data.fields
++                .insert("last_ticked".into(), serde_json::json!(ctx.tick.0));
++            ctx.world.set_block_entity(pos, data);
++        }
+         if let Some(data) = ctx
+             .world
+             .block_entity(pos)
+@@ -2388,12 +2397,14 @@ impl Java26Rules {
+             }
+             match kind.as_deref() {
+                 Some("minecraft:armor_stand") => self.tick_armor_stand(ctx, id)?,
+-                Some("minecraft:falling_block") => ctx.run_rule_task_after_neighbors(DeferredRuleTask {
+-                    kind: falling::TICK_FALLING_ENTITY,
+-                    pos: BlockPos::ZERO,
+-                    param_a: id.0 as u32 as i32,
+-                    param_b: (id.0 >> 32) as u32 as i32,
+-                }),
++                Some("minecraft:falling_block") => {
++                    ctx.run_rule_task_after_neighbors(DeferredRuleTask {
++                        kind: falling::TICK_FALLING_ENTITY,
++                        pos: BlockPos::ZERO,
++                        param_a: id.0 as u32 as i32,
++                        param_b: (id.0 >> 32) as u32 as i32,
++                    })
++                }
+                 Some("minecraft:item") => {
+                     let Some(fields) = ctx.world.entity_fields_mut(id) else {
+                         continue;
+@@ -2596,9 +2607,7 @@ impl Java26Rules {
+                 let state = self.state(state_id)?.clone();
+                 match state.behavior {
+                     BlockBehavior::Tripwire => cursor = cursor.relative(direction),
+-                    BlockBehavior::TripwireHook
+-                        if state.facing == Some(direction.opposite()) =>
+-                    {
++                    BlockBehavior::TripwireHook if state.facing == Some(direction.opposite()) => {
+                         let mut next = state_id;
+                         if !state.bool_property("attached") {
+                             next = self.changed_state(next, "attached", "true")?;
+@@ -2834,8 +2843,7 @@ mod diode_tests {
+ 
+ fn power_value(power: u8) -> &'static str {
+     const VALUES: [&str; 16] = [
+-        "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13",
+-        "14", "15",
++        "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15",
+     ];
+     VALUES[usize::from(power.min(15))]
+ }
+@@ -2870,8 +2878,9 @@ fn update_torch_output_neighbors(
+                 .with_side_bias(SideBias::Left)
+                 .with_up(Direction::Up);
+             Some(match state.behavior {
+-                BlockBehavior::Torch { wall: true } => orientation
+-                    .with_front(state.facing.unwrap_or(Direction::North).opposite()),
++                BlockBehavior::Torch { wall: true } => {
++                    orientation.with_front(state.facing.unwrap_or(Direction::North).opposite())
++                }
+                 _ => orientation,
+             })
+         }
+@@ -2895,9 +2904,7 @@ fn update_torch_output_neighbors(
+ 
+ fn torch_input_direction(state: &StateDefinition) -> Direction {
+     match state.behavior {
+-        BlockBehavior::Torch { wall: true } => {
+-            state.facing.unwrap_or(Direction::North).opposite()
+-        }
++        BlockBehavior::Torch { wall: true } => state.facing.unwrap_or(Direction::North).opposite(),
+         _ => Direction::Down,
+     }
+ }
+diff --git a/crates/redstone-java-26/src/rules/piston.rs b/crates/redstone-java-26/src/rules/piston.rs
+index 07d3a2e..0d4768c 100644
+--- a/crates/redstone-java-26/src/rules/piston.rs
++++ b/crates/redstone-java-26/src/rules/piston.rs
+@@ -13,6 +13,7 @@ use super::{
+ 
+ pub(super) const CONTINUE_PISTON_RETRACTION: &str = "continue_piston_retraction";
+ pub(super) const SETTLE_MOVING_PISTON: &str = "settle_moving_piston";
++pub(super) const FINISH_PISTON_RETRACTION: &str = "finish_piston_retraction";
+ pub(super) const MOVE_RETRACTED_STRUCTURE: &str = "move_retracted_piston_structure";
+ 
+ #[derive(Clone, Copy)]
+@@ -119,6 +120,19 @@ impl Java26Rules {
+                                 .get("extending")
+                                 .and_then(serde_json::Value::as_bool)
+                                 .unwrap_or(false)
++                            && (data
++                                .fields
++                                .get("settle_tick")
++                                .and_then(|v| v.as_u64())
++                                .is_some_and(|end| end > ctx.tick.0 + 1)
++                                || data.fields.get("last_ticked").and_then(|v| v.as_u64())
++                                    == Some(ctx.tick.0)
++                                || matches!(
++                                    ctx.phase,
++                                    redstone_core::SimulationPhase::PreTick
++                                        | redstone_core::SimulationPhase::ScheduledTicks
++                                        | redstone_core::SimulationPhase::BlockEvents
++                                ))
+                     });
+                 if zero_tick { 2 } else { 1 }
+             };
+@@ -428,33 +442,52 @@ impl Java26Rules {
+             }
+         }
+         self.queue_neighbor_shape_updates(ctx, pos);
+-        let mut pulled = false;
+-        if sticky && event == 2 {
+-            let source = head_pos.relative(facing);
+-            ctx.run_rule_task_after_neighbors(DeferredRuleTask {
+-                kind: SETTLE_MOVING_PISTON,
+-                pos: source,
+-                param_a: 1,
+-                param_b: 0,
++        ctx.run_rule_task_after_neighbors(DeferredRuleTask {
++            kind: FINISH_PISTON_RETRACTION,
++            pos,
++            param_a: event,
++            param_b: if sticky { 1 } else { 0 },
++        });
++        Ok(())
++    }
++
++    pub(super) fn finish_piston_retraction(
++        &mut self,
++        ctx: &mut EventContext<'_>,
++        pos: BlockPos,
++        event: i32,
++        sticky: bool,
++    ) -> Result<(), RulesError> {
++        let facing = self
++            .state(ctx.world.get_block(pos))?
++            .facing
++            .unwrap_or(Direction::North);
++        let head_pos = pos.relative(facing);
++        let source = head_pos.relative(facing);
++        if sticky {
++            let moving_piece = ctx.world.block_entity(source).is_some_and(|data| {
++                data.kind == "minecraft:moving_piston"
++                    && data.fields.get("direction").and_then(|v| v.as_str())
++                        == Some(direction_name(facing))
++                    && data.fields.get("extending").and_then(|v| v.as_bool()) == Some(true)
+             });
+-        } else if sticky {
+-            let source = pos.relative(facing).relative(facing);
++            if moving_piece {
++                self.settle_moving_piston(ctx, source, true)?;
++                return Ok(());
++            }
+             let source_state = ctx.world.get_block(source);
+             let definition = self.state(source_state)?.clone();
+-            if source_state != self.registry.air_state()
+-                && definition.push_reaction == PushReaction::Normal
++            if event == 1
++                && source_state != self.registry.air_state()
++                && (definition.push_reaction == PushReaction::Normal
++                    || matches!(definition.behavior, BlockBehavior::Piston { .. }))
+                 && self.piston_can_push(&definition, facing.opposite(), false, facing)
+             {
+-                ctx.run_rule_task_after_neighbors(DeferredRuleTask {
+-                    kind: MOVE_RETRACTED_STRUCTURE,
+-                    pos,
+-                    param_a: 0,
+-                    param_b: 0,
+-                });
+-                pulled = true;
++                self.move_retracted_piston_structure(ctx, pos)?;
++                return Ok(());
+             }
+         }
+-        if !pulled && ctx.world.get_block(head_pos) != self.registry.air_state() {
++        if ctx.world.get_block(head_pos) != self.registry.air_state() {
+             let old = ctx.world.get_block(head_pos);
+             ctx.set_block_and_update_neighbors_after_neighbors(
+                 head_pos,
+@@ -536,7 +569,17 @@ impl Java26Rules {
+         self.update_moved_observer_from_neighbor_shapes(ctx, pos, final_state)?;
+         ctx.remove_block_entity(pos);
+         let old = self.set_block(ctx, pos, final_state, "piston_movement_settle")?;
++        let requested_state = final_state;
+         let final_state = self.apply_observer_lifecycle(ctx, pos, old, final_state, true, true)?;
++        if final_state != requested_state {
++            return Ok(true);
++        }
++        if matches!(
++            self.state(final_state)?.behavior,
++            BlockBehavior::Piston { .. }
++        ) {
++            self.refresh_piston(ctx, pos, final_state)?;
++        }
+         ctx.update_neighbors(pos, self.state(old)?.kind, None, None);
+         self.queue_neighbor_shape_updates(ctx, pos);
+         let push_direction = if extending {
+diff --git a/crates/redstone-java-26/src/rules/shape.rs b/crates/redstone-java-26/src/rules/shape.rs
+index 28d75ac..533b238 100644
+--- a/crates/redstone-java-26/src/rules/shape.rs
++++ b/crates/redstone-java-26/src/rules/shape.rs
+@@ -26,52 +26,6 @@ enum SupportRequirement {
+     Wire,
+ }
+ 
+-fn parse_direction(value: &str) -> Option<Direction> {
+-    match value {
+-        "west" => Some(Direction::West),
+-        "east" => Some(Direction::East),
+-        "down" => Some(Direction::Down),
+-        "up" => Some(Direction::Up),
+-        "north" => Some(Direction::North),
+-        "south" => Some(Direction::South),
+-        _ => None,
+-    }
+-}
+-
+-fn supports_face(
+-    world: &SparseWorld,
+-    pos: BlockPos,
+-    state: &StateDefinition,
+-    face: Direction,
+-    support_type: SupportRequirement,
+-) -> bool {
+-    let moving_source_face = (state.name.as_ref() == "minecraft:moving_piston")
+-        .then(|| world.block_entity(pos))
+-        .flatten()
+-        .filter(|data| data.fields.get("source").and_then(|value| value.as_bool()) == Some(true))
+-        .and_then(|data| {
+-            data.fields
+-                .get("direction")
+-                .and_then(|value| value.as_str())
+-        })
+-        .and_then(parse_direction)
+-        .is_some_and(|direction| face == direction.opposite());
+-    if moving_source_face {
+-        return true;
+-    }
+-    let path = state.name.strip_prefix("minecraft:").unwrap_or(&state.name);
+-    match support_type {
+-        SupportRequirement::Full => state.supports(face, SupportType::Full),
+-        SupportRequirement::Center => state.supports(face, SupportType::Center),
+-        SupportRequirement::Rigid => state.supports(face, SupportType::Rigid),
+-        SupportRequirement::PressurePlate => {
+-            state.supports(face, SupportType::Rigid)
+-                || state.supports(face, SupportType::Center)
+-        }
+-        SupportRequirement::Wire => state.supports(face, SupportType::Full) || path == "hopper",
+-    }
+-}
+-
+ pub(super) const UPDATE_NEIGHBOR_SHAPES: &str = "update_neighbor_shapes";
+ 
+ const UPDATE_SHAPE_ORDER: [Direction; 6] = [
+@@ -84,6 +38,31 @@ const UPDATE_SHAPE_ORDER: [Direction; 6] = [
+ ];
+ 
+ impl Java26Rules {
++    fn supports_face(
++        &self,
++        world: &SparseWorld,
++        pos: BlockPos,
++        state: &StateDefinition,
++        face: Direction,
++        ty: SupportRequirement,
++    ) -> bool {
++        match ty {
++            SupportRequirement::Full => self.dynamic_support(world, pos, face, SupportType::Full),
++            SupportRequirement::Center => {
++                self.dynamic_support(world, pos, face, SupportType::Center)
++            }
++            SupportRequirement::Rigid => self.dynamic_support(world, pos, face, SupportType::Rigid),
++            SupportRequirement::PressurePlate => {
++                self.dynamic_support(world, pos, face, SupportType::Rigid)
++                    || self.dynamic_support(world, pos, face, SupportType::Center)
++            }
++            SupportRequirement::Wire => {
++                self.dynamic_support(world, pos, face, SupportType::Full)
++                    || state.name.as_ref() == "minecraft:hopper"
++            }
++        }
++    }
++
+     pub(super) fn queue_neighbor_shape_updates(
+         &mut self,
+         ctx: &mut EventContext<'_>,
+@@ -163,6 +142,16 @@ impl Java26Rules {
+         if super::falling::kind(state_id) != 0 {
+             return self.falling_shape(ctx, pos, &state);
+         }
++        if let Some(next) = self.contextual_shape(ctx, pos, &state, direction_to_neighbor)? {
++            if next != state_id {
++                if notify {
++                    self.set_state_and_notify(ctx, pos, next, "contextual_shape", None)?;
++                } else {
++                    self.set_block(ctx, pos, next, "contextual_shape_initialize")?;
++                }
++            }
++            return Ok(next);
++        }
+         let Some(family) = shape_family(&state.name) else {
+             return Ok(state_id);
+         };
+@@ -170,7 +159,26 @@ impl Java26Rules {
+             return self.repair_rail_shape(ctx, pos, &state, straight, notify);
+         }
+         let repaired = match family {
+-            ShapeFamily::Wire => self.wire_shape(ctx.world, pos, &state)?,
++            ShapeFamily::Wire => {
++                if direction_to_neighbor == Some(Direction::Down) {
++                    state.id
++                } else if let Some(d) =
++                    direction_to_neighbor.filter(|d| Direction::HORIZONTAL.contains(d))
++                {
++                    let side = self.wire_connection(ctx.world, pos, d);
++                    let old = state.property(direction_name(d)).unwrap_or("none");
++                    let cross = Direction::HORIZONTAL
++                        .into_iter()
++                        .all(|d| state.property(direction_name(d)) != Some("none"));
++                    if (side != "none") == (old != "none") && !cross {
++                        self.changed_state(state.id, direction_name(d), side)?
++                    } else {
++                        self.wire_shape(ctx.world, pos, &state)?
++                    }
++                } else {
++                    self.wire_shape(ctx.world, pos, &state)?
++                }
++            }
+             ShapeFamily::Tripwire => self.tripwire_shape(ctx.world, pos, &state)?,
+             ShapeFamily::Fence { wooden } => {
+                 self.cross_shape(ctx.world, pos, &state, CrossKind::Fence { wooden })?
+@@ -222,13 +230,11 @@ impl Java26Rules {
+                 let facing = attached_direction(state);
+                 (facing.opposite(), facing, SupportRequirement::Full)
+             }
+-            BlockBehavior::PressurePlate { .. } => {
+-                (
+-                    Direction::Down,
+-                    Direction::Up,
+-                    SupportRequirement::PressurePlate,
+-                )
+-            }
++            BlockBehavior::PressurePlate { .. } => (
++                Direction::Down,
++                Direction::Up,
++                SupportRequirement::PressurePlate,
++            ),
+             BlockBehavior::Repeater | BlockBehavior::Comparator => {
+                 (Direction::Down, Direction::Up, SupportRequirement::Rigid)
+             }
+@@ -242,7 +248,7 @@ impl Java26Rules {
+             return false;
+         }
+         let support = self.state_or_air(world, pos.relative(support_direction));
+-        !supports_face(
++        !self.supports_face(
+             world,
+             pos.relative(support_direction),
+             support,
+@@ -257,10 +263,12 @@ impl Java26Rules {
+         pos: BlockPos,
+         state: &StateDefinition,
+     ) -> bool {
+-        if !self
+-            .state_or_air(world, pos.relative(Direction::Down))
+-            .supports(Direction::Up, SupportType::Rigid)
+-        {
++        if !self.dynamic_support(
++            world,
++            pos.relative(Direction::Down),
++            Direction::Up,
++            SupportType::Rigid,
++        ) {
+             return false;
+         }
+         let support_direction =
+@@ -272,8 +280,12 @@ impl Java26Rules {
+                 _ => None,
+             };
+         support_direction.is_none_or(|direction| {
+-            self.state_or_air(world, pos.relative(direction))
+-                .supports(Direction::Up, SupportType::Rigid)
++            self.dynamic_support(
++                world,
++                pos.relative(direction),
++                Direction::Up,
++                SupportType::Rigid,
++            )
+         })
+     }
+ 
+@@ -552,6 +564,16 @@ impl Java26Rules {
+         pos: BlockPos,
+         state: &StateDefinition,
+     ) -> Result<BlockStateId, RulesError> {
++        let connections = self.wire_connections(world, pos, state);
++        self.with_horizontal_properties(state.id, connections)
++    }
++
++    pub(super) fn wire_connections(
++        &self,
++        world: &SparseWorld,
++        pos: BlockPos,
++        state: &StateDefinition,
++    ) -> [&'static str; 4] {
+         let was_dot = Direction::HORIZONTAL
+             .into_iter()
+             .all(|direction| state.property(direction_name(direction)) == Some("none"));
+@@ -574,7 +596,7 @@ impl Java26Rules {
+                 connections[2] = "side";
+             }
+         }
+-        self.with_horizontal_properties(state.id, connections)
++        connections
+     }
+ 
+     fn wire_connection(
+@@ -590,11 +612,11 @@ impl Java26Rules {
+             .redstone_conductor;
+         if above_open
+             && (side_state.name.ends_with("_trapdoor")
+-                || side_state.supports(Direction::Up, SupportType::Full)
++                || self.dynamic_support(world, side, Direction::Up, SupportType::Full)
+                 || matches!(side_state.behavior, BlockBehavior::Hopper))
+             && self.wire_connects_to(self.state_or_air(world, side.relative(Direction::Up)), None)
+         {
+-            return if side_state.supports(direction.opposite(), SupportType::Full) {
++            return if self.dynamic_support(world, side, direction.opposite(), SupportType::Full) {
+                 "up"
+             } else {
+                 "side"
+@@ -616,12 +638,10 @@ impl Java26Rules {
+     fn wire_connects_to(&self, state: &StateDefinition, direction: Option<Direction>) -> bool {
+         match state.behavior {
+             BlockBehavior::Wire => true,
+-            BlockBehavior::Repeater => {
+-                direction.is_some_and(|direction| {
+-                    let facing = state.facing.unwrap_or(Direction::North);
+-                    facing == direction || facing.opposite() == direction
+-                })
+-            }
++            BlockBehavior::Repeater => direction.is_some_and(|direction| {
++                let facing = state.facing.unwrap_or(Direction::North);
++                facing == direction || facing.opposite() == direction
++            }),
+             BlockBehavior::Comparator => direction.is_some(),
+             BlockBehavior::Observer => {
+                 direction.is_some_and(|direction| state.facing == Some(direction))
+@@ -675,16 +695,27 @@ impl Java26Rules {
+         state: &StateDefinition,
+     ) -> Result<BlockStateId, RulesError> {
+         let above = self.state_or_air(world, pos.relative(Direction::Up));
+-        let covered = above.redstone_conductor;
++        let above_id = above.id;
+         let above_wall_post = above.name.ends_with("_wall") && above.bool_property("up");
+         let connections = Direction::HORIZONTAL.map(|direction| {
+             let neighbor = self.state_or_air(world, pos.relative(direction));
+             wall_connects(neighbor, direction.opposite())
+         });
+-        let sides = connections.map(|connected| {
+-            if !connected {
++        let tests = [
++            [7.0 / 16.0, 0.0, 9.0 / 16.0, 9.0 / 16.0],
++            [7.0 / 16.0, 7.0 / 16.0, 1.0, 9.0 / 16.0],
++            [7.0 / 16.0, 7.0 / 16.0, 9.0 / 16.0, 1.0],
++            [0.0, 7.0 / 16.0, 9.0 / 16.0, 9.0 / 16.0],
++        ];
++        let sides = std::array::from_fn(|i| {
++            if !connections[i] {
+                 "none"
+-            } else if covered {
++            } else if self.face_covers(
++                world,
++                pos.relative(Direction::Up),
++                Direction::Down,
++                tests[i],
++            ) {
+                 "tall"
+             } else {
+                 "low"
+@@ -699,8 +730,17 @@ impl Java26Rules {
+             || north_none != south_none
+             || west_none != east_none;
+         let straight_tall =
+-            covered && (connections[0] && connections[2] || connections[1] && connections[3]);
+-        let raise_post = above_wall_post || has_corner || !straight_tall && covered;
++            sides[0] == "tall" && sides[2] == "tall" || sides[1] == "tall" && sides[3] == "tall";
++        let raise_post = above_wall_post
++            || has_corner
++            || !straight_tall
++                && (self.wall_post_override(above_id)
++                    || self.face_covers(
++                        world,
++                        pos.relative(Direction::Up),
++                        Direction::Down,
++                        [7.0 / 16.0, 7.0 / 16.0, 9.0 / 16.0, 9.0 / 16.0],
++                    ));
+         next = self.changed_state(next, "up", raise_post.to_string())?;
+         Ok(next)
+     }
+@@ -761,7 +801,7 @@ impl Java26Rules {
+                     self.state_or_air(ctx.world, candidate).behavior,
+                     BlockBehavior::Wire
+                 ) {
+-                    self.repair_shape(ctx, candidate, true)?;
++                    self.repair_shape_from(ctx, candidate, true, Some(direction.opposite()))?;
+                 }
+             }
+         }
+@@ -781,7 +821,11 @@ impl Java26Rules {
+             })
+     }
+ 
+-    fn state_or_air<'a>(&'a self, world: &SparseWorld, pos: BlockPos) -> &'a StateDefinition {
++    pub(super) fn state_or_air<'a>(
++        &'a self,
++        world: &SparseWorld,
++        pos: BlockPos,
++    ) -> &'a StateDefinition {
+         self.registry
+             .state(world.get_block(pos))
+             .or_else(|| self.registry.state(self.registry.air_state()))
+diff --git a/crates/redstone-java-26/src/rules/falling.rs b/crates/redstone-java-26/src/rules/falling.rs
+index 82dc8a3..b315191 100644
+--- a/crates/redstone-java-26/src/rules/falling.rs
++++ b/crates/redstone-java-26/src/rules/falling.rs
+@@ -57,7 +57,7 @@ impl Java26Rules {
+         if k == 7 && self.dripstone_supported(ctx.world, pos, state) {
+             return;
+         }
+-        if k != 0 && !ctx.has_scheduled_tick(pos, state.kind) {
++        if k != 0 {
+             ctx.schedule_tick(
+                 pos,
+                 state.kind,
+@@ -95,7 +95,12 @@ impl Java26Rules {
+         let below = self.state(world.get_block(pos.relative(Direction::Down)))?;
+         let mut distance = if kind(below.id) == 6 {
+             below.int_property("distance").unwrap_or(7)
+-        } else if below.supports(Direction::Up, crate::SupportType::Full) {
++        } else if self.dynamic_support(
++            world,
++            pos.relative(Direction::Down),
++            Direction::Up,
++            crate::SupportType::Full,
++        ) {
+             0
+         } else {
+             7
+diff --git a/crates/redstone-java-26/src/rules/inventory.rs b/crates/redstone-java-26/src/rules/inventory.rs
+index 5a70bb2..1be57b3 100644
+--- a/crates/redstone-java-26/src/rules/inventory.rs
++++ b/crates/redstone-java-26/src/rules/inventory.rs
+@@ -55,18 +55,8 @@ impl Java26Rules {
+         let facing = state.facing.unwrap_or(Direction::North);
+         let target = pos.relative(facing);
+         let stack = inventory(ctx.world, pos)[index].clone();
+-        if self.insert_item(
+-            ctx,
+-            target,
+-            ItemInsertion {
+-                item_id: &stack.item_id,
+-                count: 1,
+-                face: Some(facing.opposite()),
+-                components: stack.components.as_ref(),
+-                source: Some(pos),
+-            },
+-        ) == 1
+-        {
++        let insertion = self.insert_dropper_stack(ctx, target, pos, facing.opposite(), &stack)?;
++        if insertion == Some(true) {
+             take_item_at(ctx, pos, index, 1);
+             *self
+                 .event_counts
+@@ -74,7 +64,7 @@ impl Java26Rules {
+                 .or_default() += 1;
+             self.refresh_comparators_near(ctx, target)?;
+             self.refresh_comparators_near(ctx, pos)?;
+-        } else if !is_container(ctx.world, target)
++        } else if insertion.is_none()
+             && let Some(stack) = take_item_at(ctx, pos, index, 1)
+         {
+             spawn_item_stack(ctx.world, target, stack);
+@@ -451,12 +441,7 @@ impl Java26Rules {
+             }) else {
+                 break;
+             };
+-            let moved = remaining.min(slot_stack_limit(
+-                ctx.world,
+-                target,
+-                slot,
+-                insertion.item_id,
+-            ));
++            let moved = remaining.min(slot_stack_limit(ctx.world, target, slot, insertion.item_id));
+             stacks.push(ItemStack {
+                 slot,
+                 item_id: insertion.item_id.to_owned(),
+@@ -763,9 +748,22 @@ fn is_shulker_box_item(item_id: &str) -> bool {
+         || path.strip_suffix("_shulker_box").is_some_and(|color| {
+             matches!(
+                 color,
+-                "white" | "orange" | "magenta" | "light_blue" | "yellow" | "lime" | "pink"
+-                    | "gray" | "light_gray" | "cyan" | "purple" | "blue" | "brown" | "green"
+-                    | "red" | "black"
++                "white"
++                    | "orange"
++                    | "magenta"
++                    | "light_blue"
++                    | "yellow"
++                    | "lime"
++                    | "pink"
++                    | "gray"
++                    | "light_gray"
++                    | "cyan"
++                    | "purple"
++                    | "blue"
++                    | "brown"
++                    | "green"
++                    | "red"
++                    | "black"
+             )
+         })
+ }
+diff --git a/crates/redstone-java-26/src/rules/inventory/hopper.rs b/crates/redstone-java-26/src/rules/inventory/hopper.rs
+index 509f41f..c570d38 100644
+--- a/crates/redstone-java-26/src/rules/inventory/hopper.rs
++++ b/crates/redstone-java-26/src/rules/inventory/hopper.rs
+@@ -46,6 +46,45 @@ impl InsertionOutcome {
+ }
+ 
+ impl Java26Rules {
++    // Droppers use the same container-provider lookup as hoppers, including
++    // virtual composters and entity inventories. Rejection is not absence.
++    pub(super) fn insert_dropper_stack(
++        &mut self,
++        ctx: &mut EventContext<'_>,
++        pos: BlockPos,
++        source: BlockPos,
++        face: Direction,
++        stack: &ItemStack,
++    ) -> Result<Option<bool>, RulesError> {
++        let Some(target) = self.resolve_container(
++            ctx,
++            pos,
++            [pos.x as f64 + 0.5, pos.y as f64 + 0.5, pos.z as f64 + 0.5],
++        ) else {
++            return Ok(None);
++        };
++        let mut session = TransferSession::default();
++        let origin = ContainerRef::Block(source);
++        let outcome = self.insert_stack(
++            &mut session,
++            ctx,
++            &target,
++            StackInsertion {
++                item_id: &stack.item_id,
++                count: 1,
++                components: stack.components.as_ref(),
++                face: Some(face),
++                source: Some(&origin),
++            },
++        )?;
++        if outcome.fully_accepted() {
++            session.notify_container(&target, ctx.world);
++            session.commit(self, ctx)?;
++            return Ok(Some(true));
++        }
++        Ok(Some(false))
++    }
++
+     pub(in crate::rules) fn refresh_hopper_enabled(
+         &mut self,
+         ctx: &mut EventContext<'_>,
+@@ -82,7 +121,8 @@ impl Java26Rules {
+             self.active_hopper = None;
+             return session.commit(self, ctx);
+         }
+-        let moved = self.try_move_hopper_items(&mut session, ctx, pos, state, PullAction::Periodic)?;
++        let moved =
++            self.try_move_hopper_items(&mut session, ctx, pos, state, PullAction::Periodic)?;
+         if moved {
+             session.set_block_i64(ctx.world, pos, "cooldown", HOPPER_COOLDOWN);
+             session.comparator_notifications.push(pos);
+@@ -113,35 +153,31 @@ impl Java26Rules {
+                         let pos = BlockPos::new(x, y, z);
+                         let state = self.state(ctx.world.get_block(pos))?.clone();
+                         if !matches!(state.behavior, BlockBehavior::Hopper)
+-                            || !item_entity_intersects_hopper_suck_aabb(
+-                                ctx.world,
+-                                entity_id,
+-                                pos,
+-                            )
++                            || !item_entity_intersects_hopper_suck_aabb(ctx.world, entity_id, pos)
+                             || !state.bool_property("enabled")
+                             || block_entity_i64(ctx.world, pos, "cooldown").unwrap_or(0) > 0
+                         {
+                             continue;
+                         }
+-                self.active_hopper = Some(pos);
+-                let mut session = TransferSession::default();
+-                let moved = self.try_move_hopper_items(
+-                    &mut session,
+-                    ctx,
+-                    pos,
+-                    &state,
+-                    PullAction::Entity(entity_id),
+-                )?;
+-                if moved {
+-                    session.set_block_i64(ctx.world, pos, "cooldown", HOPPER_COOLDOWN);
+-                    session.comparator_notifications.push(pos);
+-                    *self
+-                        .event_counts
+-                        .entry("hopper_transfer".to_owned())
+-                        .or_default() += 1;
+-                }
+-                self.active_hopper = None;
+-                session.commit(self, ctx)?;
++                        self.active_hopper = Some(pos);
++                        let mut session = TransferSession::default();
++                        let moved = self.try_move_hopper_items(
++                            &mut session,
++                            ctx,
++                            pos,
++                            &state,
++                            PullAction::Entity(entity_id),
++                        )?;
++                        if moved {
++                            session.set_block_i64(ctx.world, pos, "cooldown", HOPPER_COOLDOWN);
++                            session.comparator_notifications.push(pos);
++                            *self
++                                .event_counts
++                                .entry("hopper_transfer".to_owned())
++                                .or_default() += 1;
++                        }
++                        self.active_hopper = None;
++                        session.commit(self, ctx)?;
+                     }
+                 }
+             }
+@@ -184,7 +220,11 @@ impl Java26Rules {
+         let source = self.resolve_container(
+             ctx,
+             source_pos,
+-            [entity.position[0], entity.position[1] + 1.5, entity.position[2]],
++            [
++                entity.position[0],
++                entity.position[1] + 1.5,
++                entity.position[2],
++            ],
+         );
+         let mut moved = if let Some(source) = source {
+             let moved = self.transfer_one(
+@@ -229,9 +269,15 @@ impl Java26Rules {
+     ) -> Result<bool, RulesError> {
+         let hopper = ContainerRef::Block(pos);
+         let facing = state.facing.unwrap_or(Direction::Down);
+-        let target = self.resolve_container(ctx, pos.relative(facing), block_center(pos.relative(facing)));
++        let target = self.resolve_container(
++            ctx,
++            pos.relative(facing),
++            block_center(pos.relative(facing)),
++        );
+         let mut pushed = false;
+-        if !self.container_inventory(session, ctx.world, &hopper).is_empty()
++        if !self
++            .container_inventory(session, ctx.world, &hopper)
++            .is_empty()
+             && let Some(target) = target
+         {
+             pushed = self.transfer_one(
+@@ -264,14 +310,8 @@ impl Java26Rules {
+     ) -> Result<bool, RulesError> {
+         let source_pos = hopper_pos.relative(Direction::Up);
+         if let Some(source) = self.resolve_container(ctx, source_pos, block_center(source_pos)) {
+-            let moved = self.transfer_one(
+-                session,
+-                ctx,
+-                &source,
+-                hopper,
+-                Some(Direction::Down),
+-                None,
+-            )?;
++            let moved =
++                self.transfer_one(session, ctx, &source, hopper, Some(Direction::Down), None)?;
+             if moved {
+                 session.notify_container(&source, ctx.world);
+             }
+@@ -410,7 +450,9 @@ impl Java26Rules {
+         if let ContainerRef::Composter(pos) = target {
+             return self.insert_composter(session, ctx, *pos, item_id, count, face);
+         }
+-        let was_empty = self.container_inventory(session, ctx.world, target).is_empty();
++        let was_empty = self
++            .container_inventory(session, ctx.world, target)
++            .is_empty();
+         let slots = self.slots_for_face(session, ctx.world, target, face);
+         let mut stacks = self.container_inventory(session, ctx.world, target);
+         let mut remaining = count;
+@@ -422,7 +464,8 @@ impl Java26Rules {
+             if !self.can_place(session, ctx.world, target, stack.slot, item_id, components) {
+                 continue;
+             }
+-            let limit = self.stack_limit(session, ctx.world, target, stack.slot, item_id, components);
++            let limit =
++                self.stack_limit(session, ctx.world, target, stack.slot, item_id, components);
+             let moved = remaining.min(limit.saturating_sub(stack.count).max(0));
+             stack.count += moved;
+             remaining -= moved;
+@@ -430,7 +473,10 @@ impl Java26Rules {
+                 break;
+             }
+         }
+-        let mut used = stacks.iter().map(|stack| stack.slot).collect::<BTreeSet<_>>();
++        let mut used = stacks
++            .iter()
++            .map(|stack| stack.slot)
++            .collect::<BTreeSet<_>>();
+         while remaining > 0 {
+             let Some(slot) = slots.iter().copied().find(|slot| {
+                 !used.contains(slot)
+@@ -438,14 +484,8 @@ impl Java26Rules {
+             }) else {
+                 break;
+             };
+-            let moved = remaining.min(self.stack_limit(
+-                session,
+-                ctx.world,
+-                target,
+-                slot,
+-                item_id,
+-                components,
+-            ));
++            let moved = remaining
++                .min(self.stack_limit(session, ctx.world, target, slot, item_id, components));
+             if moved <= 0 {
+                 break;
+             }
+@@ -463,7 +503,10 @@ impl Java26Rules {
+             self.set_container_inventory(session, ctx, target, stacks)?;
+             self.apply_incoming_hopper_cooldown(session, ctx, target, source, was_empty);
+         }
+-        Ok(InsertionOutcome { inserted, remaining })
++        Ok(InsertionOutcome {
++            inserted,
++            remaining,
++        })
+     }
+ 
+     fn apply_incoming_hopper_cooldown(
+@@ -478,7 +521,9 @@ impl Java26Rules {
+             return;
+         };
+         if !was_empty
+-            || session.block_i64(ctx.world, *target_pos, "cooldown").unwrap_or(-1)
++            || session
++                .block_i64(ctx.world, *target_pos, "cooldown")
++                .unwrap_or(-1)
+                 > HOPPER_COOLDOWN
+             || session
+                 .block_entity(ctx.world, *target_pos)
+@@ -716,7 +761,8 @@ impl Java26Rules {
+     ) -> Result<(), RulesError> {
+         let mut state_id = session.state(ctx.world, pos);
+         if kind == "minecraft:jukebox" {
+-            state_id = self.changed_state(state_id, "has_record", (!stacks.is_empty()).to_string())?;
++            state_id =
++                self.changed_state(state_id, "has_record", (!stacks.is_empty()).to_string())?;
+             session.set_state(pos, state_id, false);
+         } else if kind == "minecraft:chiseled_bookshelf" {
+             for slot in 0..6u32 {
+@@ -742,17 +788,20 @@ impl Java26Rules {
+         let slots = self.slots_for_face(session, world, container, None);
+         !slots.is_empty()
+             && slots.iter().all(|slot| {
+-                stacks.iter().find(|stack| stack.slot == *slot).is_some_and(|stack| {
+-                    stack.count
+-                        >= self.stack_limit(
+-                            session,
+-                            world,
+-                            container,
+-                            *slot,
+-                            &stack.item_id,
+-                            stack.components.as_ref(),
+-                        )
+-                })
++                stacks
++                    .iter()
++                    .find(|stack| stack.slot == *slot)
++                    .is_some_and(|stack| {
++                        stack.count
++                            >= self.stack_limit(
++                                session,
++                                world,
++                                container,
++                                *slot,
++                                &stack.item_id,
++                                stack.components.as_ref(),
++                            )
++                    })
+             })
+     }
+ 
+@@ -862,15 +911,15 @@ impl Java26Rules {
+         let stacks = self.container_inventory(session, world, container);
+         let current = stacks.iter().find(|stack| stack.slot == slot);
+         match kind.as_str() {
+-            "minecraft:furnace" | "minecraft:blast_furnace" | "minecraft:smoker" => {
+-                match slot {
+-                    0 => true,
+-                    1 => super::is_furnace_fuel(item_id)
++            "minecraft:furnace" | "minecraft:blast_furnace" | "minecraft:smoker" => match slot {
++                0 => true,
++                1 => {
++                    super::is_furnace_fuel(item_id)
+                         || item_id == "minecraft:bucket"
+-                            && current.is_none_or(|stack| stack.item_id != "minecraft:bucket"),
+-                    _ => false,
++                            && current.is_none_or(|stack| stack.item_id != "minecraft:bucket")
+                 }
+-            }
++                _ => false,
++            },
+             "minecraft:brewing_stand" => match slot {
+                 0..=2 => super::is_brewing_bottle(item_id) && current.is_none(),
+                 3 => super::is_brewing_ingredient(item_id),
+@@ -904,9 +953,7 @@ impl Java26Rules {
+                             })
+                 })
+             }
+-            kind if super::is_shulker_box_container(kind) => {
+-                !super::is_shulker_box_item(item_id)
+-            }
++            kind if super::is_shulker_box_container(kind) => !super::is_shulker_box_item(item_id),
+             _ => true,
+         }
+     }
+@@ -921,10 +968,15 @@ impl Java26Rules {
+         face: Option<Direction>,
+     ) -> bool {
+         let kind = self.container_kind(session, world, source);
+-        if matches!(kind.as_str(), "minecraft:furnace" | "minecraft:blast_furnace" | "minecraft:smoker")
+-            && face == Some(Direction::Down)
++        if matches!(
++            kind.as_str(),
++            "minecraft:furnace" | "minecraft:blast_furnace" | "minecraft:smoker"
++        ) && face == Some(Direction::Down)
+             && stack.slot == 1
+-            && !matches!(stack.item_id.as_str(), "minecraft:bucket" | "minecraft:water_bucket")
++            && !matches!(
++                stack.item_id.as_str(),
++                "minecraft:bucket" | "minecraft:water_bucket"
++            )
+         {
+             return false;
+         }
+diff --git a/crates/redstone-core/src/rules.rs b/crates/redstone-core/src/rules.rs
+index 70beed5..b567fb9 100644
+--- a/crates/redstone-core/src/rules.rs
++++ b/crates/redstone-core/src/rules.rs
+@@ -2,6 +2,7 @@ use std::collections::{BTreeSet, VecDeque};
+ 
+ use thiserror::Error;
+ 
++use crate::scheduler::ScheduledTickQueue;
+ use crate::{
+     Action, BlockChange, BlockEntityChange, BlockEntityData, BlockEvent, BlockKindId, BlockPos,
+     BlockStateId, DeferredBlockChange, DeferredRuleTask, Direction, ExecutionConfig,
+@@ -9,7 +10,6 @@ use crate::{
+     RedstoneMode, ScheduledTick, SimulationPhase, SparseWorld, TickPriority, TraceEvent, TraceKind,
+     WorldError, WorldEvent,
+ };
+-use crate::scheduler::ScheduledTickQueue;
+ 
+ pub trait BlockRules: Send {
+     fn version(&self) -> &str;
+@@ -50,8 +50,7 @@ pub trait BlockRules: Send {
+         Ok(())
+     }
+ 
+-    fn begin_tick(&mut self, _tick: GameTick) {
+-    }
++    fn begin_tick(&mut self, _tick: GameTick) {}
+ 
+     fn initialize(
+         &mut self,
+@@ -61,6 +60,15 @@ pub trait BlockRules: Send {
+         Ok(())
+     }
+ 
++    /// Restore scheduled lifecycles without refreshing a saved redstone circuit.
++    fn initialize_loaded(
++        &mut self,
++        _ctx: &mut EventContext<'_>,
++        _positions: &[BlockPos],
++    ) -> Result<(), RulesError> {
++        Ok(())
++    }
++
+     fn apply_update_side_effects(
+         &mut self,
+         ctx: &mut EventContext<'_>,
+@@ -515,18 +523,12 @@ impl<'a> EventContext<'a> {
+ 
+     pub(crate) fn recycle_block_changes(&mut self, mut changes: Vec<BlockChange>) {
+         changes.clear();
+-        if self.block_changes.is_empty()
+-            && changes.capacity() > self.block_changes.capacity()
+-        {
++        if self.block_changes.is_empty() && changes.capacity() > self.block_changes.capacity() {
+             *self.block_changes = changes;
+         }
+     }
+ 
+-    fn record_block_change(
+-        &mut self,
+-        change: BlockChange,
+-        cause: impl Into<String>,
+-    ) {
++    fn record_block_change(&mut self, change: BlockChange, cause: impl Into<String>) {
+         if let Some(events) = self.events.as_mut() {
+             events.push(WorldEvent::Block {
+                 change: change.clone(),
+diff --git a/crates/redstone-core/src/simulation.rs b/crates/redstone-core/src/simulation.rs
+index d44a787..3fca478 100644
+--- a/crates/redstone-core/src/simulation.rs
++++ b/crates/redstone-core/src/simulation.rs
+@@ -7,6 +7,8 @@ use tracing::{debug, warn};
+ #[cfg(not(target_arch = "wasm32"))]
+ use tracing_indicatif::{span_ext::IndicatifSpanExt, style::ProgressStyle};
+ 
++use crate::rules::NeighborTasks;
++use crate::scheduler::ScheduledTickQueue;
+ use crate::{
+     Action, BlockChange, BlockEvent, BlockPos, BlockRules, DeferredBlockEntityUpdate, Direction,
+     EventContext, ExecutionBackend, ExecutionConfig, ExecutionMode, ExecutionReport, GameTick,
+@@ -14,8 +16,6 @@ use crate::{
+     SimulationEnvironment, SimulationPhase, SparseWorld, TraceEvent, TraceKind, TraceLog,
+     WorldDelta, WorldEvent,
+ };
+-use crate::rules::NeighborTasks;
+-use crate::scheduler::ScheduledTickQueue;
+ 
+ const DEFAULT_MAX_SCHEDULED_TICKS_PER_TICK: usize = 65_536;
+ const DEFAULT_MAX_CHAINED_NEIGHBOR_UPDATES: usize = 1_000_000;
+@@ -199,15 +199,13 @@ impl<R: BlockRules> Simulation<R> {
+             },
+         );
+         self.execution_prepared = false;
+-        let configured = configured
+-            .map_err(SimulationError::from)
+-            .and_then(|()| {
+-                if was_prepared {
+-                    self.prepare_execution()
+-                } else {
+-                    Ok(())
+-                }
+-            });
++        let configured = configured.map_err(SimulationError::from).and_then(|()| {
++            if was_prepared {
++                self.prepare_execution()
++            } else {
++                Ok(())
++            }
++        });
+         if let Err(error) = configured {
+             self.config.trace = previous;
+             self.execution_prepared = false;
+@@ -219,9 +217,7 @@ impl<R: BlockRules> Simulation<R> {
+             };
+             if let Err(rollback_error) = self.rules.configure_execution(&self.world, rollback) {
+                 warn!(%rollback_error, "恢复执行器诊断配置失败");
+-            } else if was_prepared
+-                && let Err(rollback_error) = self.prepare_execution()
+-            {
++            } else if was_prepared && let Err(rollback_error) = self.prepare_execution() {
+                 warn!(%rollback_error, "恢复执行器诊断状态失败");
+             }
+             return Err(error);
+@@ -262,6 +258,19 @@ impl<R: BlockRules> Simulation<R> {
+         Ok(())
+     }
+ 
++    pub fn initialize_loaded(&mut self) -> Result<(), SimulationError> {
++        let positions = self
++            .world
++            .iter_blocks()
++            .map(|(pos, _)| pos)
++            .collect::<Vec<_>>();
++        let tasks = self.with_context(SimulationPhase::PreTick, |rules, ctx| {
++            rules.initialize_loaded(ctx, &positions)
++        })?;
++        self.process_neighbor_tasks(tasks, SimulationPhase::PreTick)?;
++        Ok(())
++    }
++
+     pub fn paste_world(
+         &mut self,
+         source: &SparseWorld,
+@@ -324,10 +333,8 @@ impl<R: BlockRules> Simulation<R> {
+         } else {
+             Vec::new()
+         };
+-        let tasks = self.with_context_and_changes(
+-            SimulationPhase::PreTick,
+-            changes,
+-            |_rules, ctx| {
++        let tasks =
++            self.with_context_and_changes(SimulationPhase::PreTick, changes, |_rules, ctx| {
+                 for (pos, state) in blocks {
+                     ctx.set_block(pos, state, "structure_paste")?;
+                     ctx.remove_block_entity(pos);
+@@ -339,8 +346,7 @@ impl<R: BlockRules> Simulation<R> {
+                     ctx.world.spawn_entity(entity);
+                 }
+                 Ok(())
+-            },
+-        )?;
++            })?;
+         self.process_neighbor_tasks_with_changes(tasks, SimulationPhase::PreTick, changes)?;
+         self.rules.load_world(&self.world)?;
+         Ok(())
+@@ -371,11 +377,10 @@ impl<R: BlockRules> Simulation<R> {
+             progress.pb_start();
+         }
+         for (index, pos) in positions.iter().copied().enumerate() {
+-            let tasks = self.with_context_and_changes(
+-                SimulationPhase::PreTick,
+-                changes,
+-                |rules, ctx| rules.apply_update_side_effects(ctx, pos),
+-            )?;
++            let tasks =
++                self.with_context_and_changes(SimulationPhase::PreTick, changes, |rules, ctx| {
++                    rules.apply_update_side_effects(ctx, pos)
++                })?;
+             self.process_neighbor_tasks_with_changes(tasks, SimulationPhase::PreTick, changes)?;
+             let processed = index + 1;
+             #[cfg(not(target_arch = "wasm32"))]
+@@ -421,10 +426,7 @@ impl<R: BlockRules> Simulation<R> {
+         self.step_with_actions(&[])
+     }
+ 
+-    pub fn step_with_actions(
+-        &mut self,
+-        actions: &[Action],
+-    ) -> Result<WorldDelta, SimulationError> {
++    pub fn step_with_actions(&mut self, actions: &[Action]) -> Result<WorldDelta, SimulationError> {
+         self.step_with_pastes_and_actions(&[], actions)
+     }
+ 
+@@ -460,11 +462,7 @@ impl<R: BlockRules> Simulation<R> {
+         for paste in pastes {
+             self.paste_world_with_changes(*paste, &mut changes)?;
+             if paste.update {
+-                self.update_region_with_changes(
+-                    paste.region_min,
+-                    paste.region_max,
+-                    &mut changes,
+-                )?;
++                self.update_region_with_changes(paste.region_min, paste.region_max, &mut changes)?;
+             }
+         }
+ 
+@@ -511,10 +509,7 @@ impl<R: BlockRules> Simulation<R> {
+         Ok(delta)
+     }
+ 
+-    pub fn run_until(
+-        &mut self,
+-        target: GameTick,
+-    ) -> Result<Vec<WorldDelta>, SimulationError> {
++    pub fn run_until(&mut self, target: GameTick) -> Result<Vec<WorldDelta>, SimulationError> {
+         let mut deltas = Vec::new();
+         while self.tick < target {
+             deltas.push(self.step()?);
+@@ -727,15 +722,10 @@ impl<R: BlockRules> Simulation<R> {
+                         delay,
+                         priority,
+                     } => {
+-                        self.append_context_tasks(
+-                            phase,
+-                            changes,
+-                            &mut stack,
+-                            |_rules, ctx| {
+-                                ctx.schedule_tick(pos, block, delay, priority);
+-                                Ok(())
+-                            },
+-                        )?;
++                        self.append_context_tasks(phase, changes, &mut stack, |_rules, ctx| {
++                            ctx.schedule_tick(pos, block, delay, priority);
++                            Ok(())
++                        })?;
+                         continue;
+                     }
+                     NeighborTask::SetBlockAndUpdateNeighborsAfterNeighbors {
+@@ -744,18 +734,13 @@ impl<R: BlockRules> Simulation<R> {
+                         cause,
+                         source_block,
+                     } => {
+-                        self.append_context_tasks(
+-                            phase,
+-                            changes,
+-                            &mut stack,
+-                            |_rules, ctx| {
+-                                let old = ctx.set_block(pos, state, cause)?;
+-                                if old != state {
+-                                    ctx.update_neighbors(pos, source_block, None, None);
+-                                }
+-                                Ok(())
+-                            },
+-                        )?;
++                        self.append_context_tasks(phase, changes, &mut stack, |_rules, ctx| {
++                            let old = ctx.set_block(pos, state, cause)?;
++                            if old != state {
++                                ctx.update_neighbors(pos, source_block, None, None);
++                            }
++                            Ok(())
++                        })?;
+                         continue;
+                     }
+                     NeighborTask::ApplyBlockChangesAfterNeighbors {
+@@ -765,35 +750,27 @@ impl<R: BlockRules> Simulation<R> {
+                         for task in follow_up.into_vec().into_iter().rev() {
+                             stack.push(task);
+                         }
+-                        self.append_context_tasks(
+-                            phase,
+-                            changes,
+-                            &mut stack,
+-                            |_rules, ctx| {
+-                                for change in deferred_changes.into_vec() {
+-                                    ctx.set_block(change.pos, change.state, change.cause)?;
+-                                    match change.block_entity {
+-                                        DeferredBlockEntityUpdate::Keep => {}
+-                                        DeferredBlockEntityUpdate::Remove => {
+-                                            ctx.remove_block_entity(change.pos);
+-                                        }
+-                                        DeferredBlockEntityUpdate::Set(data) => {
+-                                            ctx.set_block_entity(change.pos, data);
+-                                        }
++                        self.append_context_tasks(phase, changes, &mut stack, |_rules, ctx| {
++                            for change in deferred_changes.into_vec() {
++                                ctx.set_block(change.pos, change.state, change.cause)?;
++                                match change.block_entity {
++                                    DeferredBlockEntityUpdate::Keep => {}
++                                    DeferredBlockEntityUpdate::Remove => {
++                                        ctx.remove_block_entity(change.pos);
++                                    }
++                                    DeferredBlockEntityUpdate::Set(data) => {
++                                        ctx.set_block_entity(change.pos, data);
+                                     }
+                                 }
+-                                Ok(())
+-                            },
+-                        )?;
++                            }
++                            Ok(())
++                        })?;
+                         continue;
+                     }
+                     NeighborTask::RunRuleTaskAfterNeighbors(task) => {
+-                        self.append_context_tasks(
+-                            phase,
+-                            changes,
+-                            &mut stack,
+-                            |rules, ctx| rules.on_deferred_task(ctx, *task),
+-                        )?;
++                        self.append_context_tasks(phase, changes, &mut stack, |rules, ctx| {
++                            rules.on_deferred_task(ctx, *task)
++                        })?;
+                         continue;
+                     }
+                     NeighborTask::Single(update) => update,
+@@ -829,12 +806,9 @@ impl<R: BlockRules> Simulation<R> {
+             {
+                 continue;
+             }
+-            self.append_context_tasks(
+-                phase,
+-                changes,
+-                &mut stack,
+-                |rules, ctx| rules.on_neighbor_update(ctx, update, current_state),
+-            )?;
++            self.append_context_tasks(phase, changes, &mut stack, |rules, ctx| {
++                rules.on_neighbor_update(ctx, update, current_state)
++            })?;
+         }
+         debug!(tick = self.tick.0, count, "完成邻居更新链");
+         Ok(())
+@@ -946,10 +920,10 @@ impl<R: BlockRules> Simulation<R> {
+         let affected = ctx.take_touched_block_entities();
+         drop(ctx);
+         for pos in affected {
+-            let tickable = self.world.block_entity(pos).is_some_and(|data| {
+-                self.rules
+-                    .should_tick_block_entity(&self.world, pos, data)
+-            });
++            let tickable = self
++                .world
++                .block_entity(pos)
++                .is_some_and(|data| self.rules.should_tick_block_entity(&self.world, pos, data));
+             if tickable {
+                 self.tickable_block_entities.insert(pos);
+             } else {
+@@ -996,13 +970,9 @@ fn position_in_region(pos: BlockPos, min: BlockPos, max: BlockPos) -> bool {
+         && (min.z..=max.z).contains(&pos.z)
+ }
+ 
+-fn region_positions(
+-    min: BlockPos,
+-    max: BlockPos,
+-) -> impl Iterator<Item = BlockPos> {
++fn region_positions(min: BlockPos, max: BlockPos) -> impl Iterator<Item = BlockPos> {
+     (min.y..=max.y).flat_map(move |y| {
+-        (min.z..=max.z)
+-            .flat_map(move |z| (min.x..=max.x).map(move |x| BlockPos::new(x, y, z)))
++        (min.z..=max.z).flat_map(move |z| (min.x..=max.x).map(move |x| BlockPos::new(x, y, z)))
+     })
+ }
+ 
+@@ -1033,11 +1003,9 @@ fn validate_execution_report(
+                     .unwrap_or_else(|| "规则集不支持编译执行".to_owned()),
+             ))
+         }
+-        ExecutionMode::Interpreted if report.backend != ExecutionBackend::Interpreted => {
+-            Err(SimulationError::ExecutionUnavailable(
+-                "规则集没有切换到解释执行".to_owned(),
+-            ))
+-        }
++        ExecutionMode::Interpreted if report.backend != ExecutionBackend::Interpreted => Err(
++            SimulationError::ExecutionUnavailable("规则集没有切换到解释执行".to_owned()),
++        ),
+         ExecutionMode::Auto => {
+             if let Some(reason) = report
+                 .fallback_reason
+diff --git a/crates/redstone-java-26/src/rules/state_updates.rs b/crates/redstone-java-26/src/rules/state_updates.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/redstone-java-26/src/rules/state_updates.rs
+@@ -0,0 +1,305 @@
++use super::*;
++use crate::SupportType;
++use serde::Deserialize;
++use std::sync::LazyLock;
++
++#[derive(Deserialize)]
++struct Data {
++    instruments: Vec<String>,
++    above: Vec<bool>,
++    logs: Vec<bool>,
++    wall_posts: Vec<bool>,
++    extended: Vec<u32>,
++    heads: BTreeMap<String, u32>,
++}
++static DATA: LazyLock<Data> = LazyLock::new(|| {
++    serde_json::from_str(include_str!("../../data/26.1.2/state_updates.json"))
++        .expect("official state update data")
++});
++fn leaf_distance(state: &StateDefinition) -> i32 {
++    if DATA.logs[state.id.0 as usize] {
++        0
++    } else {
++        state.int_property("distance").unwrap_or(7)
++    }
++}
++fn horizontal(d: Direction) -> bool {
++    matches!(
++        d,
++        Direction::North | Direction::South | Direction::West | Direction::East
++    )
++}
++fn left(d: Direction) -> Direction {
++    match d {
++        Direction::North => Direction::West,
++        Direction::West => Direction::South,
++        Direction::South => Direction::East,
++        _ => Direction::North,
++    }
++}
++
++impl Java26Rules {
++    pub(super) fn collision_boxes(&self, world: &SparseWorld, pos: BlockPos) -> Vec<[f64; 6]> {
++        let state = world.get_block(pos);
++        let Some(data) = world
++            .block_entity(pos)
++            .filter(|d| d.kind == "minecraft:moving_piston")
++        else {
++            return physics::shape_boxes(state).to_vec();
++        };
++        let Some(id) = data.fields.get("moved_state").and_then(|v| v.as_u64()) else {
++            return Vec::new();
++        };
++        let moved = BlockStateId(id as u32);
++        let source = data.fields.get("source").and_then(|v| v.as_bool()) == Some(true);
++        let extending = data.fields.get("extending").and_then(|v| v.as_bool()) == Some(true);
++        let facing = data
++            .fields
++            .get("direction")
++            .and_then(|v| v.as_str())
++            .unwrap_or("north");
++        let end = data
++            .fields
++            .get("settle_tick")
++            .and_then(|v| v.as_u64())
++            .unwrap_or(self.current_tick);
++        let progress = (1.0 - (end.saturating_sub(self.current_tick) as f64) * 0.5).clamp(0.0, 1.0);
++        let mut boxes = if source && !extending {
++            physics::shape_boxes(BlockStateId(DATA.extended[moved.0 as usize])).to_vec()
++        } else {
++            Vec::new()
++        };
++        let id = if source {
++            let short = extending != (1.0 - progress < 0.25);
++            BlockStateId(DATA.heads[&format!("{}:normal:{}", facing, short)])
++        } else {
++            moved
++        };
++        let offset = if extending {
++            progress - 1.0
++        } else {
++            1.0 - progress
++        };
++        let (axis, sign) = match facing {
++            "west" => (0, -1.0),
++            "east" => (0, 1.0),
++            "down" => (1, -1.0),
++            "up" => (1, 1.0),
++            "north" => (2, -1.0),
++            _ => (2, 1.0),
++        };
++        for mut b in physics::shape_boxes(id).iter().copied() {
++            b[axis] += offset * sign;
++            b[axis + 3] += offset * sign;
++            boxes.push(b);
++        }
++        boxes
++    }
++    pub(super) fn face_covers(
++        &self,
++        world: &SparseWorld,
++        pos: BlockPos,
++        face: Direction,
++        rect: [f64; 4],
++    ) -> bool {
++        let (axis, a, b, edge) = match face {
++            Direction::West => (0, 1, 2, 0.0),
++            Direction::East => (0, 1, 2, 1.0),
++            Direction::Down => (1, 0, 2, 0.0),
++            Direction::Up => (1, 0, 2, 1.0),
++            Direction::North => (2, 0, 1, 0.0),
++            Direction::South => (2, 0, 1, 1.0),
++        };
++        let boxes = self
++            .collision_boxes(world, pos)
++            .into_iter()
++            .filter(|s| s[axis] <= edge + 1e-7 && s[axis + 3] >= edge - 1e-7)
++            .collect::<Vec<_>>();
++        let mut xs = vec![rect[0], rect[2]];
++        let mut ys = vec![rect[1], rect[3]];
++        for s in &boxes {
++            xs.extend([
++                s[a].clamp(rect[0], rect[2]),
++                s[a + 3].clamp(rect[0], rect[2]),
++            ]);
++            ys.extend([
++                s[b].clamp(rect[1], rect[3]),
++                s[b + 3].clamp(rect[1], rect[3]),
++            ]);
++        }
++        xs.sort_by(f64::total_cmp);
++        ys.sort_by(f64::total_cmp);
++        xs.dedup();
++        ys.dedup();
++        xs.windows(2).all(|x| {
++            ys.windows(2).all(|y| {
++                let x = (x[0] + x[1]) / 2.0;
++                let y = (y[0] + y[1]) / 2.0;
++                boxes
++                    .iter()
++                    .any(|s| x >= s[a] && x <= s[a + 3] && y >= s[b] && y <= s[b + 3])
++            })
++        })
++    }
++    pub(super) fn dynamic_support(
++        &self,
++        world: &SparseWorld,
++        pos: BlockPos,
++        face: Direction,
++        kind: SupportType,
++    ) -> bool {
++        let s = self.state_or_air(world, pos);
++        if s.name.as_ref() != "minecraft:moving_piston" {
++            return s.supports(face, kind);
++        }
++        match kind {
++            SupportType::Full => self.face_covers(world, pos, face, [0.0, 0.0, 1.0, 1.0]),
++            SupportType::Center => {
++                self.face_covers(world, pos, face, [0.4375, 0.4375, 0.5625, 0.5625])
++            }
++            SupportType::Rigid => [
++                [0.125, 0.125, 0.875, 0.25],
++                [0.125, 0.75, 0.875, 0.875],
++                [0.125, 0.25, 0.25, 0.75],
++                [0.75, 0.25, 0.875, 0.75],
++            ]
++            .into_iter()
++            .all(|r| self.face_covers(world, pos, face, r)),
++        }
++    }
++    pub(super) fn tick_leaf_distance(
++        &mut self,
++        ctx: &mut EventContext<'_>,
++        pos: BlockPos,
++        state: &StateDefinition,
++    ) -> Result<(), RulesError> {
++        let mut distance = 7;
++        for d in Direction::UPDATE_ORDER {
++            distance =
++                distance.min(leaf_distance(self.state(ctx.world.get_block(pos.relative(d)))?) + 1);
++        }
++        let next = self.changed_state(state.id, "distance", distance.to_string())?;
++        self.set_state_and_notify(ctx, pos, next, "leaves_distance", None)?;
++        Ok(())
++    }
++    pub(super) fn contextual_shape(
++        &mut self,
++        ctx: &mut EventContext<'_>,
++        pos: BlockPos,
++        state: &StateDefinition,
++        direction: Option<Direction>,
++    ) -> Result<Option<BlockStateId>, RulesError> {
++        if state.name.ends_with("_leaves") {
++            if let Some(d) = direction {
++                let n = leaf_distance(self.state(ctx.world.get_block(pos.relative(d)))?) + 1;
++                if n != 1 || state.int_property("distance") != Some(n) {
++                    ctx.schedule_tick(pos, state.kind, 1, TickPriority::Normal);
++                }
++            }
++            return Ok(Some(state.id));
++        }
++        if state.name.as_ref() == "minecraft:note_block" {
++            if direction.is_some_and(horizontal) {
++                return Ok(Some(state.id));
++            }
++            let above = ctx.world.get_block(pos.relative(Direction::Up)).0 as usize;
++            let below = ctx.world.get_block(pos.relative(Direction::Down)).0 as usize;
++            let instrument = if DATA.above[above] {
++                DATA.instruments[above].as_str()
++            } else if DATA.above[below] {
++                "harp"
++            } else {
++                DATA.instruments[below].as_str()
++            };
++            return self
++                .changed_state(state.id, "instrument", instrument)
++                .map(Some);
++        }
++        if state.name.ends_with("_stairs") {
++            if direction.is_some_and(|d| !horizontal(d)) {
++                return Ok(Some(state.id));
++            }
++            let facing = state.facing.unwrap();
++            let mut shape = "straight";
++            for (side, outer) in [(facing, true), (facing.opposite(), false)] {
++                let n = self.state(ctx.world.get_block(pos.relative(side)))?;
++                if !n.name.ends_with("_stairs") || n.property("half") != state.property("half") {
++                    continue;
++                }
++                let nf = n.facing.unwrap();
++                if nf == facing || nf == facing.opposite() {
++                    continue;
++                }
++                let test = self.state(ctx.world.get_block(pos.relative(if outer {
++                    nf.opposite()
++                } else {
++                    nf
++                })))?;
++                if test.name.ends_with("_stairs")
++                    && test.facing == Some(facing)
++                    && test.property("half") == state.property("half")
++                {
++                    continue;
++                }
++                shape = match (outer, nf == left(facing)) {
++                    (true, true) => "outer_left",
++                    (true, false) => "outer_right",
++                    (false, true) => "inner_left",
++                    _ => "inner_right",
++                };
++                break;
++            }
++            return self.changed_state(state.id, "shape", shape).map(Some);
++        }
++        if state.name.as_ref() == "minecraft:bell" {
++            let Some(d) = direction else {
++                return Ok(Some(state.id));
++            };
++            let facing = state.facing.unwrap();
++            let attachment = state.property("attachment").unwrap();
++            let connected = match attachment {
++                "floor" => Direction::Down,
++                "ceiling" => Direction::Up,
++                _ => facing,
++            };
++            if d == connected
++                && attachment != "double_wall"
++                && !self.dynamic_support(
++                    ctx.world,
++                    pos.relative(connected),
++                    connected.opposite(),
++                    if connected == Direction::Up {
++                        SupportType::Center
++                    } else {
++                        SupportType::Full
++                    },
++                )
++            {
++                return Ok(Some(self.registry.air_state()));
++            }
++            if d == facing || d == facing.opposite() {
++                if attachment == "double_wall"
++                    && !self.dynamic_support(ctx.world, pos.relative(d), d, SupportType::Full)
++                {
++                    let n = self.changed_state(state.id, "attachment", "single_wall")?;
++                    return self
++                        .changed_state(n, "facing", direction_name(d.opposite()))
++                        .map(Some);
++                }
++                if attachment == "single_wall"
++                    && d == connected.opposite()
++                    && self.dynamic_support(ctx.world, pos.relative(d), facing, SupportType::Full)
++                {
++                    return self
++                        .changed_state(state.id, "attachment", "double_wall")
++                        .map(Some);
++                }
++            }
++            return Ok(Some(state.id));
++        }
++        Ok(None)
++    }
++    pub(super) fn wall_post_override(&self, id: BlockStateId) -> bool {
++        DATA.wall_posts[id.0 as usize]
++    }
++}
+diff --git a/docs/impl.md b/docs/impl.md
+--- a/docs/impl.md
++++ b/docs/impl.md
+@@ -474,3 +474,16 @@
+ 27 类方块、35 个独立场景与官方 GameTest 对照 80 刻。覆盖整块、半砖、火把、水、堆叠、粉末凝固、必然磨损的高落差铁砧、脚手架和滴水石锥。5×5 瞬时门修复后的门板和电路状态与官方一致；另有独立的音符盒音色状态差异。
+ 
+ 下落实体参与模拟，Litemora 当前回放仍只显示方块变化，不绘制空中实体。未增加流体传播、滴水石生长/滴水或龙蛋传送等独立机制。实体自身随机数不与原客户端共享种子，概率事件按原版概率执行，不保证逐次随机结果相同。
++
++
++## 保存态零刻电路兼容性
++
++增加保存态载入入口 initialize_loaded，与主动电路刷新 initialize 分开。浏览器门模式续接保存状态，恢复原始 minecraft:piston 的 moved state、方向、source/extending 和未完成进度。机器演示继续主动刷新。
++
++活塞落位遵循原版自身 onPlace 检查与邻居更新顺序；零刻回缩同时检查方向、进度、已执行刻与当前阶段，并在邻居反应完成后读取被拉方块。侦测器放置时若自动复位，外层不再重复通知。
++
++动态碰撞面统一支持火把、铁轨、脚手架和红石连接查询。补叶距计划刻、楼梯转角、墙高和墙柱、钟挂接、音符盒音色；红石发电方向实时计算连接，间接形状更新保留邻接方向。官方状态数据由 StateUpdateData 导出。
++
++投掷器共用漏斗容器查找和插入语义，包括堆肥桶等没有方块实体的虚拟容器，拒收不等于没有容器。停稳签名仅忽略掉落物年龄与拾取延时，严格循环签名仍包含库存和全部实体状态。
++
++验证七份原失败样本，原版160刻3511680个位置样本全一致；玻璃门原版对照显式恢复12个移动活塞实体。第二批十二份全部通过二十次操作精确复位。

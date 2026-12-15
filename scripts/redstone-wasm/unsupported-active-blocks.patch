@@ -1,0 +1,119 @@
+diff --git a/crates/redstone-java-26/src/registry.rs b/crates/redstone-java-26/src/registry.rs
+index b78e533..08111cb 100644
+--- a/crates/redstone-java-26/src/registry.rs
++++ b/crates/redstone-java-26/src/registry.rs
+@@ -649,6 +649,7 @@ fn classify(name: &str) -> BlockTraits {
+         "dispenser" => BlockBehavior::Dispenser,
+         "crafter" => BlockBehavior::Crafter,
+         "tnt" => BlockBehavior::Tnt,
++        "command_block" | "chain_command_block" | "repeating_command_block" => BlockBehavior::UnsupportedActive,
+         value if value.ends_with("_door") && !value.ends_with("_trapdoor") => BlockBehavior::Door,
+         value if value.ends_with("_trapdoor") || value.ends_with("_fence_gate") => {
+             BlockBehavior::PoweredConsumer
+diff --git a/crates/redstone-java-26/src/rules.rs b/crates/redstone-java-26/src/rules.rs
+index ae57b3b..bcfb5de 100644
+--- a/crates/redstone-java-26/src/rules.rs
++++ b/crates/redstone-java-26/src/rules.rs
+@@ -1641,6 +1641,10 @@ impl BlockRules for Java26Rules {
+         for pos in positions {
+             let state_id = ctx.world.get_block(*pos);
+             let state = self.state(state_id)?.clone();
++            if matches!(state.behavior,BlockBehavior::UnsupportedActive) {
++                ctx.unsupported(*pos,format!("unsupported_active:{}",state.name));
++            }
++
+             if tracks_entity_collisions(&state.behavior)
+                 && (state.powered || state.int_property("power").unwrap_or(0) > 0)
+             {
+@@ -1693,6 +1697,10 @@ impl BlockRules for Java26Rules {
+     ) -> Result<(), RulesError> {
+         for pos in positions {
+             let state = self.state(ctx.world.get_block(*pos))?.clone();
++            if matches!(state.behavior,BlockBehavior::UnsupportedActive) {
++                ctx.unsupported(*pos,format!("unsupported_active:{}",state.name));
++            }
++
+             if falling::kind(state.id) != 0 {
+                 self.schedule_falling(ctx, *pos, &state);
+             }
+diff --git a/crates/redstone-java-26/tests/components.rs b/crates/redstone-java-26/tests/components.rs
+index 1e23b5d..7a48d75 100644
+--- a/crates/redstone-java-26/tests/components.rs
++++ b/crates/redstone-java-26/tests/components.rs
+@@ -95,8 +95,10 @@ fn comparator_output_for_source_with_data(
+     if let Some(data) = data {
+         world.set_block_entity(BlockPos::new(0, 0, -1), data);
+     }
++    // This helper tests persisted analog output, not execution of commands.
++    let strict = registry.state(source).unwrap().supported;
+     let rules = Java26Rules::new(registry);
+-    let mut simulation = Simulation::load(rules, world, SimulationConfig::default())
++    let mut simulation = Simulation::load(rules, world, SimulationConfig { strict, ..SimulationConfig::default() })
+         .unwrap();
+     simulation.add_probe(
+         "output",
+diff --git a/crates/redstone-java-26/tests/entity_devices.rs b/crates/redstone-java-26/tests/entity_devices.rs
+index 970866d..5fb2c86 100644
+--- a/crates/redstone-java-26/tests/entity_devices.rs
++++ b/crates/redstone-java-26/tests/entity_devices.rs
+@@ -325,19 +325,32 @@ fn dropped_item_infinite_lifetime_and_pickup_delay_are_preserved() {
+     let mut simulation=sim(reg,world);for _ in 0..40 {simulation.step().unwrap();}
+     let e=simulation.world().entity(id).unwrap();assert_eq!(e.fields["age"],-32768);assert_eq!(e.fields["pickup_delay"],32767);
+ }
+-
+-#[test]
+-fn detector_placement_under_a_cart_runs_occupancy_before_the_next_entity_tick() {
+-    let mut registry=Java26Registry::new();let mut world=SparseWorld::new(registry.air_state());
+-    block(&mut registry,&mut world,[0,0,0],"stone",&[]);
+-    block(&mut registry,&mut world,[0,1,0],"rail",&[("shape","east_west")]);
+-    let detector=registry.state_by_name("minecraft:detector_rail",[("shape","east_west"),("powered","false"),("waterlogged","false")]).unwrap();
+-    let cart=world.spawn_entity(entity("minecart",[0.5,1.0625,0.5],json!({})));
+-    let mut simulation=sim(registry,world);
+-    simulation.apply(Action::SetBlock{pos:BlockPos::new(0,1,0),state:detector}).unwrap();
+-    assert_eq!(prop(&simulation,[0,1,0],"powered"),Some("true"));
+-    let ticks=simulation.pending_scheduled_tick_entries();assert_eq!(ticks.len(),1);
+-    assert!(simulation.rules().is_stationary_detector_poll(simulation.world(),&ticks[0]));
+-    simulation.apply(Action::RemoveEntity{id:cart}).unwrap();
+-    assert!(!simulation.rules().is_stationary_detector_poll(simulation.world(),&ticks[0]),"release remains a blocking scheduled transition");
+-}
+\ No newline at end of file
++
++#[test]
++fn detector_placement_under_a_cart_runs_occupancy_before_the_next_entity_tick() {
++    let mut registry=Java26Registry::new();let mut world=SparseWorld::new(registry.air_state());
++    block(&mut registry,&mut world,[0,0,0],"stone",&[]);
++    block(&mut registry,&mut world,[0,1,0],"rail",&[("shape","east_west")]);
++    let detector=registry.state_by_name("minecraft:detector_rail",[("shape","east_west"),("powered","false"),("waterlogged","false")]).unwrap();
++    let cart=world.spawn_entity(entity("minecart",[0.5,1.0625,0.5],json!({})));
++    let mut simulation=sim(registry,world);
++    simulation.apply(Action::SetBlock{pos:BlockPos::new(0,1,0),state:detector}).unwrap();
++    assert_eq!(prop(&simulation,[0,1,0],"powered"),Some("true"));
++    let ticks=simulation.pending_scheduled_tick_entries();assert_eq!(ticks.len(),1);
++    assert!(simulation.rules().is_stationary_detector_poll(simulation.world(),&ticks[0]));
++    simulation.apply(Action::RemoveEntity{id:cart}).unwrap();
++    assert!(!simulation.rules().is_stationary_detector_poll(simulation.world(),&ticks[0]),"release remains a blocking scheduled transition");
++}
++#[test]
++fn command_blocks_are_explicitly_unsupported_active_blocks() {
++    use redstone_core::{BlockRules,TraceKind};
++    for name in ["command_block","chain_command_block","repeating_command_block"] {
++        let mut registry=Java26Registry::new();let mut world=SparseWorld::new(registry.air_state());
++        block(&mut registry,&mut world,[0,0,0],name,&[]);
++        let state=world.get_block(BlockPos::ZERO);let rules=Java26Rules::new(registry);
++        assert!(!rules.is_supported(state));
++        let mut simulation=Simulation::load(rules,world,SimulationConfig{strict:false,trace:true,..Default::default()}).unwrap();
++        simulation.initialize_loaded().unwrap();
++        assert!(simulation.trace().events().iter().any(|e|matches!(&e.kind,TraceKind::UnsupportedTrigger{behavior,..}if behavior==&format!("unsupported_active:minecraft:{name}"))));
++    }
++}
+diff --git a/docs/impl.md b/docs/impl.md
+--- a/docs/impl.md
++++ b/docs/impl.md
+@@ -533,3 +533,7 @@
+ ML009 原盒预装 1727 石头，再送入 64 石头，满盒输出至下方漏斗，九只备用盒变八只，新盒保存余下 63 石头。Accessible 原盒预装 1727 石头，三路输入各 64 石头；满盒 1728 石头以物品实体输出，128 只原备用盒变 127，新盒收 127 石头，另 64 留在第三路投掷器。统计所有松散及盒内嵌套货物守恒。两项均为单次装满出盒换盒验证，不断言长期标称吞吐量。
+ 
+ 原生测试位于 tests/imported_machines.rs，输入、来源和原文件在 tests/fixtures/imported-machines。网页运行环境另做逐刻方块及检查点库存对照，共 3798400 个位置状态一致。原文件逐字复制，仅在运行时施加单独记录的供电、供料及近满盒试验条件。
++
++## 不支持的命令执行必须显式报告
++
++命令方块、连锁命令方块和循环命令方块分类为 UnsupportedActive，不能当普通静态块假称支持。非严格诊断初始化报告具体方块名，严格载入拒绝；门录制遇到未支持主动行为直接拒绝认证。保存态的 SuccessCount 仍可用于模拟比较器读取，测试明确采用非严格模式，未宣称命令执行。

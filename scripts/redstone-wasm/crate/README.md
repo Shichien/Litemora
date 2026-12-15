@@ -4,7 +4,7 @@
 
 ## Build and verify
 
-Apply all seven patches and generate the official registry, crafting, physics and falling-block data using `docs/redstone-archive.md` in Litemora first. Run the commands below from that prepared engine checkout:
+Apply all thirteen patches and generate the official registry, crafting, physics, falling-block, contextual-state and redstone-state-trait data using `docs/redstone-archive.md` in Litemora first. Run the commands below from that prepared engine checkout:
 
 ```sh
 rustup target add wasm32-unknown-unknown
@@ -33,7 +33,7 @@ console.log(frame[0].tick) // 1: both actions execute in this tick, in order
 sim.free()
 ```
 
-Construction loads saved block/entity data without refreshing it. `initialize()` explicitly refreshes once, returns the initialization frame at the current tick and does not advance time. Subsequent calls return `[]`. Retain its changes when building a replay.
+Construction loads saved block/entity data and restores serialized moving pistons without refreshing the circuit. `initialize()` explicitly refreshes once, returns the initialization frame at the current tick and does not advance time. Subsequent calls return `[]`. Retain its changes when building a replay. `initialize_saved()` resumes saved circuitry and schedules physical lifecycles without fabricating neighbor updates across all redstone blocks. Door recordings use it; active machine demonstrations retain `initialize()`. Both calls share the once-only initialization guard. `activity_fingerprint()` excludes stationary item age and pickup delay for rest detection; `fingerprint()` and `auxiliary_fingerprint()` retain those fields for strict cycle checks.
 
 `step(ticks)` returns one frame per game tick. `interact(x,y,z,kind)` remains a one-action, one-tick convenience method. `step_with_actions(json)` accepts a JSON **array**, resolves all names/properties and validates the entire batch before advancing **one** tick. An empty array advances one tick. Execution still uses `Simulation::step_with_actions`; rule errors during execution are **not** transactional.
 
@@ -63,3 +63,7 @@ Frames contain `tick`, `changes` (position, state, previousState, microStep, cau
 The existing `interact` entry point also keeps Litemora's target, step, lightning and minecart actions. The batch API above exposes only its listed named actions. Existing version compatibility, sensor fingerprint normalization and vibration scheduling remain in place.
 
 `examples/compat_diagnose.rs` is the recovered native compatibility diagnostic. Run it from the prepared engine checkout with `cargo run -p redstone-wasm --example compat_diagnose -- CONFIG.json OUTPUT.json`. It records block, inventory, entity and scheduling state; the reported fingerprints are not full simulation-state equivalence proofs.
+
+Entity motion uses the official 26.1.2 piston sweep, honey carry and slime impulse rules, off-track cart gravity and item movement. The entity-motion suite compares nine 20-tick official GameTest traces. Activity fingerprints ignore ground-sleep vertical velocity only for stationary grounded items; strict fingerprints continue to include the full entity state. Rendering moving entities is separate from these simulation rules.
+
+Frames retain `pendingScheduledTicks` and add `pendingBlockingTicks`: powered detector polls with a stationary intersecting cart are still scheduled but do not prevent rest detection. Cart removal leaves a blocking release transition. The real-entity-circuits suite covers an unmodified item-key filter and a BlackM copy with an explicitly external lever harness; all original entities are preserved.

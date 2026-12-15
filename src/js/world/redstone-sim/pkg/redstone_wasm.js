@@ -10,6 +10,21 @@ export class RedstoneSim {
         wasm.__wbg_redstonesim_free(ptr, 0);
     }
     /**
+     * @returns {string}
+     */
+    activity_fingerprint() {
+        let deferred1_0;
+        let deferred1_1;
+        try {
+            const ret = wasm.redstonesim_activity_fingerprint(this.__wbg_ptr);
+            deferred1_0 = ret[0];
+            deferred1_1 = ret[1];
+            return getStringFromWasm0(ret[0], ret[1]);
+        } finally {
+            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
+        }
+    }
+    /**
      * Inventories, block entities, entities and live comparator outputs, excluding blocks.
      * @returns {string}
      */
@@ -117,6 +132,28 @@ export class RedstoneSim {
         let deferred2_1;
         try {
             const ret = wasm.redstonesim_initialize(this.__wbg_ptr);
+            var ptr1 = ret[0];
+            var len1 = ret[1];
+            if (ret[3]) {
+                ptr1 = 0; len1 = 0;
+                throw takeFromExternrefTable0(ret[2]);
+            }
+            deferred2_0 = ptr1;
+            deferred2_1 = len1;
+            return getStringFromWasm0(ptr1, len1);
+        } finally {
+            wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
+        }
+    }
+    /**
+     * Resume saved circuitry without fabricating neighbor updates on every block.
+     * @returns {string}
+     */
+    initialize_saved() {
+        let deferred2_0;
+        let deferred2_1;
+        try {
+            const ret = wasm.redstonesim_initialize_saved(this.__wbg_ptr);
             var ptr1 = ret[0];
             var len1 = ret[1];
             if (ret[3]) {

@@ -1,0 +1,758 @@
+diff --git a/crates/redstone-java-26/src/rules.rs b/crates/redstone-java-26/src/rules.rs
+index 4871bdb..ae57b3b 100644
+--- a/crates/redstone-java-26/src/rules.rs
++++ b/crates/redstone-java-26/src/rules.rs
+@@ -124,6 +124,29 @@ impl Java26Rules {
+         &self.comparator_outputs
+     }
+ 
++    /// A powered detector with a stationary cart periodically polls the same occupancy.
++    /// This is not an unfinished electrical transition; keep its scheduled tick alive.
++    pub fn is_stationary_detector_poll(&self, world: &SparseWorld, tick: &ScheduledTick) -> bool {
++        let Some(state) = self.registry.state(world.get_block(tick.pos)) else {
++            return false;
++        };
++        if state.kind != tick.block
++            || state.behavior != BlockBehavior::DetectorRail
++            || !state.powered
++        {
++            return false;
++        }
++        let carts = physics::Bounds::detector(tick.pos)
++            .entities(world)
++            .filter(|(_, entity)| entity.kind.ends_with("minecart"))
++            .collect::<Vec<_>>();
++        !carts.is_empty()
++            && carts.iter().all(|(_, entity)| {
++                physics::motion(entity).iter().all(|velocity| velocity.abs() < 1e-7)
++            })
++    }
++
++
+     fn state(&self, state: BlockStateId) -> Result<&StateDefinition, RulesError> {
+         self.registry
+             .state(state)
+@@ -204,7 +227,7 @@ impl Java26Rules {
+         if old == requested_state {
+             return Ok(false);
+         }
+-        let state = self.apply_observer_lifecycle(ctx, pos, old, requested_state, true, true)?;
++        let state = self.apply_block_lifecycle(ctx, pos, old, requested_state, true, true)?;
+         if state != requested_state {
+             return Ok(true);
+         }
+@@ -330,7 +353,7 @@ impl Java26Rules {
+         if old == state {
+             return Ok(false);
+         }
+-        let state = self.apply_observer_lifecycle(ctx, pos, old, state, false, true)?;
++        let state = self.apply_block_lifecycle(ctx, pos, old, state, false, true)?;
+         let definition = self.state(state)?.clone();
+         self.update_neighbor_shapes(ctx, pos)?;
+         self.update_diode_output_neighbors(ctx, pos, &definition);
+@@ -348,7 +371,7 @@ impl Java26Rules {
+         if old == state {
+             return Ok(false);
+         }
+-        self.apply_observer_lifecycle(ctx, pos, old, state, false, true)?;
++        self.apply_block_lifecycle(ctx, pos, old, state, false, true)?;
+         self.update_indirect_neighbor_shapes(ctx, pos, &self.state(old)?.clone())?;
+         self.update_neighbor_shapes(ctx, pos)?;
+         self.update_indirect_neighbor_shapes(ctx, pos, &self.state(state)?.clone())?;
+diff --git a/crates/redstone-java-26/src/rules/observer.rs b/crates/redstone-java-26/src/rules/observer.rs
+index 340a26e..d846a28 100644
+--- a/crates/redstone-java-26/src/rules/observer.rs
++++ b/crates/redstone-java-26/src/rules/observer.rs
+@@ -1,94 +1,103 @@
+-use redstone_core::{BlockPos, BlockStateId, Direction, EventContext, RulesError, TickPriority};
+-
+-use super::{BlockBehavior, Java26Rules};
+-
+-impl Java26Rules {
+-    pub(super) fn update_observer_shape(
+-        &mut self,
+-        ctx: &mut EventContext<'_>,
+-        pos: BlockPos,
+-        source_pos: BlockPos,
+-    ) -> Result<(), RulesError> {
+-        let state_id = ctx.world.get_block(pos);
+-        self.refresh_observer(ctx, pos, state_id, source_pos)
+-    }
+-
+-    pub(super) fn update_moved_observer_from_neighbor_shapes(
+-        &mut self,
+-        ctx: &mut EventContext<'_>,
+-        pos: BlockPos,
+-        state_id: BlockStateId,
+-    ) -> Result<(), RulesError> {
+-        let state = self.state(state_id)?.clone();
+-        if matches!(state.behavior, BlockBehavior::Observer) {
+-            self.start_observer_signal(ctx, pos, &state)?;
+-        }
+-        Ok(())
+-    }
+-
+-    pub(super) fn apply_observer_lifecycle(
+-        &mut self,
+-        ctx: &mut EventContext<'_>,
+-        pos: BlockPos,
+-        old_state: BlockStateId,
+-        new_state: BlockStateId,
+-        affect_removal: bool,
+-        run_on_place: bool,
+-    ) -> Result<BlockStateId, RulesError> {
+-        let old = self.state(old_state)?.clone();
+-        let new = self.state(new_state)?.clone();
+-        if old.kind == new.kind {
+-            return Ok(new_state);
+-        }
+-        if affect_removal
+-            && matches!(old.behavior, BlockBehavior::Observer)
+-            && old.bool_property("powered")
+-            && ctx.has_scheduled_tick(pos, old.kind)
+-        {
+-            self.update_diode_output_neighbors(ctx, pos, &old);
+-        }
+-        if run_on_place
+-            && matches!(new.behavior, BlockBehavior::Observer)
+-            && new.bool_property("powered")
+-            && !ctx.has_scheduled_tick(pos, new.kind)
+-        {
+-            let reset = self.changed_state(new_state, "powered", "false")?;
+-            self.set_block(ctx, pos, reset, "observer_place_reset")?;
+-            let reset_state = self.state(reset)?.clone();
+-            self.update_diode_output_neighbors(ctx, pos, &reset_state);
+-            return Ok(reset);
+-        }
+-        Ok(new_state)
+-    }
+-
+-    fn refresh_observer(
+-        &mut self,
+-        ctx: &mut EventContext<'_>,
+-        pos: BlockPos,
+-        state_id: BlockStateId,
+-        source_pos: BlockPos,
+-    ) -> Result<(), RulesError> {
+-        let state = self.state(state_id)?;
+-        if !matches!(state.behavior, BlockBehavior::Observer) {
+-            return Ok(());
+-        }
+-        let facing = state.facing.unwrap_or(Direction::South);
+-        if pos.relative(facing) == source_pos {
+-            let state = state.clone();
+-            self.start_observer_signal(ctx, pos, &state)?;
+-        }
+-        Ok(())
+-    }
+-
+-    fn start_observer_signal(
+-        &mut self,
+-        ctx: &mut EventContext<'_>,
+-        pos: BlockPos,
+-        state: &super::StateDefinition,
+-    ) -> Result<(), RulesError> {
+-        if !state.bool_property("powered") && !ctx.has_scheduled_tick(pos, state.kind) {
+-            ctx.schedule_tick(pos, state.kind, 2, TickPriority::Normal);
+-        }
+-        Ok(())
+-    }
+-}
++use redstone_core::{BlockPos, BlockStateId, Direction, EventContext, RulesError, TickPriority};
++
++use super::{BlockBehavior, Java26Rules};
++
++impl Java26Rules {
++    pub(super) fn update_observer_shape(
++        &mut self,
++        ctx: &mut EventContext<'_>,
++        pos: BlockPos,
++        source_pos: BlockPos,
++    ) -> Result<(), RulesError> {
++        let state_id = ctx.world.get_block(pos);
++        self.refresh_observer(ctx, pos, state_id, source_pos)
++    }
++
++    pub(super) fn update_moved_observer_from_neighbor_shapes(
++        &mut self,
++        ctx: &mut EventContext<'_>,
++        pos: BlockPos,
++        state_id: BlockStateId,
++    ) -> Result<(), RulesError> {
++        let state = self.state(state_id)?.clone();
++        if matches!(state.behavior, BlockBehavior::Observer) {
++            self.start_observer_signal(ctx, pos, &state)?;
++        }
++        Ok(())
++    }
++
++    pub(super) fn apply_block_lifecycle(
++        &mut self,
++        ctx: &mut EventContext<'_>,
++        pos: BlockPos,
++        old_state: BlockStateId,
++        new_state: BlockStateId,
++        affect_removal: bool,
++        run_on_place: bool,
++    ) -> Result<BlockStateId, RulesError> {
++        let old = self.state(old_state)?.clone();
++        let new = self.state(new_state)?.clone();
++        if old.kind == new.kind {
++            return Ok(new_state);
++        }
++        if affect_removal
++            && matches!(old.behavior, BlockBehavior::Observer)
++            && old.bool_property("powered")
++            && ctx.has_scheduled_tick(pos, old.kind)
++        {
++            self.update_diode_output_neighbors(ctx, pos, &old);
++        }
++        if run_on_place
++            && matches!(new.behavior, BlockBehavior::Observer)
++            && new.bool_property("powered")
++            && !ctx.has_scheduled_tick(pos, new.kind)
++        {
++            let reset = self.changed_state(new_state, "powered", "false")?;
++            self.set_block(ctx, pos, reset, "observer_place_reset")?;
++            let reset_state = self.state(reset)?.clone();
++            self.update_diode_output_neighbors(ctx, pos, &reset_state);
++            return Ok(reset);
++        }
++        if run_on_place && matches!(new.behavior, BlockBehavior::DetectorRail) {
++            // DetectorRailBlock.onPlace repairs its rail and checks existing carts immediately.
++            self.repair_shape(ctx, pos, true)?;
++            let current = self.state(ctx.world.get_block(pos))?.clone();
++            if matches!(current.behavior, BlockBehavior::DetectorRail) {
++                self.refresh_entity_sensor(ctx, pos, &current, true)?;
++            }
++            return Ok(ctx.world.get_block(pos));
++        }
++        Ok(new_state)
++    }
++
++    fn refresh_observer(
++        &mut self,
++        ctx: &mut EventContext<'_>,
++        pos: BlockPos,
++        state_id: BlockStateId,
++        source_pos: BlockPos,
++    ) -> Result<(), RulesError> {
++        let state = self.state(state_id)?;
++        if !matches!(state.behavior, BlockBehavior::Observer) {
++            return Ok(());
++        }
++        let facing = state.facing.unwrap_or(Direction::South);
++        if pos.relative(facing) == source_pos {
++            let state = state.clone();
++            self.start_observer_signal(ctx, pos, &state)?;
++        }
++        Ok(())
++    }
++
++    fn start_observer_signal(
++        &mut self,
++        ctx: &mut EventContext<'_>,
++        pos: BlockPos,
++        state: &super::StateDefinition,
++    ) -> Result<(), RulesError> {
++        if !state.bool_property("powered") && !ctx.has_scheduled_tick(pos, state.kind) {
++            ctx.schedule_tick(pos, state.kind, 2, TickPriority::Normal);
++        }
++        Ok(())
++    }
++}
+diff --git a/crates/redstone-java-26/src/rules/piston.rs b/crates/redstone-java-26/src/rules/piston.rs
+index ee027fa..5394977 100644
+--- a/crates/redstone-java-26/src/rules/piston.rs
++++ b/crates/redstone-java-26/src/rules/piston.rs
+@@ -570,7 +570,7 @@ impl Java26Rules {
+         ctx.remove_block_entity(pos);
+         let old = self.set_block(ctx, pos, final_state, "piston_movement_settle")?;
+         let requested_state = final_state;
+-        let final_state = self.apply_observer_lifecycle(ctx, pos, old, final_state, true, true)?;
++        let final_state = self.apply_block_lifecycle(ctx, pos, old, final_state, true, true)?;
+         if final_state != requested_state {
+             return Ok(true);
+         }
+@@ -616,7 +616,7 @@ impl Java26Rules {
+         if old == state {
+             return Ok(false);
+         }
+-        self.apply_observer_lifecycle(ctx, pos, old, state, moved_by_piston, true)?;
++        self.apply_block_lifecycle(ctx, pos, old, state, moved_by_piston, true)?;
+         if update_shapes {
+             self.update_neighbor_shapes(ctx, pos)?;
+         }
+diff --git a/crates/redstone-java-26/src/rules/removal.rs b/crates/redstone-java-26/src/rules/removal.rs
+index 7ef099f..57584e8 100644
+--- a/crates/redstone-java-26/src/rules/removal.rs
++++ b/crates/redstone-java-26/src/rules/removal.rs
+@@ -19,7 +19,7 @@ impl Java26Rules {
+         let old_state = self.state(old_state_id)?.clone();
+         let air = self.registry.air_state();
+         self.set_block(ctx, pos, air, cause)?;
+-        let state = self.apply_observer_lifecycle(ctx, pos, old_state_id, air, true, true)?;
++        let state = self.apply_block_lifecycle(ctx, pos, old_state_id, air, true, true)?;
+         self.affect_neighbors_after_removal(ctx, pos, &old_state, false)?;
+         self.update_indirect_neighbor_shapes(ctx, pos, &old_state)?;
+         ctx.update_neighbors(pos, old_state.kind, None, None);
+diff --git a/crates/redstone-java-26/tests/entity_devices.rs b/crates/redstone-java-26/tests/entity_devices.rs
+index c0eba7d..eea0421 100644
+--- a/crates/redstone-java-26/tests/entity_devices.rs
++++ b/crates/redstone-java-26/tests/entity_devices.rs
+@@ -325,3 +325,19 @@ fn dropped_item_infinite_lifetime_and_pickup_delay_are_preserved() {
+     let mut simulation=sim(reg,world);for _ in 0..40 {simulation.step().unwrap();}
+     let e=simulation.world().entity(id).unwrap();assert_eq!(e.fields["age"],-32768);assert_eq!(e.fields["pickup_delay"],32767);
+ }
++
++#[test]
++fn detector_placement_under_a_cart_runs_occupancy_before_the_next_entity_tick() {
++    let mut registry=Java26Registry::new();let mut world=SparseWorld::new(registry.air_state());
++    block(&mut registry,&mut world,[0,0,0],"stone",&[]);
++    block(&mut registry,&mut world,[0,1,0],"rail",&[("shape","east_west")]);
++    let detector=registry.state_by_name("minecraft:detector_rail",[("shape","east_west"),("powered","false"),("waterlogged","false")]).unwrap();
++    let cart=world.spawn_entity(entity("minecart",[0.5,1.0625,0.5],json!({})));
++    let mut simulation=sim(registry,world);
++    simulation.apply(Action::SetBlock{pos:BlockPos::new(0,1,0),state:detector}).unwrap();
++    assert_eq!(prop(&simulation,[0,1,0],"powered"),Some("true"));
++    let ticks=simulation.pending_scheduled_tick_entries();assert_eq!(ticks.len(),1);
++    assert!(simulation.rules().is_stationary_detector_poll(simulation.world(),&ticks[0]));
++    simulation.apply(Action::RemoveEntity{id:cart}).unwrap();
++    assert!(!simulation.rules().is_stationary_detector_poll(simulation.world(),&ticks[0]),"release remains a blocking scheduled transition");
++}
+diff --git a/crates/redstone-java-26/tests/fixtures/entity-circuits/blackm-external-lever.litematic b/crates/redstone-java-26/tests/fixtures/entity-circuits/blackm-external-lever.litematic
+new file mode 100644
+index 0000000000000000000000000000000000000000..910404fc236af0e2d089b7848a50af3533d38f68
+GIT binary patch
+literal 3655
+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
+Zh7G1Mbs+^^_-fWC@PAf*)ru@h002ZG?_>Y~
+
+literal 0
+HcmV?d00001
+
+diff --git a/crates/redstone-java-26/tests/fixtures/entity-circuits/secret-oracle.json b/crates/redstone-java-26/tests/fixtures/entity-circuits/secret-oracle.json
+new file mode 100644
+index 0000000..91392fd
+--- /dev/null
++++ b/crates/redstone-java-26/tests/fixtures/entity-circuits/secret-oracle.json
+@@ -0,0 +1,4 @@
++{"version":"26.1.2","initialization":"fresh paste with neighbor updates","entitiesPreserved":1,"cases":[
++{"item":"minecraft:lime_wool","ticks":240,"positions":[[0,0,0],[0,0,1],[0,0,2],[0,0,3],[0,0,4],[0,0,5],[0,0,6],[0,0,7],[0,0,8],[0,1,0],[0,1,1],[0,1,2],[0,1,3],[0,1,4],[0,1,5],[0,1,6],[0,1,7],[0,1,8],[0,2,0],[0,2,1],[0,2,2],[0,2,3],[0,2,4],[0,2,5],[0,2,6],[0,2,7],[0,2,8],[0,3,0],[0,3,1],[0,3,2],[0,3,3],[0,3,4],[0,3,5],[0,3,6],[0,3,7],[0,3,8],[1,0,0],[1,0,1],[1,0,2],[1,0,3],[1,0,4],[1,0,5],[1,0,6],[1,0,7],[1,0,8],[1,1,0],[1,1,1],[1,1,2],[1,1,3],[1,1,4],[1,1,5],[1,1,6],[1,1,7],[1,1,8],[1,2,0],[1,2,1],[1,2,2],[1,2,3],[1,2,4],[1,2,5],[1,2,6],[1,2,7],[1,2,8],[1,3,0],[1,3,1],[1,3,2],[1,3,3],[1,3,4],[1,3,5],[1,3,6],[1,3,7],[1,3,8],[2,0,0],[2,0,1],[2,0,2],[2,0,3],[2,0,4],[2,0,5],[2,0,6],[2,0,7],[2,0,8],[2,1,0],[2,1,1],[2,1,2],[2,1,3],[2,1,4],[2,1,5],[2,1,6],[2,1,7],[2,1,8],[2,2,0],[2,2,1],[2,2,2],[2,2,3],[2,2,4],[2,2,5],[2,2,6],[2,2,7],[2,2,8],[2,3,0],[2,3,1],[2,3,2],[2,3,3],[2,3,4],[2,3,5],[2,3,6],[2,3,7],[2,3,8],[3,0,0],[3,0,1],[3,0,2],[3,0,3],[3,0,4],[3,0,5],[3,0,6],[3,0,7],[3,0,8],[3,1,0],[3,1,1],[3,1,2],[3,1,3],[3,1,4],[3,1,5],[3,1,6],[3,1,7],[3,1,8],[3,2,0],[3,2,1],[3,2,2],[3,2,3],[3,2,4],[3,2,5],[3,2,6],[3,2,7],[3,2,8],[3,3,0],[3,3,1],[3,3,2],[3,3,3],[3,3,4],[3,3,5],[3,3,6],[3,3,7],[3,3,8],[4,0,0],[4,0,1],[4,0,2],[4,0,3],[4,0,4],[4,0,5],[4,0,6],[4,0,7],[4,0,8],[4,1,0],[4,1,1],[4,1,2],[4,1,3],[4,1,4],[4,1,5],[4,1,6],[4,1,7],[4,1,8],[4,2,0],[4,2,1],[4,2,2],[4,2,3],[4,2,4],[4,2,5],[4,2,6],[4,2,7],[4,2,8],[4,3,0],[4,3,1],[4,3,2],[4,3,3],[4,3,4],[4,3,5],[4,3,6],[4,3,7],[4,3,8],[5,0,0],[5,0,1],[5,0,2],[5,0,3],[5,0,4],[5,0,5],[5,0,6],[5,0,7],[5,0,8],[5,1,0],[5,1,1],[5,1,2],[5,1,3],[5,1,4],[5,1,5],[5,1,6],[5,1,7],[5,1,8],[5,2,0],[5,2,1],[5,2,2],[5,2,3],[5,2,4],[5,2,5],[5,2,6],[5,2,7],[5,2,8],[5,3,0],[5,3,1],[5,3,2],[5,3,3],[5,3,4],[5,3,5],[5,3,6],[5,3,7],[5,3,8],[6,0,0],[6,0,1],[6,0,2],[6,0,3],[6,0,4],[6,0,5],[6,0,6],[6,0,7],[6,0,8],[6,1,0],[6,1,1],[6,1,2],[6,1,3],[6,1,4],[6,1,5],[6,1,6],[6,1,7],[6,1,8],[6,2,0],[6,2,1],[6,2,2],[6,2,3],[6,2,4],[6,2,5],[6,2,6],[6,2,7],[6,2,8],[6,3,0],[6,3,1],[6,3,2],[6,3,3],[6,3,4],[6,3,5],[6,3,6],[6,3,7],[6,3,8],[7,0,0],[7,0,1],[7,0,2],[7,0,3],[7,0,4],[7,0,5],[7,0,6],[7,0,7],[7,0,8],[7,1,0],[7,1,1],[7,1,2],[7,1,3],[7,1,4],[7,1,5],[7,1,6],[7,1,7],[7,1,8],[7,2,0],[7,2,1],[7,2,2],[7,2,3],[7,2,4],[7,2,5],[7,2,6],[7,2,7],[7,2,8],[7,3,0],[7,3,1],[7,3,2],[7,3,3],[7,3,4],[7,3,5],[7,3,6],[7,3,7],[7,3,8]],"states":["minecraft:air","minecraft:light_blue_wool","minecraft:redstone_wall_torch[facing=west,lit=true]","minecraft:redstone_wire[east=none,north=side,power=15,south=up,west=none]","minecraft:redstone_wire[east=side,north=up,power=13,south=none,west=none]","minecraft:redstone_wire[east=side,north=side,power=14,south=side,west=none]","minecraft:target[power=0]","minecraft:yellow_wool","minecraft:redstone_wire[east=side,north=none,power=12,south=none,west=side]","minecraft:redstone_wire[east=side,north=none,power=0,south=side,west=none]","minecraft:comparator[facing=south,mode=compare,powered=false]","minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]","minecraft:repeater[delay=2,facing=west,locked=false,powered=true]","minecraft:redstone_wire[east=side,north=none,power=11,south=none,west=side]","minecraft:repeater[delay=1,facing=north,locked=false,powered=false]","minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=side]","minecraft:comparator[facing=north,mode=compare,powered=false]","minecraft:sandstone","minecraft:white_wool","minecraft:chest[facing=west,type=right,waterlogged=false]","minecraft:chest[facing=west,type=left,waterlogged=false]","minecraft:sticky_piston[extended=true,facing=east]","minecraft:redstone_wire[east=side,north=none,power=10,south=none,west=side]","minecraft:comparator[facing=east,mode=compare,powered=false]","minecraft:comparator[facing=west,mode=compare,powered=false]","minecraft:redstone_wire[east=none,north=side,power=15,south=side,west=none]","minecraft:repeater[delay=1,facing=north,locked=false,powered=true]","minecraft:hopper[enabled=false,facing=west]","minecraft:piston_head[facing=east,short=false,type=sticky]","minecraft:redstone_wire[east=side,north=none,power=9,south=none,west=side]","minecraft:redstone_wire[east=none,north=none,power=0,south=side,west=side]","minecraft:redstone_wire[east=none,north=side,power=0,south=none,west=side]","minecraft:rail[shape=east_west,waterlogged=false]","minecraft:lime_wool","minecraft:glass","minecraft:sticky_piston[extended=true,facing=up]","minecraft:repeater[delay=2,facing=south,locked=false,powered=false]","minecraft:redstone_wire[east=side,north=side,power=0,south=side,west=none]","minecraft:comparator[facing=south,mode=subtract,powered=false]","minecraft:detector_rail[powered=true,shape=east_west,waterlogged=false]","minecraft:piston_head[facing=up,short=false,type=sticky]","minecraft:repeater[delay=1,facing=west,locked=false,powered=true]","minecraft:redstone_wire[east=side,north=none,power=14,south=none,west=side]","minecraft:redstone_wire[east=side,north=none,power=15,south=none,west=side]","minecraft:repeater[delay=1,facing=west,locked=false,powered=false]","minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]","minecraft:redstone_wire[east=side,north=side,power=1,south=side,west=none]","minecraft:comparator[facing=south,mode=subtract,powered=true]","minecraft:redstone_wire[east=none,north=side,power=1,south=side,west=none]","minecraft:redstone_wire[east=side,north=side,power=2,south=side,west=none]","minecraft:redstone_wall_torch[facing=west,lit=false]","minecraft:hopper[enabled=true,facing=west]","minecraft:redstone_wire[east=none,north=none,power=15,south=side,west=side]","minecraft:redstone_wire[east=none,north=side,power=14,south=none,west=side]","minecraft:repeater[delay=2,facing=south,locked=false,powered=true]","minecraft:redstone_wire[east=side,north=none,power=15,south=side,west=none]","minecraft:comparator[facing=east,mode=compare,powered=true]","minecraft:redstone_wire[east=side,north=none,power=14,south=side,west=none]","minecraft:redstone_wire[east=none,north=side,power=15,south=side,west=side]","minecraft:comparator[facing=west,mode=compare,powered=true]","minecraft:redstone_wire[east=none,north=none,power=14,south=side,west=side]","minecraft:redstone_wire[east=none,north=side,power=15,south=none,west=side]","minecraft:comparator[facing=north,mode=compare,powered=true]","minecraft:redstone_wire[east=none,north=side,power=0,south=up,west=none]","minecraft:redstone_wire[east=side,north=up,power=0,south=none,west=none]","minecraft:comparator[facing=south,mode=compare,powered=true]","minecraft:redstone_wire[east=none,north=none,power=13,south=side,west=side]","minecraft:moving_piston[facing=up,type=sticky]","minecraft:moving_piston[facing=up,type=normal]","minecraft:redstone_wire[east=side,north=none,power=13,south=side,west=none]","minecraft:sticky_piston[extended=false,facing=up]","minecraft:repeater[delay=2,facing=west,locked=false,powered=false]","minecraft:moving_piston[facing=east,type=sticky]","minecraft:moving_piston[facing=east,type=normal]","minecraft:redstone_wire[east=none,north=none,power=12,south=side,west=side]","minecraft:redstone_wire[east=none,north=side,power=13,south=none,west=side]","minecraft:redstone_wire[east=side,north=none,power=12,south=side,west=none]","minecraft:sticky_piston[extended=false,facing=east]","minecraft:redstone_wire[east=none,north=none,power=11,south=side,west=side]","minecraft:redstone_wire[east=none,north=side,power=12,south=none,west=side]","minecraft:redstone_wire[east=side,north=none,power=11,south=side,west=none]","minecraft:redstone_wire[east=none,north=none,power=10,south=side,west=side]","minecraft:redstone_wire[east=none,north=side,power=11,south=none,west=side]","minecraft:redstone_wire[east=side,north=none,power=10,south=side,west=none]","minecraft:redstone_wire[east=none,north=none,power=9,south=side,west=side]","minecraft:redstone_wire[east=none,north=side,power=10,south=none,west=side]","minecraft:redstone_wire[east=side,north=none,power=9,south=side,west=none]","minecraft:redstone_wire[east=none,north=none,power=8,south=side,west=side]","minecraft:redstone_wire[east=none,north=side,power=9,south=none,west=side]","minecraft:redstone_wire[east=side,north=none,power=8,south=side,west=none]","minecraft:redstone_wire[east=none,north=none,power=7,south=side,west=side]","minecraft:redstone_wire[east=none,north=side,power=8,south=none,west=side]","minecraft:redstone_wire[east=side,north=none,power=7,south=side,west=none]","minecraft:redstone_wire[east=none,north=none,power=6,south=side,west=side]","minecraft:redstone_wire[east=none,north=side,power=7,south=none,west=side]","minecraft:redstone_wire[east=side,north=none,power=6,south=side,west=none]","minecraft:redstone_wire[east=none,north=none,power=5,south=side,west=side]","minecraft:redstone_wire[east=none,north=side,power=6,south=none,west=side]","minecraft:redstone_wire[east=side,north=none,power=5,south=side,west=none]","minecraft:redstone_wire[east=none,north=none,power=4,south=side,west=side]","minecraft:redstone_wire[east=none,north=side,power=5,south=none,west=side]","minecraft:redstone_wire[east=side,north=none,power=4,south=side,west=none]","minecraft:redstone_wire[east=none,north=none,power=3,south=side,west=side]","minecraft:redstone_wire[east=none,north=side,power=4,south=none,west=side]","minecraft:redstone_wire[east=side,north=none,power=3,south=side,west=none]","minecraft:redstone_wire[east=none,north=none,power=2,south=side,west=side]","minecraft:redstone_wire[east=none,north=side,power=3,south=none,west=side]","minecraft:redstone_wire[east=side,north=none,power=2,south=side,west=none]","minecraft:redstone_wire[east=none,north=none,power=1,south=side,west=side]","minecraft:redstone_wire[east=none,north=side,power=2,south=none,west=side]","minecraft:redstone_wire[east=side,north=none,power=1,south=side,west=none]","minecraft:redstone_wire[east=none,north=side,power=1,south=none,west=side]","minecraft:redstone_wire[east=none,north=side,power=14,south=side,west=side]","minecraft:redstone_wire[east=none,north=side,power=14,south=side,west=none]","minecraft:redstone_wire[east=none,north=side,power=13,south=side,west=side]","minecraft:redstone_wire[east=none,north=side,power=13,south=side,west=none]","minecraft:redstone_wire[east=none,north=side,power=12,south=side,west=side]","minecraft:redstone_wire[east=none,north=side,power=12,south=side,west=none]","minecraft:redstone_wire[east=none,north=side,power=11,south=side,west=side]","minecraft:redstone_wire[east=none,north=side,power=11,south=side,west=none]","minecraft:redstone_wire[east=none,north=side,power=10,south=side,west=side]","minecraft:redstone_wire[east=none,north=side,power=10,south=side,west=none]","minecraft:redstone_wire[east=none,north=side,power=9,south=side,west=side]","minecraft:redstone_wire[east=none,north=side,power=9,south=side,west=none]","minecraft:redstone_wire[east=none,north=side,power=8,south=side,west=side]","minecraft:redstone_wire[east=none,north=side,power=8,south=side,west=none]","minecraft:redstone_wire[east=none,north=side,power=7,south=side,west=side]","minecraft:redstone_wire[east=none,north=side,power=7,south=side,west=none]","minecraft:redstone_wire[east=none,north=side,power=6,south=side,west=side]","minecraft:redstone_wire[east=none,north=side,power=6,south=side,west=none]","minecraft:redstone_wire[east=none,north=side,power=5,south=side,west=side]","minecraft:redstone_wire[east=none,north=side,power=5,south=side,west=none]","minecraft:redstone_wire[east=none,north=side,power=4,south=side,west=side]","minecraft:redstone_wire[east=none,north=side,power=4,south=side,west=none]","minecraft:redstone_wire[east=none,north=side,power=3,south=side,west=side]","minecraft:redstone_wire[east=none,north=side,power=3,south=side,west=none]","minecraft:redstone_wire[east=none,north=side,power=2,south=side,west=side]","minecraft:redstone_wire[east=none,north=side,power=2,south=side,west=none]","minecraft:redstone_wire[east=none,north=side,power=1,south=side,west=side]"],"frames":[{"tick":1,"changes":[[6,1],[8,1],[14,2],[15,3],[16,1],[17,4],[25,5],[27,6],[44,1],[48,7],[49,7],[50,7],[52,1],[53,8],[57,9],[58,10],[59,11],[61,12],[80,1],[81,7],[82,7],[83,7],[84,7],[85,7],[86,7],[89,13],[90,7],[91,9],[92,14],[93,15],[94,16],[95,7],[97,1],[102,17],[103,17],[104,17],[105,17],[106,17],[107,17],[113,18],[116,1],[117,7],[118,7],[121,19],[122,20],[124,21],[125,22],[126,23],[127,24],[131,18],[133,21],[138,17],[139,17],[140,17],[141,17],[142,17],[143,17],[147,18],[148,18],[151,17],[152,1],[153,7],[154,7],[155,2],[156,25],[157,26],[158,27],[160,28],[161,29],[162,30],[163,31],[165,18],[167,32],[169,28],[174,17],[175,17],[176,33],[177,17],[178,17],[179,17],[186,17],[188,17],[189,7],[190,18],[191,18],[192,18],[193,18],[194,34],[195,17],[196,35],[197,1],[198,7],[199,36],[200,11],[201,37],[202,38],[203,39],[204,17],[205,40],[206,17],[210,17],[211,17],[212,33],[213,17],[214,17],[215,17],[222,17],[224,17],[228,18],[229,18],[231,17],[233,17],[237,41],[238,42],[239,18],[241,17],[246,17],[247,17],[248,17],[249,17],[250,17],[251,17],[258,17],[260,6],[265,18],[267,17],[269,17],[273,18],[274,43],[277,17],[282,17],[283,17],[284,17],[285,17],[286,17],[287,17]]},{"tick":2,"changes":[[237,44],[238,45],[274,45]]},{"tick":4,"changes":[[201,46],[202,47]]},{"tick":6,"changes":[[237,41],[238,42],[274,43]]},{"tick":8,"changes":[[201,37],[202,38]]},{"tick":10,"changes":[[237,44],[238,45],[274,45]]},{"tick":12,"changes":[[201,46],[202,47]]},{"tick":14,"changes":[[237,41],[238,42],[274,43]]},{"tick":16,"changes":[[201,37],[202,38]]},{"tick":18,"changes":[[237,44],[238,45],[274,45]]},{"tick":20,"changes":[[201,46],[202,47]]},{"tick":22,"changes":[[237,41],[238,42],[274,43]]},{"tick":24,"changes":[[201,37],[202,38]]},{"tick":26,"changes":[[237,44],[238,45],[274,45]]},{"tick":28,"changes":[[201,46],[202,47]]},{"tick":30,"changes":[[237,41],[238,42],[274,43]]},{"tick":32,"changes":[[201,37],[202,38]]},{"tick":34,"changes":[[237,44],[238,45],[274,45]]},{"tick":36,"changes":[[201,46],[202,47]]},{"tick":38,"changes":[[237,41],[238,42],[274,43]]},{"tick":40,"changes":[[201,37],[202,38]]},{"tick":42,"changes":[[237,44],[238,45],[274,45]]},{"tick":44,"changes":[[200,48],[201,49],[202,47]]},{"tick":46,"changes":[[155,50],[156,11],[237,41],[238,42],[274,43]]},{"tick":48,"changes":[[157,14],[158,51],[162,52],[163,53],[199,54],[200,11],[201,37],[202,38]]},{"tick":50,"changes":[[91,55],[126,56],[155,2],[156,25],[237,44],[238,45],[274,45]]},{"tick":52,"changes":[[57,57],[92,26],[93,58],[127,59],[157,26],[158,27],[162,60],[163,61],[199,36],[201,46],[202,47]]},{"tick":54,"changes":[[59,25],[91,57],[94,62],[237,41],[238,42],[274,43]]},{"tick":56,"changes":[[14,50],[15,63],[17,64],[25,37],[53,45],[57,55],[58,65],[89,45],[125,45],[161,45],[162,66],[163,53],[196,67],[201,37],[202,38],[205,68],[214,0]]},{"tick":58,"changes":[[91,69],[196,70],[205,17],[237,44],[238,45],[274,45]]},{"tick":60,"changes":[[61,71],[124,72],[133,72],[160,73],[162,74],[163,75],[169,73],[196,0],[201,46],[202,47],[205,0]]},{"tick":62,"changes":[[91,76],[124,77],[133,77],[160,70],[169,17],[237,41],[238,42],[274,43]]},{"tick":64,"changes":[[162,78],[163,79],[201,37],[202,38]]},{"tick":66,"changes":[[91,80],[237,44],[238,45],[274,45]]},{"tick":68,"changes":[[162,81],[163,82],[201,46],[202,47]]},{"tick":70,"changes":[[91,83],[237,41],[238,42],[274,43]]},{"tick":72,"changes":[[162,84],[163,85],[201,37],[202,38]]},{"tick":74,"changes":[[91,86],[237,44],[238,45],[274,45]]},{"tick":76,"changes":[[162,87],[163,88],[201,46],[202,47]]},{"tick":78,"changes":[[91,89],[237,41],[238,42],[274,43]]},{"tick":80,"changes":[[162,90],[163,91],[201,37],[202,38]]},{"tick":82,"changes":[[91,92],[237,44],[238,45],[274,45]]},{"tick":84,"changes":[[162,93],[163,94],[201,46],[202,47]]},{"tick":86,"changes":[[91,95],[237,41],[238,42],[274,43]]},{"tick":88,"changes":[[162,96],[163,97],[201,37],[202,38]]},{"tick":90,"changes":[[91,98],[237,44],[238,45],[274,45]]},{"tick":92,"changes":[[162,99],[163,100],[201,46],[202,47]]},{"tick":94,"changes":[[91,101],[237,41],[238,42],[274,43]]},{"tick":96,"changes":[[162,102],[163,103],[201,37],[202,38]]},{"tick":98,"changes":[[91,104],[237,44],[238,45],[274,45]]},{"tick":100,"changes":[[162,105],[163,106],[201,46],[202,47]]},{"tick":102,"changes":[[91,107],[237,41],[238,42],[274,43]]},{"tick":104,"changes":[[162,108],[163,109],[201,37],[202,38]]},{"tick":106,"changes":[[91,110],[237,44],[238,45],[274,45]]},{"tick":108,"changes":[[162,30],[163,111],[201,46],[202,47]]},{"tick":110,"changes":[[91,9],[126,23],[237,41],[238,42],[274,43]]},{"tick":112,"changes":[[92,14],[93,112],[127,24],[163,31],[201,37],[202,38]]},{"tick":114,"changes":[[59,113],[237,44],[238,45],[274,45]]},{"tick":116,"changes":[[57,57],[93,114],[201,46],[202,47]]},{"tick":118,"changes":[[59,115],[237,41],[238,42],[274,43]]},{"tick":120,"changes":[[57,69],[93,116],[201,37],[202,38]]},{"tick":122,"changes":[[59,117],[237,44],[238,45],[274,45]]},{"tick":124,"changes":[[57,76],[93,118],[201,46],[202,47]]},{"tick":126,"changes":[[59,119],[237,41],[238,42],[274,43]]},{"tick":128,"changes":[[57,80],[93,120],[201,37],[202,38]]},{"tick":130,"changes":[[59,121],[237,44],[238,45],[274,45]]},{"tick":132,"changes":[[57,83],[93,122],[201,46],[202,47]]},{"tick":134,"changes":[[59,123],[237,41],[238,42],[274,43]]},{"tick":136,"changes":[[57,86],[93,124],[201,37],[202,38]]},{"tick":138,"changes":[[59,125],[237,44],[238,45],[274,45]]},{"tick":140,"changes":[[57,89],[93,126],[201,46],[202,47]]},{"tick":142,"changes":[[59,127],[237,41],[238,42],[274,43]]},{"tick":144,"changes":[[57,92],[93,128],[201,37],[202,38]]},{"tick":146,"changes":[[59,129],[237,44],[238,45],[274,45]]},{"tick":148,"changes":[[57,95],[93,130],[201,46],[202,47]]},{"tick":150,"changes":[[59,131],[237,41],[238,42],[274,43]]},{"tick":152,"changes":[[57,98],[93,132],[201,37],[202,38]]},{"tick":154,"changes":[[59,133],[237,44],[238,45],[274,45]]},{"tick":156,"changes":[[57,101],[93,134],[201,46],[202,47]]},{"tick":158,"changes":[[59,135],[237,41],[238,42],[274,43]]},{"tick":160,"changes":[[57,104],[93,136],[201,37],[202,38]]},{"tick":162,"changes":[[59,137],[237,44],[238,45],[274,45]]},{"tick":164,"changes":[[57,107],[93,138],[201,46],[202,47]]},{"tick":166,"changes":[[59,48],[237,41],[238,42],[274,43]]},{"tick":168,"changes":[[57,110],[93,15],[201,37],[202,38]]},{"tick":170,"changes":[[59,11],[94,16],[237,44],[238,45],[274,45]]},{"tick":172,"changes":[[14,2],[15,3],[17,4],[25,5],[53,8],[57,9],[58,10],[89,13],[125,22],[161,29],[201,46],[202,47]]},{"tick":174,"changes":[[237,41],[238,42],[274,43]]},{"tick":176,"changes":[[61,12],[124,21],[133,21],[160,72],[169,72],[196,73],[201,37],[202,38],[205,73]]},{"tick":178,"changes":[[160,28],[169,28],[196,70],[205,17],[237,44],[238,45],[274,45]]},{"tick":179,"changes":[[196,35],[205,67],[214,68]]},{"tick":180,"changes":[[201,46],[202,47]]},{"tick":181,"changes":[[205,40],[214,17]]},{"tick":182,"changes":[[237,41],[238,42],[274,43]]},{"tick":184,"changes":[[201,37],[202,38]]},{"tick":186,"changes":[[237,44],[238,45],[274,45]]},{"tick":188,"changes":[[201,46],[202,47]]},{"tick":190,"changes":[[237,41],[238,42],[274,43]]},{"tick":192,"changes":[[201,37],[202,38]]},{"tick":194,"changes":[[237,44],[238,45],[274,45]]},{"tick":196,"changes":[[201,46],[202,47]]},{"tick":198,"changes":[[237,41],[238,42],[274,43]]},{"tick":200,"changes":[[201,37],[202,38]]},{"tick":202,"changes":[[237,44],[238,45],[274,45]]},{"tick":204,"changes":[[201,46],[202,47]]},{"tick":206,"changes":[[237,41],[238,42],[274,43]]},{"tick":208,"changes":[[201,37],[202,38]]},{"tick":210,"changes":[[237,44],[238,45],[274,45]]},{"tick":212,"changes":[[201,46],[202,47]]},{"tick":214,"changes":[[237,41],[238,42],[274,43]]},{"tick":216,"changes":[[201,37],[202,38]]},{"tick":218,"changes":[[237,44],[238,45],[274,45]]},{"tick":220,"changes":[[201,46],[202,47]]},{"tick":222,"changes":[[237,41],[238,42],[274,43]]},{"tick":224,"changes":[[201,37],[202,38]]},{"tick":226,"changes":[[237,44],[238,45],[274,45]]},{"tick":228,"changes":[[201,46],[202,47]]},{"tick":230,"changes":[[237,41],[238,42],[274,43]]},{"tick":232,"changes":[[201,37],[202,38]]},{"tick":234,"changes":[[237,44],[238,45],[274,45]]},{"tick":236,"changes":[[201,46],[202,47]]},{"tick":238,"changes":[[237,41],[238,42],[274,43]]},{"tick":240,"changes":[[201,37],[202,38]]}],"inventories":[{"tick":1,"position":[3,1,4],"count":64},{"tick":1,"position":[3,1,5],"count":0},{"tick":1,"position":[4,1,5],"count":1},{"tick":2,"position":[3,1,4],"count":64},{"tick":2,"position":[3,1,5],"count":0},{"tick":2,"position":[4,1,5],"count":1},{"tick":3,"position":[3,1,4],"count":64},{"tick":3,"position":[3,1,5],"count":0},{"tick":3,"position":[4,1,5],"count":1},{"tick":4,"position":[3,1,4],"count":64},{"tick":4,"position":[3,1,5],"count":0},{"tick":4,"position":[4,1,5],"count":1},{"tick":5,"position":[3,1,4],"count":64},{"tick":5,"position":[3,1,5],"count":0},{"tick":5,"position":[4,1,5],"count":1},{"tick":6,"position":[3,1,4],"count":64},{"tick":6,"position":[3,1,5],"count":0},{"tick":6,"position":[4,1,5],"count":1},{"tick":7,"position":[3,1,4],"count":64},{"tick":7,"position":[3,1,5],"count":0},{"tick":7,"position":[4,1,5],"count":1},{"tick":8,"position":[3,1,4],"count":64},{"tick":8,"position":[3,1,5],"count":0},{"tick":8,"position":[4,1,5],"count":1},{"tick":9,"position":[3,1,4],"count":64},{"tick":9,"position":[3,1,5],"count":0},{"tick":9,"position":[4,1,5],"count":1},{"tick":10,"position":[3,1,4],"count":64},{"tick":10,"position":[3,1,5],"count":0},{"tick":10,"position":[4,1,5],"count":1},{"tick":11,"position":[3,1,4],"count":64},{"tick":11,"position":[3,1,5],"count":0},{"tick":11,"position":[4,1,5],"count":1},{"tick":12,"position":[3,1,4],"count":64},{"tick":12,"position":[3,1,5],"count":0},{"tick":12,"position":[4,1,5],"count":1},{"tick":13,"position":[3,1,4],"count":64},{"tick":13,"position":[3,1,5],"count":0},{"tick":13,"position":[4,1,5],"count":1},{"tick":14,"position":[3,1,4],"count":64},{"tick":14,"position":[3,1,5],"count":0},{"tick":14,"position":[4,1,5],"count":1},{"tick":15,"position":[3,1,4],"count":64},{"tick":15,"position":[3,1,5],"count":0},{"tick":15,"position":[4,1,5],"count":1},{"tick":16,"position":[3,1,4],"count":64},{"tick":16,"position":[3,1,5],"count":0},{"tick":16,"position":[4,1,5],"count":1},{"tick":17,"position":[3,1,4],"count":64},{"tick":17,"position":[3,1,5],"count":0},{"tick":17,"position":[4,1,5],"count":1},{"tick":18,"position":[3,1,4],"count":64},{"tick":18,"position":[3,1,5],"count":0},{"tick":18,"position":[4,1,5],"count":1},{"tick":19,"position":[3,1,4],"count":64},{"tick":19,"position":[3,1,5],"count":0},{"tick":19,"position":[4,1,5],"count":1},{"tick":20,"position":[3,1,4],"count":64},{"tick":20,"position":[3,1,5],"count":0},{"tick":20,"position":[4,1,5],"count":1},{"tick":21,"position":[3,1,4],"count":64},{"tick":21,"position":[3,1,5],"count":0},{"tick":21,"position":[4,1,5],"count":1},{"tick":22,"position":[3,1,4],"count":64},{"tick":22,"position":[3,1,5],"count":0},{"tick":22,"position":[4,1,5],"count":1},{"tick":23,"position":[3,1,4],"count":64},{"tick":23,"position":[3,1,5],"count":0},{"tick":23,"position":[4,1,5],"count":1},{"tick":24,"position":[3,1,4],"count":64},{"tick":24,"position":[3,1,5],"count":0},{"tick":24,"position":[4,1,5],"count":1},{"tick":25,"position":[3,1,4],"count":64},{"tick":25,"position":[3,1,5],"count":0},{"tick":25,"position":[4,1,5],"count":1},{"tick":26,"position":[3,1,4],"count":64},{"tick":26,"position":[3,1,5],"count":0},{"tick":26,"position":[4,1,5],"count":1},{"tick":27,"position":[3,1,4],"count":64},{"tick":27,"position":[3,1,5],"count":0},{"tick":27,"position":[4,1,5],"count":1},{"tick":28,"position":[3,1,4],"count":64},{"tick":28,"position":[3,1,5],"count":0},{"tick":28,"position":[4,1,5],"count":1},{"tick":29,"position":[3,1,4],"count":64},{"tick":29,"position":[3,1,5],"count":0},{"tick":29,"position":[4,1,5],"count":1},{"tick":30,"position":[3,1,4],"count":64},{"tick":30,"position":[3,1,5],"count":0},{"tick":30,"position":[4,1,5],"count":1},{"tick":31,"position":[3,1,4],"count":64},{"tick":31,"position":[3,1,5],"count":0},{"tick":31,"position":[4,1,5],"count":1},{"tick":32,"position":[3,1,4],"count":64},{"tick":32,"position":[3,1,5],"count":0},{"tick":32,"position":[4,1,5],"count":1},{"tick":33,"position":[3,1,4],"count":64},{"tick":33,"position":[3,1,5],"count":0},{"tick":33,"position":[4,1,5],"count":1},{"tick":34,"position":[3,1,4],"count":64},{"tick":34,"position":[3,1,5],"count":0},{"tick":34,"position":[4,1,5],"count":1},{"tick":35,"position":[3,1,4],"count":64},{"tick":35,"position":[3,1,5],"count":0},{"tick":35,"position":[4,1,5],"count":1},{"tick":36,"position":[3,1,4],"count":64},{"tick":36,"position":[3,1,5],"count":0},{"tick":36,"position":[4,1,5],"count":1},{"tick":37,"position":[3,1,4],"count":64},{"tick":37,"position":[3,1,5],"count":0},{"tick":37,"position":[4,1,5],"count":1},{"tick":38,"position":[3,1,4],"count":64},{"tick":38,"position":[3,1,5],"count":0},{"tick":38,"position":[4,1,5],"count":1},{"tick":39,"position":[3,1,4],"count":64},{"tick":39,"position":[3,1,5],"count":0},{"tick":39,"position":[4,1,5],"count":1},{"tick":40,"position":[3,1,4],"count":64},{"tick":40,"position":[3,1,5],"count":0},{"tick":40,"position":[4,1,5],"count":1},{"tick":41,"position":[3,1,4],"count":64},{"tick":41,"position":[3,1,5],"count":0},{"tick":41,"position":[4,1,5],"count":1},{"tick":42,"position":[3,1,4],"count":64},{"tick":42,"position":[3,1,5],"count":0},{"tick":42,"position":[4,1,5],"count":1},{"tick":43,"position":[3,1,4],"count":64},{"tick":43,"position":[3,1,5],"count":0},{"tick":43,"position":[4,1,5],"count":1},{"tick":44,"position":[3,1,4],"count":64},{"tick":44,"position":[3,1,5],"count":0},{"tick":44,"position":[4,1,5],"count":1},{"tick":45,"position":[3,1,4],"count":64},{"tick":45,"position":[3,1,5],"count":0},{"tick":45,"position":[4,1,5],"count":1},{"tick":46,"position":[3,1,4],"count":64},{"tick":46,"position":[3,1,5],"count":0},{"tick":46,"position":[4,1,5],"count":1},{"tick":47,"position":[3,1,4],"count":64},{"tick":47,"position":[3,1,5],"count":0},{"tick":47,"position":[4,1,5],"count":1},{"tick":48,"position":[3,1,4],"count":65},{"tick":48,"position":[3,1,5],"count":0},{"tick":48,"position":[4,1,5],"count":1},{"tick":49,"position":[3,1,4],"count":65},{"tick":49,"position":[3,1,5],"count":0},{"tick":49,"position":[4,1,5],"count":1},{"tick":50,"position":[3,1,4],"count":65},{"tick":50,"position":[3,1,5],"count":0},{"tick":50,"position":[4,1,5],"count":1},{"tick":51,"position":[3,1,4],"count":65},{"tick":51,"position":[3,1,5],"count":0},{"tick":51,"position":[4,1,5],"count":1},{"tick":52,"position":[3,1,4],"count":65},{"tick":52,"position":[3,1,5],"count":0},{"tick":52,"position":[4,1,5],"count":1},{"tick":53,"position":[3,1,4],"count":65},{"tick":53,"position":[3,1,5],"count":0},{"tick":53,"position":[4,1,5],"count":1},{"tick":54,"position":[3,1,4],"count":65},{"tick":54,"position":[3,1,5],"count":0},{"tick":54,"position":[4,1,5],"count":1},{"tick":55,"position":[3,1,4],"count":65},{"tick":55,"position":[3,1,5],"count":0},{"tick":55,"position":[4,1,5],"count":1},{"tick":56,"position":[3,1,4],"count":65},{"tick":56,"position":[3,1,5],"count":0},{"tick":56,"position":[4,1,5],"count":1},{"tick":57,"position":[3,1,4],"count":65},{"tick":57,"position":[3,1,5],"count":0},{"tick":57,"position":[4,1,5],"count":1},{"tick":58,"position":[3,1,4],"count":65},{"tick":58,"position":[3,1,5],"count":0},{"tick":58,"position":[4,1,5],"count":1},{"tick":59,"position":[3,1,4],"count":65},{"tick":59,"position":[3,1,5],"count":0},{"tick":59,"position":[4,1,5],"count":1},{"tick":60,"position":[3,1,4],"count":65},{"tick":60,"position":[3,1,5],"count":0},{"tick":60,"position":[4,1,5],"count":1},{"tick":61,"position":[3,1,4],"count":65},{"tick":61,"position":[3,1,5],"count":0},{"tick":61,"position":[4,1,5],"count":1},{"tick":62,"position":[3,1,4],"count":65},{"tick":62,"position":[3,1,5],"count":0},{"tick":62,"position":[4,1,5],"count":1},{"tick":63,"position":[3,1,4],"count":65},{"tick":63,"position":[3,1,5],"count":0},{"tick":63,"position":[4,1,5],"count":1},{"tick":64,"position":[3,1,4],"count":65},{"tick":64,"position":[3,1,5],"count":0},{"tick":64,"position":[4,1,5],"count":1},{"tick":65,"position":[3,1,4],"count":65},{"tick":65,"position":[3,1,5],"count":0},{"tick":65,"position":[4,1,5],"count":1},{"tick":66,"position":[3,1,4],"count":65},{"tick":66,"position":[3,1,5],"count":0},{"tick":66,"position":[4,1,5],"count":1},{"tick":67,"position":[3,1,4],"count":65},{"tick":67,"position":[3,1,5],"count":0},{"tick":67,"position":[4,1,5],"count":1},{"tick":68,"position":[3,1,4],"count":65},{"tick":68,"position":[3,1,5],"count":0},{"tick":68,"position":[4,1,5],"count":1},{"tick":69,"position":[3,1,4],"count":65},{"tick":69,"position":[3,1,5],"count":0},{"tick":69,"position":[4,1,5],"count":1},{"tick":70,"position":[3,1,4],"count":65},{"tick":70,"position":[3,1,5],"count":0},{"tick":70,"position":[4,1,5],"count":1},{"tick":71,"position":[3,1,4],"count":65},{"tick":71,"position":[3,1,5],"count":0},{"tick":71,"position":[4,1,5],"count":1},{"tick":72,"position":[3,1,4],"count":65},{"tick":72,"position":[3,1,5],"count":0},{"tick":72,"position":[4,1,5],"count":1},{"tick":73,"position":[3,1,4],"count":65},{"tick":73,"position":[3,1,5],"count":0},{"tick":73,"position":[4,1,5],"count":1},{"tick":74,"position":[3,1,4],"count":65},{"tick":74,"position":[3,1,5],"count":0},{"tick":74,"position":[4,1,5],"count":1},{"tick":75,"position":[3,1,4],"count":65},{"tick":75,"position":[3,1,5],"count":0},{"tick":75,"position":[4,1,5],"count":1},{"tick":76,"position":[3,1,4],"count":65},{"tick":76,"position":[3,1,5],"count":0},{"tick":76,"position":[4,1,5],"count":1},{"tick":77,"position":[3,1,4],"count":65},{"tick":77,"position":[3,1,5],"count":0},{"tick":77,"position":[4,1,5],"count":1},{"tick":78,"position":[3,1,4],"count":65},{"tick":78,"position":[3,1,5],"count":0},{"tick":78,"position":[4,1,5],"count":1},{"tick":79,"position":[3,1,4],"count":65},{"tick":79,"position":[3,1,5],"count":0},{"tick":79,"position":[4,1,5],"count":1},{"tick":80,"position":[3,1,4],"count":65},{"tick":80,"position":[3,1,5],"count":0},{"tick":80,"position":[4,1,5],"count":1},{"tick":81,"position":[3,1,4],"count":65},{"tick":81,"position":[3,1,5],"count":0},{"tick":81,"position":[4,1,5],"count":1},{"tick":82,"position":[3,1,4],"count":65},{"tick":82,"position":[3,1,5],"count":0},{"tick":82,"position":[4,1,5],"count":1},{"tick":83,"position":[3,1,4],"count":65},{"tick":83,"position":[3,1,5],"count":0},{"tick":83,"position":[4,1,5],"count":1},{"tick":84,"position":[3,1,4],"count":65},{"tick":84,"position":[3,1,5],"count":0},{"tick":84,"position":[4,1,5],"count":1},{"tick":85,"position":[3,1,4],"count":65},{"tick":85,"position":[3,1,5],"count":0},{"tick":85,"position":[4,1,5],"count":1},{"tick":86,"position":[3,1,4],"count":65},{"tick":86,"position":[3,1,5],"count":0},{"tick":86,"position":[4,1,5],"count":1},{"tick":87,"position":[3,1,4],"count":65},{"tick":87,"position":[3,1,5],"count":0},{"tick":87,"position":[4,1,5],"count":1},{"tick":88,"position":[3,1,4],"count":65},{"tick":88,"position":[3,1,5],"count":0},{"tick":88,"position":[4,1,5],"count":1},{"tick":89,"position":[3,1,4],"count":65},{"tick":89,"position":[3,1,5],"count":0},{"tick":89,"position":[4,1,5],"count":1},{"tick":90,"position":[3,1,4],"count":65},{"tick":90,"position":[3,1,5],"count":0},{"tick":90,"position":[4,1,5],"count":1},{"tick":91,"position":[3,1,4],"count":65},{"tick":91,"position":[3,1,5],"count":0},{"tick":91,"position":[4,1,5],"count":1},{"tick":92,"position":[3,1,4],"count":65},{"tick":92,"position":[3,1,5],"count":0},{"tick":92,"position":[4,1,5],"count":1},{"tick":93,"position":[3,1,4],"count":65},{"tick":93,"position":[3,1,5],"count":0},{"tick":93,"position":[4,1,5],"count":1},{"tick":94,"position":[3,1,4],"count":65},{"tick":94,"position":[3,1,5],"count":0},{"tick":94,"position":[4,1,5],"count":1},{"tick":95,"position":[3,1,4],"count":65},{"tick":95,"position":[3,1,5],"count":0},{"tick":95,"position":[4,1,5],"count":1},{"tick":96,"position":[3,1,4],"count":65},{"tick":96,"position":[3,1,5],"count":0},{"tick":96,"position":[4,1,5],"count":1},{"tick":97,"position":[3,1,4],"count":65},{"tick":97,"position":[3,1,5],"count":0},{"tick":97,"position":[4,1,5],"count":1},{"tick":98,"position":[3,1,4],"count":65},{"tick":98,"position":[3,1,5],"count":0},{"tick":98,"position":[4,1,5],"count":1},{"tick":99,"position":[3,1,4],"count":65},{"tick":99,"position":[3,1,5],"count":0},{"tick":99,"position":[4,1,5],"count":1},{"tick":100,"position":[3,1,4],"count":65},{"tick":100,"position":[3,1,5],"count":0},{"tick":100,"position":[4,1,5],"count":1},{"tick":101,"position":[3,1,4],"count":65},{"tick":101,"position":[3,1,5],"count":0},{"tick":101,"position":[4,1,5],"count":1},{"tick":102,"position":[3,1,4],"count":65},{"tick":102,"position":[3,1,5],"count":0},{"tick":102,"position":[4,1,5],"count":1},{"tick":103,"position":[3,1,4],"count":65},{"tick":103,"position":[3,1,5],"count":0},{"tick":103,"position":[4,1,5],"count":1},{"tick":104,"position":[3,1,4],"count":65},{"tick":104,"position":[3,1,5],"count":0},{"tick":104,"position":[4,1,5],"count":1},{"tick":105,"position":[3,1,4],"count":65},{"tick":105,"position":[3,1,5],"count":0},{"tick":105,"position":[4,1,5],"count":1},{"tick":106,"position":[3,1,4],"count":65},{"tick":106,"position":[3,1,5],"count":0},{"tick":106,"position":[4,1,5],"count":1},{"tick":107,"position":[3,1,4],"count":65},{"tick":107,"position":[3,1,5],"count":0},{"tick":107,"position":[4,1,5],"count":1},{"tick":108,"position":[3,1,4],"count":65},{"tick":108,"position":[3,1,5],"count":0},{"tick":108,"position":[4,1,5],"count":1},{"tick":109,"position":[3,1,4],"count":65},{"tick":109,"position":[3,1,5],"count":0},{"tick":109,"position":[4,1,5],"count":1},{"tick":110,"position":[3,1,4],"count":65},{"tick":110,"position":[3,1,5],"count":0},{"tick":110,"position":[4,1,5],"count":1},{"tick":111,"position":[3,1,4],"count":65},{"tick":111,"position":[3,1,5],"count":0},{"tick":111,"position":[4,1,5],"count":1},{"tick":112,"position":[3,1,4],"count":65},{"tick":112,"position":[3,1,5],"count":0},{"tick":112,"position":[4,1,5],"count":1},{"tick":113,"position":[3,1,4],"count":65},{"tick":113,"position":[3,1,5],"count":0},{"tick":113,"position":[4,1,5],"count":1},{"tick":114,"position":[3,1,4],"count":65},{"tick":114,"position":[3,1,5],"count":0},{"tick":114,"position":[4,1,5],"count":1},{"tick":115,"position":[3,1,4],"count":65},{"tick":115,"position":[3,1,5],"count":0},{"tick":115,"position":[4,1,5],"count":1},{"tick":116,"position":[3,1,4],"count":65},{"tick":116,"position":[3,1,5],"count":0},{"tick":116,"position":[4,1,5],"count":1},{"tick":117,"position":[3,1,4],"count":65},{"tick":117,"position":[3,1,5],"count":0},{"tick":117,"position":[4,1,5],"count":1},{"tick":118,"position":[3,1,4],"count":65},{"tick":118,"position":[3,1,5],"count":0},{"tick":118,"position":[4,1,5],"count":1},{"tick":119,"position":[3,1,4],"count":65},{"tick":119,"position":[3,1,5],"count":0},{"tick":119,"position":[4,1,5],"count":1},{"tick":120,"position":[3,1,4],"count":65},{"tick":120,"position":[3,1,5],"count":0},{"tick":120,"position":[4,1,5],"count":1},{"tick":121,"position":[3,1,4],"count":65},{"tick":121,"position":[3,1,5],"count":0},{"tick":121,"position":[4,1,5],"count":1},{"tick":122,"position":[3,1,4],"count":65},{"tick":122,"position":[3,1,5],"count":0},{"tick":122,"position":[4,1,5],"count":1},{"tick":123,"position":[3,1,4],"count":65},{"tick":123,"position":[3,1,5],"count":0},{"tick":123,"position":[4,1,5],"count":1},{"tick":124,"position":[3,1,4],"count":65},{"tick":124,"position":[3,1,5],"count":0},{"tick":124,"position":[4,1,5],"count":1},{"tick":125,"position":[3,1,4],"count":65},{"tick":125,"position":[3,1,5],"count":0},{"tick":125,"position":[4,1,5],"count":1},{"tick":126,"position":[3,1,4],"count":65},{"tick":126,"position":[3,1,5],"count":0},{"tick":126,"position":[4,1,5],"count":1},{"tick":127,"position":[3,1,4],"count":65},{"tick":127,"position":[3,1,5],"count":0},{"tick":127,"position":[4,1,5],"count":1},{"tick":128,"position":[3,1,4],"count":65},{"tick":128,"position":[3,1,5],"count":0},{"tick":128,"position":[4,1,5],"count":1},{"tick":129,"position":[3,1,4],"count":65},{"tick":129,"position":[3,1,5],"count":0},{"tick":129,"position":[4,1,5],"count":1},{"tick":130,"position":[3,1,4],"count":65},{"tick":130,"position":[3,1,5],"count":0},{"tick":130,"position":[4,1,5],"count":1},{"tick":131,"position":[3,1,4],"count":65},{"tick":131,"position":[3,1,5],"count":0},{"tick":131,"position":[4,1,5],"count":1},{"tick":132,"position":[3,1,4],"count":65},{"tick":132,"position":[3,1,5],"count":0},{"tick":132,"position":[4,1,5],"count":1},{"tick":133,"position":[3,1,4],"count":65},{"tick":133,"position":[3,1,5],"count":0},{"tick":133,"position":[4,1,5],"count":1},{"tick":134,"position":[3,1,4],"count":65},{"tick":134,"position":[3,1,5],"count":0},{"tick":134,"position":[4,1,5],"count":1},{"tick":135,"position":[3,1,4],"count":65},{"tick":135,"position":[3,1,5],"count":0},{"tick":135,"position":[4,1,5],"count":1},{"tick":136,"position":[3,1,4],"count":65},{"tick":136,"position":[3,1,5],"count":0},{"tick":136,"position":[4,1,5],"count":1},{"tick":137,"position":[3,1,4],"count":65},{"tick":137,"position":[3,1,5],"count":0},{"tick":137,"position":[4,1,5],"count":1},{"tick":138,"position":[3,1,4],"count":65},{"tick":138,"position":[3,1,5],"count":0},{"tick":138,"position":[4,1,5],"count":1},{"tick":139,"position":[3,1,4],"count":65},{"tick":139,"position":[3,1,5],"count":0},{"tick":139,"position":[4,1,5],"count":1},{"tick":140,"position":[3,1,4],"count":65},{"tick":140,"position":[3,1,5],"count":0},{"tick":140,"position":[4,1,5],"count":1},{"tick":141,"position":[3,1,4],"count":65},{"tick":141,"position":[3,1,5],"count":0},{"tick":141,"position":[4,1,5],"count":1},{"tick":142,"position":[3,1,4],"count":65},{"tick":142,"position":[3,1,5],"count":0},{"tick":142,"position":[4,1,5],"count":1},{"tick":143,"position":[3,1,4],"count":65},{"tick":143,"position":[3,1,5],"count":0},{"tick":143,"position":[4,1,5],"count":1},{"tick":144,"position":[3,1,4],"count":65},{"tick":144,"position":[3,1,5],"count":0},{"tick":144,"position":[4,1,5],"count":1},{"tick":145,"position":[3,1,4],"count":65},{"tick":145,"position":[3,1,5],"count":0},{"tick":145,"position":[4,1,5],"count":1},{"tick":146,"position":[3,1,4],"count":65},{"tick":146,"position":[3,1,5],"count":0},{"tick":146,"position":[4,1,5],"count":1},{"tick":147,"position":[3,1,4],"count":65},{"tick":147,"position":[3,1,5],"count":0},{"tick":147,"position":[4,1,5],"count":1},{"tick":148,"position":[3,1,4],"count":65},{"tick":148,"position":[3,1,5],"count":0},{"tick":148,"position":[4,1,5],"count":1},{"tick":149,"position":[3,1,4],"count":65},{"tick":149,"position":[3,1,5],"count":0},{"tick":149,"position":[4,1,5],"count":1},{"tick":150,"position":[3,1,4],"count":65},{"tick":150,"position":[3,1,5],"count":0},{"tick":150,"position":[4,1,5],"count":1},{"tick":151,"position":[3,1,4],"count":65},{"tick":151,"position":[3,1,5],"count":0},{"tick":151,"position":[4,1,5],"count":1},{"tick":152,"position":[3,1,4],"count":65},{"tick":152,"position":[3,1,5],"count":0},{"tick":152,"position":[4,1,5],"count":1},{"tick":153,"position":[3,1,4],"count":65},{"tick":153,"position":[3,1,5],"count":0},{"tick":153,"position":[4,1,5],"count":1},{"tick":154,"position":[3,1,4],"count":65},{"tick":154,"position":[3,1,5],"count":0},{"tick":154,"position":[4,1,5],"count":1},{"tick":155,"position":[3,1,4],"count":65},{"tick":155,"position":[3,1,5],"count":0},{"tick":155,"position":[4,1,5],"count":1},{"tick":156,"position":[3,1,4],"count":65},{"tick":156,"position":[3,1,5],"count":0},{"tick":156,"position":[4,1,5],"count":1},{"tick":157,"position":[3,1,4],"count":65},{"tick":157,"position":[3,1,5],"count":0},{"tick":157,"position":[4,1,5],"count":1},{"tick":158,"position":[3,1,4],"count":65},{"tick":158,"position":[3,1,5],"count":0},{"tick":158,"position":[4,1,5],"count":1},{"tick":159,"position":[3,1,4],"count":65},{"tick":159,"position":[3,1,5],"count":0},{"tick":159,"position":[4,1,5],"count":1},{"tick":160,"position":[3,1,4],"count":65},{"tick":160,"position":[3,1,5],"count":0},{"tick":160,"position":[4,1,5],"count":1},{"tick":161,"position":[3,1,4],"count":65},{"tick":161,"position":[3,1,5],"count":0},{"tick":161,"position":[4,1,5],"count":1},{"tick":162,"position":[3,1,4],"count":65},{"tick":162,"position":[3,1,5],"count":0},{"tick":162,"position":[4,1,5],"count":1},{"tick":163,"position":[3,1,4],"count":65},{"tick":163,"position":[3,1,5],"count":0},{"tick":163,"position":[4,1,5],"count":1},{"tick":164,"position":[3,1,4],"count":65},{"tick":164,"position":[3,1,5],"count":0},{"tick":164,"position":[4,1,5],"count":1},{"tick":165,"position":[3,1,4],"count":65},{"tick":165,"position":[3,1,5],"count":0},{"tick":165,"position":[4,1,5],"count":1},{"tick":166,"position":[3,1,4],"count":65},{"tick":166,"position":[3,1,5],"count":0},{"tick":166,"position":[4,1,5],"count":1},{"tick":167,"position":[3,1,4],"count":65},{"tick":167,"position":[3,1,5],"count":0},{"tick":167,"position":[4,1,5],"count":1},{"tick":168,"position":[3,1,4],"count":65},{"tick":168,"position":[3,1,5],"count":0},{"tick":168,"position":[4,1,5],"count":1},{"tick":169,"position":[3,1,4],"count":65},{"tick":169,"position":[3,1,5],"count":0},{"tick":169,"position":[4,1,5],"count":1},{"tick":170,"position":[3,1,4],"count":65},{"tick":170,"position":[3,1,5],"count":0},{"tick":170,"position":[4,1,5],"count":1},{"tick":171,"position":[3,1,4],"count":65},{"tick":171,"position":[3,1,5],"count":0},{"tick":171,"position":[4,1,5],"count":1},{"tick":172,"position":[3,1,4],"count":65},{"tick":172,"position":[3,1,5],"count":0},{"tick":172,"position":[4,1,5],"count":1},{"tick":173,"position":[3,1,4],"count":65},{"tick":173,"position":[3,1,5],"count":0},{"tick":173,"position":[4,1,5],"count":1},{"tick":174,"position":[3,1,4],"count":65},{"tick":174,"position":[3,1,5],"count":0},{"tick":174,"position":[4,1,5],"count":1},{"tick":175,"position":[3,1,4],"count":65},{"tick":175,"position":[3,1,5],"count":0},{"tick":175,"position":[4,1,5],"count":1},{"tick":176,"position":[3,1,4],"count":65},{"tick":176,"position":[3,1,5],"count":0},{"tick":176,"position":[4,1,5],"count":1},{"tick":177,"position":[3,1,4],"count":65},{"tick":177,"position":[3,1,5],"count":0},{"tick":177,"position":[4,1,5],"count":1},{"tick":178,"position":[3,1,4],"count":65},{"tick":178,"position":[3,1,5],"count":0},{"tick":178,"position":[4,1,5],"count":1},{"tick":179,"position":[3,1,4],"count":65},{"tick":179,"position":[3,1,5],"count":0},{"tick":179,"position":[4,1,5],"count":1},{"tick":180,"position":[3,1,4],"count":65},{"tick":180,"position":[3,1,5],"count":0},{"tick":180,"position":[4,1,5],"count":1},{"tick":181,"position":[3,1,4],"count":65},{"tick":181,"position":[3,1,5],"count":0},{"tick":181,"position":[4,1,5],"count":1},{"tick":182,"position":[3,1,4],"count":65},{"tick":182,"position":[3,1,5],"count":0},{"tick":182,"position":[4,1,5],"count":1},{"tick":183,"position":[3,1,4],"count":65},{"tick":183,"position":[3,1,5],"count":0},{"tick":183,"position":[4,1,5],"count":1},{"tick":184,"position":[3,1,4],"count":65},{"tick":184,"position":[3,1,5],"count":0},{"tick":184,"position":[4,1,5],"count":1},{"tick":185,"position":[3,1,4],"count":65},{"tick":185,"position":[3,1,5],"count":0},{"tick":185,"position":[4,1,5],"count":1},{"tick":186,"position":[3,1,4],"count":65},{"tick":186,"position":[3,1,5],"count":0},{"tick":186,"position":[4,1,5],"count":1},{"tick":187,"position":[3,1,4],"count":65},{"tick":187,"position":[3,1,5],"count":0},{"tick":187,"position":[4,1,5],"count":1},{"tick":188,"position":[3,1,4],"count":65},{"tick":188,"position":[3,1,5],"count":0},{"tick":188,"position":[4,1,5],"count":1},{"tick":189,"position":[3,1,4],"count":65},{"tick":189,"position":[3,1,5],"count":0},{"tick":189,"position":[4,1,5],"count":1},{"tick":190,"position":[3,1,4],"count":65},{"tick":190,"position":[3,1,5],"count":0},{"tick":190,"position":[4,1,5],"count":1},{"tick":191,"position":[3,1,4],"count":65},{"tick":191,"position":[3,1,5],"count":0},{"tick":191,"position":[4,1,5],"count":1},{"tick":192,"position":[3,1,4],"count":65},{"tick":192,"position":[3,1,5],"count":0},{"tick":192,"position":[4,1,5],"count":1},{"tick":193,"position":[3,1,4],"count":65},{"tick":193,"position":[3,1,5],"count":0},{"tick":193,"position":[4,1,5],"count":1},{"tick":194,"position":[3,1,4],"count":65},{"tick":194,"position":[3,1,5],"count":0},{"tick":194,"position":[4,1,5],"count":1},{"tick":195,"position":[3,1,4],"count":65},{"tick":195,"position":[3,1,5],"count":0},{"tick":195,"position":[4,1,5],"count":1},{"tick":196,"position":[3,1,4],"count":65},{"tick":196,"position":[3,1,5],"count":0},{"tick":196,"position":[4,1,5],"count":1},{"tick":197,"position":[3,1,4],"count":65},{"tick":197,"position":[3,1,5],"count":0},{"tick":197,"position":[4,1,5],"count":1},{"tick":198,"position":[3,1,4],"count":65},{"tick":198,"position":[3,1,5],"count":0},{"tick":198,"position":[4,1,5],"count":1},{"tick":199,"position":[3,1,4],"count":65},{"tick":199,"position":[3,1,5],"count":0},{"tick":199,"position":[4,1,5],"count":1},{"tick":200,"position":[3,1,4],"count":65},{"tick":200,"position":[3,1,5],"count":0},{"tick":200,"position":[4,1,5],"count":1},{"tick":201,"position":[3,1,4],"count":65},{"tick":201,"position":[3,1,5],"count":0},{"tick":201,"position":[4,1,5],"count":1},{"tick":202,"position":[3,1,4],"count":65},{"tick":202,"position":[3,1,5],"count":0},{"tick":202,"position":[4,1,5],"count":1},{"tick":203,"position":[3,1,4],"count":65},{"tick":203,"position":[3,1,5],"count":0},{"tick":203,"position":[4,1,5],"count":1},{"tick":204,"position":[3,1,4],"count":65},{"tick":204,"position":[3,1,5],"count":0},{"tick":204,"position":[4,1,5],"count":1},{"tick":205,"position":[3,1,4],"count":65},{"tick":205,"position":[3,1,5],"count":0},{"tick":205,"position":[4,1,5],"count":1},{"tick":206,"position":[3,1,4],"count":65},{"tick":206,"position":[3,1,5],"count":0},{"tick":206,"position":[4,1,5],"count":1},{"tick":207,"position":[3,1,4],"count":65},{"tick":207,"position":[3,1,5],"count":0},{"tick":207,"position":[4,1,5],"count":1},{"tick":208,"position":[3,1,4],"count":65},{"tick":208,"position":[3,1,5],"count":0},{"tick":208,"position":[4,1,5],"count":1},{"tick":209,"position":[3,1,4],"count":65},{"tick":209,"position":[3,1,5],"count":0},{"tick":209,"position":[4,1,5],"count":1},{"tick":210,"position":[3,1,4],"count":65},{"tick":210,"position":[3,1,5],"count":0},{"tick":210,"position":[4,1,5],"count":1},{"tick":211,"position":[3,1,4],"count":65},{"tick":211,"position":[3,1,5],"count":0},{"tick":211,"position":[4,1,5],"count":1},{"tick":212,"position":[3,1,4],"count":65},{"tick":212,"position":[3,1,5],"count":0},{"tick":212,"position":[4,1,5],"count":1},{"tick":213,"position":[3,1,4],"count":65},{"tick":213,"position":[3,1,5],"count":0},{"tick":213,"position":[4,1,5],"count":1},{"tick":214,"position":[3,1,4],"count":65},{"tick":214,"position":[3,1,5],"count":0},{"tick":214,"position":[4,1,5],"count":1},{"tick":215,"position":[3,1,4],"count":65},{"tick":215,"position":[3,1,5],"count":0},{"tick":215,"position":[4,1,5],"count":1},{"tick":216,"position":[3,1,4],"count":65},{"tick":216,"position":[3,1,5],"count":0},{"tick":216,"position":[4,1,5],"count":1},{"tick":217,"position":[3,1,4],"count":65},{"tick":217,"position":[3,1,5],"count":0},{"tick":217,"position":[4,1,5],"count":1},{"tick":218,"position":[3,1,4],"count":65},{"tick":218,"position":[3,1,5],"count":0},{"tick":218,"position":[4,1,5],"count":1},{"tick":219,"position":[3,1,4],"count":65},{"tick":219,"position":[3,1,5],"count":0},{"tick":219,"position":[4,1,5],"count":1},{"tick":220,"position":[3,1,4],"count":65},{"tick":220,"position":[3,1,5],"count":0},{"tick":220,"position":[4,1,5],"count":1},{"tick":221,"position":[3,1,4],"count":65},{"tick":221,"position":[3,1,5],"count":0},{"tick":221,"position":[4,1,5],"count":1},{"tick":222,"position":[3,1,4],"count":65},{"tick":222,"position":[3,1,5],"count":0},{"tick":222,"position":[4,1,5],"count":1},{"tick":223,"position":[3,1,4],"count":65},{"tick":223,"position":[3,1,5],"count":0},{"tick":223,"position":[4,1,5],"count":1},{"tick":224,"position":[3,1,4],"count":65},{"tick":224,"position":[3,1,5],"count":0},{"tick":224,"position":[4,1,5],"count":1},{"tick":225,"position":[3,1,4],"count":65},{"tick":225,"position":[3,1,5],"count":0},{"tick":225,"position":[4,1,5],"count":1},{"tick":226,"position":[3,1,4],"count":65},{"tick":226,"position":[3,1,5],"count":0},{"tick":226,"position":[4,1,5],"count":1},{"tick":227,"position":[3,1,4],"count":65},{"tick":227,"position":[3,1,5],"count":0},{"tick":227,"position":[4,1,5],"count":1},{"tick":228,"position":[3,1,4],"count":65},{"tick":228,"position":[3,1,5],"count":0},{"tick":228,"position":[4,1,5],"count":1},{"tick":229,"position":[3,1,4],"count":65},{"tick":229,"position":[3,1,5],"count":0},{"tick":229,"position":[4,1,5],"count":1},{"tick":230,"position":[3,1,4],"count":65},{"tick":230,"position":[3,1,5],"count":0},{"tick":230,"position":[4,1,5],"count":1},{"tick":231,"position":[3,1,4],"count":65},{"tick":231,"position":[3,1,5],"count":0},{"tick":231,"position":[4,1,5],"count":1},{"tick":232,"position":[3,1,4],"count":65},{"tick":232,"position":[3,1,5],"count":0},{"tick":232,"position":[4,1,5],"count":1},{"tick":233,"position":[3,1,4],"count":65},{"tick":233,"position":[3,1,5],"count":0},{"tick":233,"position":[4,1,5],"count":1},{"tick":234,"position":[3,1,4],"count":65},{"tick":234,"position":[3,1,5],"count":0},{"tick":234,"position":[4,1,5],"count":1},{"tick":235,"position":[3,1,4],"count":65},{"tick":235,"position":[3,1,5],"count":0},{"tick":235,"position":[4,1,5],"count":1},{"tick":236,"position":[3,1,4],"count":65},{"tick":236,"position":[3,1,5],"count":0},{"tick":236,"position":[4,1,5],"count":1},{"tick":237,"position":[3,1,4],"count":65},{"tick":237,"position":[3,1,5],"count":0},{"tick":237,"position":[4,1,5],"count":1},{"tick":238,"position":[3,1,4],"count":65},{"tick":238,"position":[3,1,5],"count":0},{"tick":238,"position":[4,1,5],"count":1},{"tick":239,"position":[3,1,4],"count":65},{"tick":239,"position":[3,1,5],"count":0},{"tick":239,"position":[4,1,5],"count":1},{"tick":240,"position":[3,1,4],"count":65},{"tick":240,"position":[3,1,5],"count":0},{"tick":240,"position":[4,1,5],"count":1}]},
++{"item":"minecraft:stone","ticks":240,"positions":[[0,0,0],[0,0,1],[0,0,2],[0,0,3],[0,0,4],[0,0,5],[0,0,6],[0,0,7],[0,0,8],[0,1,0],[0,1,1],[0,1,2],[0,1,3],[0,1,4],[0,1,5],[0,1,6],[0,1,7],[0,1,8],[0,2,0],[0,2,1],[0,2,2],[0,2,3],[0,2,4],[0,2,5],[0,2,6],[0,2,7],[0,2,8],[0,3,0],[0,3,1],[0,3,2],[0,3,3],[0,3,4],[0,3,5],[0,3,6],[0,3,7],[0,3,8],[1,0,0],[1,0,1],[1,0,2],[1,0,3],[1,0,4],[1,0,5],[1,0,6],[1,0,7],[1,0,8],[1,1,0],[1,1,1],[1,1,2],[1,1,3],[1,1,4],[1,1,5],[1,1,6],[1,1,7],[1,1,8],[1,2,0],[1,2,1],[1,2,2],[1,2,3],[1,2,4],[1,2,5],[1,2,6],[1,2,7],[1,2,8],[1,3,0],[1,3,1],[1,3,2],[1,3,3],[1,3,4],[1,3,5],[1,3,6],[1,3,7],[1,3,8],[2,0,0],[2,0,1],[2,0,2],[2,0,3],[2,0,4],[2,0,5],[2,0,6],[2,0,7],[2,0,8],[2,1,0],[2,1,1],[2,1,2],[2,1,3],[2,1,4],[2,1,5],[2,1,6],[2,1,7],[2,1,8],[2,2,0],[2,2,1],[2,2,2],[2,2,3],[2,2,4],[2,2,5],[2,2,6],[2,2,7],[2,2,8],[2,3,0],[2,3,1],[2,3,2],[2,3,3],[2,3,4],[2,3,5],[2,3,6],[2,3,7],[2,3,8],[3,0,0],[3,0,1],[3,0,2],[3,0,3],[3,0,4],[3,0,5],[3,0,6],[3,0,7],[3,0,8],[3,1,0],[3,1,1],[3,1,2],[3,1,3],[3,1,4],[3,1,5],[3,1,6],[3,1,7],[3,1,8],[3,2,0],[3,2,1],[3,2,2],[3,2,3],[3,2,4],[3,2,5],[3,2,6],[3,2,7],[3,2,8],[3,3,0],[3,3,1],[3,3,2],[3,3,3],[3,3,4],[3,3,5],[3,3,6],[3,3,7],[3,3,8],[4,0,0],[4,0,1],[4,0,2],[4,0,3],[4,0,4],[4,0,5],[4,0,6],[4,0,7],[4,0,8],[4,1,0],[4,1,1],[4,1,2],[4,1,3],[4,1,4],[4,1,5],[4,1,6],[4,1,7],[4,1,8],[4,2,0],[4,2,1],[4,2,2],[4,2,3],[4,2,4],[4,2,5],[4,2,6],[4,2,7],[4,2,8],[4,3,0],[4,3,1],[4,3,2],[4,3,3],[4,3,4],[4,3,5],[4,3,6],[4,3,7],[4,3,8],[5,0,0],[5,0,1],[5,0,2],[5,0,3],[5,0,4],[5,0,5],[5,0,6],[5,0,7],[5,0,8],[5,1,0],[5,1,1],[5,1,2],[5,1,3],[5,1,4],[5,1,5],[5,1,6],[5,1,7],[5,1,8],[5,2,0],[5,2,1],[5,2,2],[5,2,3],[5,2,4],[5,2,5],[5,2,6],[5,2,7],[5,2,8],[5,3,0],[5,3,1],[5,3,2],[5,3,3],[5,3,4],[5,3,5],[5,3,6],[5,3,7],[5,3,8],[6,0,0],[6,0,1],[6,0,2],[6,0,3],[6,0,4],[6,0,5],[6,0,6],[6,0,7],[6,0,8],[6,1,0],[6,1,1],[6,1,2],[6,1,3],[6,1,4],[6,1,5],[6,1,6],[6,1,7],[6,1,8],[6,2,0],[6,2,1],[6,2,2],[6,2,3],[6,2,4],[6,2,5],[6,2,6],[6,2,7],[6,2,8],[6,3,0],[6,3,1],[6,3,2],[6,3,3],[6,3,4],[6,3,5],[6,3,6],[6,3,7],[6,3,8],[7,0,0],[7,0,1],[7,0,2],[7,0,3],[7,0,4],[7,0,5],[7,0,6],[7,0,7],[7,0,8],[7,1,0],[7,1,1],[7,1,2],[7,1,3],[7,1,4],[7,1,5],[7,1,6],[7,1,7],[7,1,8],[7,2,0],[7,2,1],[7,2,2],[7,2,3],[7,2,4],[7,2,5],[7,2,6],[7,2,7],[7,2,8],[7,3,0],[7,3,1],[7,3,2],[7,3,3],[7,3,4],[7,3,5],[7,3,6],[7,3,7],[7,3,8]],"states":["minecraft:air","minecraft:light_blue_wool","minecraft:redstone_wall_torch[facing=west,lit=true]","minecraft:redstone_wire[east=none,north=side,power=15,south=up,west=none]","minecraft:redstone_wire[east=side,north=up,power=13,south=none,west=none]","minecraft:redstone_wire[east=side,north=side,power=14,south=side,west=none]","minecraft:target[power=0]","minecraft:yellow_wool","minecraft:redstone_wire[east=side,north=none,power=12,south=none,west=side]","minecraft:redstone_wire[east=side,north=none,power=0,south=side,west=none]","minecraft:comparator[facing=south,mode=compare,powered=false]","minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]","minecraft:repeater[delay=2,facing=west,locked=false,powered=true]","minecraft:redstone_wire[east=side,north=none,power=11,south=none,west=side]","minecraft:repeater[delay=1,facing=north,locked=false,powered=false]","minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=side]","minecraft:comparator[facing=north,mode=compare,powered=false]","minecraft:sandstone","minecraft:white_wool","minecraft:chest[facing=west,type=right,waterlogged=false]","minecraft:chest[facing=west,type=left,waterlogged=false]","minecraft:sticky_piston[extended=true,facing=east]","minecraft:redstone_wire[east=side,north=none,power=10,south=none,west=side]","minecraft:comparator[facing=east,mode=compare,powered=false]","minecraft:comparator[facing=west,mode=compare,powered=false]","minecraft:redstone_wire[east=none,north=side,power=15,south=side,west=none]","minecraft:repeater[delay=1,facing=north,locked=false,powered=true]","minecraft:hopper[enabled=false,facing=west]","minecraft:piston_head[facing=east,short=false,type=sticky]","minecraft:redstone_wire[east=side,north=none,power=9,south=none,west=side]","minecraft:redstone_wire[east=none,north=none,power=0,south=side,west=side]","minecraft:redstone_wire[east=none,north=side,power=0,south=none,west=side]","minecraft:rail[shape=east_west,waterlogged=false]","minecraft:lime_wool","minecraft:glass","minecraft:sticky_piston[extended=true,facing=up]","minecraft:repeater[delay=2,facing=south,locked=false,powered=false]","minecraft:redstone_wire[east=side,north=side,power=0,south=side,west=none]","minecraft:comparator[facing=south,mode=subtract,powered=false]","minecraft:detector_rail[powered=true,shape=east_west,waterlogged=false]","minecraft:piston_head[facing=up,short=false,type=sticky]","minecraft:repeater[delay=1,facing=west,locked=false,powered=true]","minecraft:redstone_wire[east=side,north=none,power=14,south=none,west=side]","minecraft:redstone_wire[east=side,north=none,power=15,south=none,west=side]","minecraft:repeater[delay=1,facing=west,locked=false,powered=false]","minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]","minecraft:redstone_wire[east=side,north=side,power=1,south=side,west=none]","minecraft:comparator[facing=south,mode=subtract,powered=true]"],"frames":[{"tick":1,"changes":[[6,1],[8,1],[14,2],[15,3],[16,1],[17,4],[25,5],[27,6],[44,1],[48,7],[49,7],[50,7],[52,1],[53,8],[57,9],[58,10],[59,11],[61,12],[80,1],[81,7],[82,7],[83,7],[84,7],[85,7],[86,7],[89,13],[90,7],[91,9],[92,14],[93,15],[94,16],[95,7],[97,1],[102,17],[103,17],[104,17],[105,17],[106,17],[107,17],[113,18],[116,1],[117,7],[118,7],[121,19],[122,20],[124,21],[125,22],[126,23],[127,24],[131,18],[133,21],[138,17],[139,17],[140,17],[141,17],[142,17],[143,17],[147,18],[148,18],[151,17],[152,1],[153,7],[154,7],[155,2],[156,25],[157,26],[158,27],[160,28],[161,29],[162,30],[163,31],[165,18],[167,32],[169,28],[174,17],[175,17],[176,33],[177,17],[178,17],[179,17],[186,17],[188,17],[189,7],[190,18],[191,18],[192,18],[193,18],[194,34],[195,17],[196,35],[197,1],[198,7],[199,36],[200,11],[201,37],[202,38],[203,39],[204,17],[205,40],[206,17],[210,17],[211,17],[212,33],[213,17],[214,17],[215,17],[222,17],[224,17],[228,18],[229,18],[231,17],[233,17],[237,41],[238,42],[239,18],[241,17],[246,17],[247,17],[248,17],[249,17],[250,17],[251,17],[258,17],[260,6],[265,18],[267,17],[269,17],[273,18],[274,43],[277,17],[282,17],[283,17],[284,17],[285,17],[286,17],[287,17]]},{"tick":2,"changes":[[237,44],[238,45],[274,45]]},{"tick":4,"changes":[[201,46],[202,47]]},{"tick":6,"changes":[[237,41],[238,42],[274,43]]},{"tick":8,"changes":[[201,37],[202,38]]},{"tick":10,"changes":[[237,44],[238,45],[274,45]]},{"tick":12,"changes":[[201,46],[202,47]]},{"tick":14,"changes":[[237,41],[238,42],[274,43]]},{"tick":16,"changes":[[201,37],[202,38]]},{"tick":18,"changes":[[237,44],[238,45],[274,45]]},{"tick":20,"changes":[[201,46],[202,47]]},{"tick":22,"changes":[[237,41],[238,42],[274,43]]},{"tick":24,"changes":[[201,37],[202,38]]},{"tick":26,"changes":[[237,44],[238,45],[274,45]]},{"tick":28,"changes":[[201,46],[202,47]]},{"tick":30,"changes":[[237,41],[238,42],[274,43]]},{"tick":32,"changes":[[201,37],[202,38]]},{"tick":34,"changes":[[237,44],[238,45],[274,45]]},{"tick":36,"changes":[[201,46],[202,47]]},{"tick":38,"changes":[[237,41],[238,42],[274,43]]},{"tick":40,"changes":[[201,37],[202,38]]},{"tick":42,"changes":[[237,44],[238,45],[274,45]]},{"tick":44,"changes":[[201,46],[202,47]]},{"tick":46,"changes":[[237,41],[238,42],[274,43]]},{"tick":48,"changes":[[201,37],[202,38]]},{"tick":50,"changes":[[237,44],[238,45],[274,45]]},{"tick":52,"changes":[[201,46],[202,47]]},{"tick":54,"changes":[[237,41],[238,42],[274,43]]},{"tick":56,"changes":[[201,37],[202,38]]},{"tick":58,"changes":[[237,44],[238,45],[274,45]]},{"tick":60,"changes":[[201,46],[202,47]]},{"tick":62,"changes":[[237,41],[238,42],[274,43]]},{"tick":64,"changes":[[201,37],[202,38]]},{"tick":66,"changes":[[237,44],[238,45],[274,45]]},{"tick":68,"changes":[[201,46],[202,47]]},{"tick":70,"changes":[[237,41],[238,42],[274,43]]},{"tick":72,"changes":[[201,37],[202,38]]},{"tick":74,"changes":[[237,44],[238,45],[274,45]]},{"tick":76,"changes":[[201,46],[202,47]]},{"tick":78,"changes":[[237,41],[238,42],[274,43]]},{"tick":80,"changes":[[201,37],[202,38]]},{"tick":82,"changes":[[237,44],[238,45],[274,45]]},{"tick":84,"changes":[[201,46],[202,47]]},{"tick":86,"changes":[[237,41],[238,42],[274,43]]},{"tick":88,"changes":[[201,37],[202,38]]},{"tick":90,"changes":[[237,44],[238,45],[274,45]]},{"tick":92,"changes":[[201,46],[202,47]]},{"tick":94,"changes":[[237,41],[238,42],[274,43]]},{"tick":96,"changes":[[201,37],[202,38]]},{"tick":98,"changes":[[237,44],[238,45],[274,45]]},{"tick":100,"changes":[[201,46],[202,47]]},{"tick":102,"changes":[[237,41],[238,42],[274,43]]},{"tick":104,"changes":[[201,37],[202,38]]},{"tick":106,"changes":[[237,44],[238,45],[274,45]]},{"tick":108,"changes":[[201,46],[202,47]]},{"tick":110,"changes":[[237,41],[238,42],[274,43]]},{"tick":112,"changes":[[201,37],[202,38]]},{"tick":114,"changes":[[237,44],[238,45],[274,45]]},{"tick":116,"changes":[[201,46],[202,47]]},{"tick":118,"changes":[[237,41],[238,42],[274,43]]},{"tick":120,"changes":[[201,37],[202,38]]},{"tick":122,"changes":[[237,44],[238,45],[274,45]]},{"tick":124,"changes":[[201,46],[202,47]]},{"tick":126,"changes":[[237,41],[238,42],[274,43]]},{"tick":128,"changes":[[201,37],[202,38]]},{"tick":130,"changes":[[237,44],[238,45],[274,45]]},{"tick":132,"changes":[[201,46],[202,47]]},{"tick":134,"changes":[[237,41],[238,42],[274,43]]},{"tick":136,"changes":[[201,37],[202,38]]},{"tick":138,"changes":[[237,44],[238,45],[274,45]]},{"tick":140,"changes":[[201,46],[202,47]]},{"tick":142,"changes":[[237,41],[238,42],[274,43]]},{"tick":144,"changes":[[201,37],[202,38]]},{"tick":146,"changes":[[237,44],[238,45],[274,45]]},{"tick":148,"changes":[[201,46],[202,47]]},{"tick":150,"changes":[[237,41],[238,42],[274,43]]},{"tick":152,"changes":[[201,37],[202,38]]},{"tick":154,"changes":[[237,44],[238,45],[274,45]]},{"tick":156,"changes":[[201,46],[202,47]]},{"tick":158,"changes":[[237,41],[238,42],[274,43]]},{"tick":160,"changes":[[201,37],[202,38]]},{"tick":162,"changes":[[237,44],[238,45],[274,45]]},{"tick":164,"changes":[[201,46],[202,47]]},{"tick":166,"changes":[[237,41],[238,42],[274,43]]},{"tick":168,"changes":[[201,37],[202,38]]},{"tick":170,"changes":[[237,44],[238,45],[274,45]]},{"tick":172,"changes":[[201,46],[202,47]]},{"tick":174,"changes":[[237,41],[238,42],[274,43]]},{"tick":176,"changes":[[201,37],[202,38]]},{"tick":178,"changes":[[237,44],[238,45],[274,45]]},{"tick":180,"changes":[[201,46],[202,47]]},{"tick":182,"changes":[[237,41],[238,42],[274,43]]},{"tick":184,"changes":[[201,37],[202,38]]},{"tick":186,"changes":[[237,44],[238,45],[274,45]]},{"tick":188,"changes":[[201,46],[202,47]]},{"tick":190,"changes":[[237,41],[238,42],[274,43]]},{"tick":192,"changes":[[201,37],[202,38]]},{"tick":194,"changes":[[237,44],[238,45],[274,45]]},{"tick":196,"changes":[[201,46],[202,47]]},{"tick":198,"changes":[[237,41],[238,42],[274,43]]},{"tick":200,"changes":[[201,37],[202,38]]},{"tick":202,"changes":[[237,44],[238,45],[274,45]]},{"tick":204,"changes":[[201,46],[202,47]]},{"tick":206,"changes":[[237,41],[238,42],[274,43]]},{"tick":208,"changes":[[201,37],[202,38]]},{"tick":210,"changes":[[237,44],[238,45],[274,45]]},{"tick":212,"changes":[[201,46],[202,47]]},{"tick":214,"changes":[[237,41],[238,42],[274,43]]},{"tick":216,"changes":[[201,37],[202,38]]},{"tick":218,"changes":[[237,44],[238,45],[274,45]]},{"tick":220,"changes":[[201,46],[202,47]]},{"tick":222,"changes":[[237,41],[238,42],[274,43]]},{"tick":224,"changes":[[201,37],[202,38]]},{"tick":226,"changes":[[237,44],[238,45],[274,45]]},{"tick":228,"changes":[[201,46],[202,47]]},{"tick":230,"changes":[[237,41],[238,42],[274,43]]},{"tick":232,"changes":[[201,37],[202,38]]},{"tick":234,"changes":[[237,44],[238,45],[274,45]]},{"tick":236,"changes":[[201,46],[202,47]]},{"tick":238,"changes":[[237,41],[238,42],[274,43]]},{"tick":240,"changes":[[201,37],[202,38]]}],"inventories":[{"tick":1,"position":[3,1,4],"count":64},{"tick":1,"position":[3,1,5],"count":0},{"tick":1,"position":[4,1,5],"count":1},{"tick":2,"position":[3,1,4],"count":64},{"tick":2,"position":[3,1,5],"count":0},{"tick":2,"position":[4,1,5],"count":1},{"tick":3,"position":[3,1,4],"count":64},{"tick":3,"position":[3,1,5],"count":0},{"tick":3,"position":[4,1,5],"count":1},{"tick":4,"position":[3,1,4],"count":64},{"tick":4,"position":[3,1,5],"count":0},{"tick":4,"position":[4,1,5],"count":1},{"tick":5,"position":[3,1,4],"count":64},{"tick":5,"position":[3,1,5],"count":0},{"tick":5,"position":[4,1,5],"count":1},{"tick":6,"position":[3,1,4],"count":64},{"tick":6,"position":[3,1,5],"count":0},{"tick":6,"position":[4,1,5],"count":1},{"tick":7,"position":[3,1,4],"count":64},{"tick":7,"position":[3,1,5],"count":0},{"tick":7,"position":[4,1,5],"count":1},{"tick":8,"position":[3,1,4],"count":64},{"tick":8,"position":[3,1,5],"count":0},{"tick":8,"position":[4,1,5],"count":1},{"tick":9,"position":[3,1,4],"count":64},{"tick":9,"position":[3,1,5],"count":0},{"tick":9,"position":[4,1,5],"count":1},{"tick":10,"position":[3,1,4],"count":64},{"tick":10,"position":[3,1,5],"count":0},{"tick":10,"position":[4,1,5],"count":1},{"tick":11,"position":[3,1,4],"count":64},{"tick":11,"position":[3,1,5],"count":0},{"tick":11,"position":[4,1,5],"count":1},{"tick":12,"position":[3,1,4],"count":64},{"tick":12,"position":[3,1,5],"count":0},{"tick":12,"position":[4,1,5],"count":1},{"tick":13,"position":[3,1,4],"count":64},{"tick":13,"position":[3,1,5],"count":0},{"tick":13,"position":[4,1,5],"count":1},{"tick":14,"position":[3,1,4],"count":64},{"tick":14,"position":[3,1,5],"count":0},{"tick":14,"position":[4,1,5],"count":1},{"tick":15,"position":[3,1,4],"count":64},{"tick":15,"position":[3,1,5],"count":0},{"tick":15,"position":[4,1,5],"count":1},{"tick":16,"position":[3,1,4],"count":64},{"tick":16,"position":[3,1,5],"count":0},{"tick":16,"position":[4,1,5],"count":1},{"tick":17,"position":[3,1,4],"count":64},{"tick":17,"position":[3,1,5],"count":0},{"tick":17,"position":[4,1,5],"count":1},{"tick":18,"position":[3,1,4],"count":64},{"tick":18,"position":[3,1,5],"count":0},{"tick":18,"position":[4,1,5],"count":1},{"tick":19,"position":[3,1,4],"count":64},{"tick":19,"position":[3,1,5],"count":0},{"tick":19,"position":[4,1,5],"count":1},{"tick":20,"position":[3,1,4],"count":64},{"tick":20,"position":[3,1,5],"count":0},{"tick":20,"position":[4,1,5],"count":1},{"tick":21,"position":[3,1,4],"count":64},{"tick":21,"position":[3,1,5],"count":0},{"tick":21,"position":[4,1,5],"count":1},{"tick":22,"position":[3,1,4],"count":64},{"tick":22,"position":[3,1,5],"count":0},{"tick":22,"position":[4,1,5],"count":1},{"tick":23,"position":[3,1,4],"count":64},{"tick":23,"position":[3,1,5],"count":0},{"tick":23,"position":[4,1,5],"count":1},{"tick":24,"position":[3,1,4],"count":64},{"tick":24,"position":[3,1,5],"count":0},{"tick":24,"position":[4,1,5],"count":1},{"tick":25,"position":[3,1,4],"count":64},{"tick":25,"position":[3,1,5],"count":0},{"tick":25,"position":[4,1,5],"count":1},{"tick":26,"position":[3,1,4],"count":64},{"tick":26,"position":[3,1,5],"count":0},{"tick":26,"position":[4,1,5],"count":1},{"tick":27,"position":[3,1,4],"count":64},{"tick":27,"position":[3,1,5],"count":0},{"tick":27,"position":[4,1,5],"count":1},{"tick":28,"position":[3,1,4],"count":64},{"tick":28,"position":[3,1,5],"count":0},{"tick":28,"position":[4,1,5],"count":1},{"tick":29,"position":[3,1,4],"count":64},{"tick":29,"position":[3,1,5],"count":0},{"tick":29,"position":[4,1,5],"count":1},{"tick":30,"position":[3,1,4],"count":64},{"tick":30,"position":[3,1,5],"count":0},{"tick":30,"position":[4,1,5],"count":1},{"tick":31,"position":[3,1,4],"count":64},{"tick":31,"position":[3,1,5],"count":0},{"tick":31,"position":[4,1,5],"count":1},{"tick":32,"position":[3,1,4],"count":64},{"tick":32,"position":[3,1,5],"count":0},{"tick":32,"position":[4,1,5],"count":1},{"tick":33,"position":[3,1,4],"count":64},{"tick":33,"position":[3,1,5],"count":0},{"tick":33,"position":[4,1,5],"count":1},{"tick":34,"position":[3,1,4],"count":64},{"tick":34,"position":[3,1,5],"count":0},{"tick":34,"position":[4,1,5],"count":1},{"tick":35,"position":[3,1,4],"count":64},{"tick":35,"position":[3,1,5],"count":0},{"tick":35,"position":[4,1,5],"count":1},{"tick":36,"position":[3,1,4],"count":64},{"tick":36,"position":[3,1,5],"count":0},{"tick":36,"position":[4,1,5],"count":1},{"tick":37,"position":[3,1,4],"count":64},{"tick":37,"position":[3,1,5],"count":0},{"tick":37,"position":[4,1,5],"count":1},{"tick":38,"position":[3,1,4],"count":64},{"tick":38,"position":[3,1,5],"count":0},{"tick":38,"position":[4,1,5],"count":1},{"tick":39,"position":[3,1,4],"count":64},{"tick":39,"position":[3,1,5],"count":0},{"tick":39,"position":[4,1,5],"count":1},{"tick":40,"position":[3,1,4],"count":64},{"tick":40,"position":[3,1,5],"count":0},{"tick":40,"position":[4,1,5],"count":1},{"tick":41,"position":[3,1,4],"count":64},{"tick":41,"position":[3,1,5],"count":0},{"tick":41,"position":[4,1,5],"count":1},{"tick":42,"position":[3,1,4],"count":64},{"tick":42,"position":[3,1,5],"count":0},{"tick":42,"position":[4,1,5],"count":1},{"tick":43,"position":[3,1,4],"count":64},{"tick":43,"position":[3,1,5],"count":0},{"tick":43,"position":[4,1,5],"count":1},{"tick":44,"position":[3,1,4],"count":64},{"tick":44,"position":[3,1,5],"count":0},{"tick":44,"position":[4,1,5],"count":1},{"tick":45,"position":[3,1,4],"count":64},{"tick":45,"position":[3,1,5],"count":0},{"tick":45,"position":[4,1,5],"count":1},{"tick":46,"position":[3,1,4],"count":64},{"tick":46,"position":[3,1,5],"count":0},{"tick":46,"position":[4,1,5],"count":1},{"tick":47,"position":[3,1,4],"count":64},{"tick":47,"position":[3,1,5],"count":0},{"tick":47,"position":[4,1,5],"count":1},{"tick":48,"position":[3,1,4],"count":64},{"tick":48,"position":[3,1,5],"count":0},{"tick":48,"position":[4,1,5],"count":1},{"tick":49,"position":[3,1,4],"count":64},{"tick":49,"position":[3,1,5],"count":0},{"tick":49,"position":[4,1,5],"count":1},{"tick":50,"position":[3,1,4],"count":64},{"tick":50,"position":[3,1,5],"count":0},{"tick":50,"position":[4,1,5],"count":1},{"tick":51,"position":[3,1,4],"count":64},{"tick":51,"position":[3,1,5],"count":0},{"tick":51,"position":[4,1,5],"count":1},{"tick":52,"position":[3,1,4],"count":64},{"tick":52,"position":[3,1,5],"count":0},{"tick":52,"position":[4,1,5],"count":1},{"tick":53,"position":[3,1,4],"count":64},{"tick":53,"position":[3,1,5],"count":0},{"tick":53,"position":[4,1,5],"count":1},{"tick":54,"position":[3,1,4],"count":64},{"tick":54,"position":[3,1,5],"count":0},{"tick":54,"position":[4,1,5],"count":1},{"tick":55,"position":[3,1,4],"count":64},{"tick":55,"position":[3,1,5],"count":0},{"tick":55,"position":[4,1,5],"count":1},{"tick":56,"position":[3,1,4],"count":64},{"tick":56,"position":[3,1,5],"count":0},{"tick":56,"position":[4,1,5],"count":1},{"tick":57,"position":[3,1,4],"count":64},{"tick":57,"position":[3,1,5],"count":0},{"tick":57,"position":[4,1,5],"count":1},{"tick":58,"position":[3,1,4],"count":64},{"tick":58,"position":[3,1,5],"count":0},{"tick":58,"position":[4,1,5],"count":1},{"tick":59,"position":[3,1,4],"count":64},{"tick":59,"position":[3,1,5],"count":0},{"tick":59,"position":[4,1,5],"count":1},{"tick":60,"position":[3,1,4],"count":64},{"tick":60,"position":[3,1,5],"count":0},{"tick":60,"position":[4,1,5],"count":1},{"tick":61,"position":[3,1,4],"count":64},{"tick":61,"position":[3,1,5],"count":0},{"tick":61,"position":[4,1,5],"count":1},{"tick":62,"position":[3,1,4],"count":64},{"tick":62,"position":[3,1,5],"count":0},{"tick":62,"position":[4,1,5],"count":1},{"tick":63,"position":[3,1,4],"count":64},{"tick":63,"position":[3,1,5],"count":0},{"tick":63,"position":[4,1,5],"count":1},{"tick":64,"position":[3,1,4],"count":64},{"tick":64,"position":[3,1,5],"count":0},{"tick":64,"position":[4,1,5],"count":1},{"tick":65,"position":[3,1,4],"count":64},{"tick":65,"position":[3,1,5],"count":0},{"tick":65,"position":[4,1,5],"count":1},{"tick":66,"position":[3,1,4],"count":64},{"tick":66,"position":[3,1,5],"count":0},{"tick":66,"position":[4,1,5],"count":1},{"tick":67,"position":[3,1,4],"count":64},{"tick":67,"position":[3,1,5],"count":0},{"tick":67,"position":[4,1,5],"count":1},{"tick":68,"position":[3,1,4],"count":64},{"tick":68,"position":[3,1,5],"count":0},{"tick":68,"position":[4,1,5],"count":1},{"tick":69,"position":[3,1,4],"count":64},{"tick":69,"position":[3,1,5],"count":0},{"tick":69,"position":[4,1,5],"count":1},{"tick":70,"position":[3,1,4],"count":64},{"tick":70,"position":[3,1,5],"count":0},{"tick":70,"position":[4,1,5],"count":1},{"tick":71,"position":[3,1,4],"count":64},{"tick":71,"position":[3,1,5],"count":0},{"tick":71,"position":[4,1,5],"count":1},{"tick":72,"position":[3,1,4],"count":64},{"tick":72,"position":[3,1,5],"count":0},{"tick":72,"position":[4,1,5],"count":1},{"tick":73,"position":[3,1,4],"count":64},{"tick":73,"position":[3,1,5],"count":0},{"tick":73,"position":[4,1,5],"count":1},{"tick":74,"position":[3,1,4],"count":64},{"tick":74,"position":[3,1,5],"count":0},{"tick":74,"position":[4,1,5],"count":1},{"tick":75,"position":[3,1,4],"count":64},{"tick":75,"position":[3,1,5],"count":0},{"tick":75,"position":[4,1,5],"count":1},{"tick":76,"position":[3,1,4],"count":64},{"tick":76,"position":[3,1,5],"count":0},{"tick":76,"position":[4,1,5],"count":1},{"tick":77,"position":[3,1,4],"count":64},{"tick":77,"position":[3,1,5],"count":0},{"tick":77,"position":[4,1,5],"count":1},{"tick":78,"position":[3,1,4],"count":64},{"tick":78,"position":[3,1,5],"count":0},{"tick":78,"position":[4,1,5],"count":1},{"tick":79,"position":[3,1,4],"count":64},{"tick":79,"position":[3,1,5],"count":0},{"tick":79,"position":[4,1,5],"count":1},{"tick":80,"position":[3,1,4],"count":64},{"tick":80,"position":[3,1,5],"count":0},{"tick":80,"position":[4,1,5],"count":1},{"tick":81,"position":[3,1,4],"count":64},{"tick":81,"position":[3,1,5],"count":0},{"tick":81,"position":[4,1,5],"count":1},{"tick":82,"position":[3,1,4],"count":64},{"tick":82,"position":[3,1,5],"count":0},{"tick":82,"position":[4,1,5],"count":1},{"tick":83,"position":[3,1,4],"count":64},{"tick":83,"position":[3,1,5],"count":0},{"tick":83,"position":[4,1,5],"count":1},{"tick":84,"position":[3,1,4],"count":64},{"tick":84,"position":[3,1,5],"count":0},{"tick":84,"position":[4,1,5],"count":1},{"tick":85,"position":[3,1,4],"count":64},{"tick":85,"position":[3,1,5],"count":0},{"tick":85,"position":[4,1,5],"count":1},{"tick":86,"position":[3,1,4],"count":64},{"tick":86,"position":[3,1,5],"count":0},{"tick":86,"position":[4,1,5],"count":1},{"tick":87,"position":[3,1,4],"count":64},{"tick":87,"position":[3,1,5],"count":0},{"tick":87,"position":[4,1,5],"count":1},{"tick":88,"position":[3,1,4],"count":64},{"tick":88,"position":[3,1,5],"count":0},{"tick":88,"position":[4,1,5],"count":1},{"tick":89,"position":[3,1,4],"count":64},{"tick":89,"position":[3,1,5],"count":0},{"tick":89,"position":[4,1,5],"count":1},{"tick":90,"position":[3,1,4],"count":64},{"tick":90,"position":[3,1,5],"count":0},{"tick":90,"position":[4,1,5],"count":1},{"tick":91,"position":[3,1,4],"count":64},{"tick":91,"position":[3,1,5],"count":0},{"tick":91,"position":[4,1,5],"count":1},{"tick":92,"position":[3,1,4],"count":64},{"tick":92,"position":[3,1,5],"count":0},{"tick":92,"position":[4,1,5],"count":1},{"tick":93,"position":[3,1,4],"count":64},{"tick":93,"position":[3,1,5],"count":0},{"tick":93,"position":[4,1,5],"count":1},{"tick":94,"position":[3,1,4],"count":64},{"tick":94,"position":[3,1,5],"count":0},{"tick":94,"position":[4,1,5],"count":1},{"tick":95,"position":[3,1,4],"count":64},{"tick":95,"position":[3,1,5],"count":0},{"tick":95,"position":[4,1,5],"count":1},{"tick":96,"position":[3,1,4],"count":64},{"tick":96,"position":[3,1,5],"count":0},{"tick":96,"position":[4,1,5],"count":1},{"tick":97,"position":[3,1,4],"count":64},{"tick":97,"position":[3,1,5],"count":0},{"tick":97,"position":[4,1,5],"count":1},{"tick":98,"position":[3,1,4],"count":64},{"tick":98,"position":[3,1,5],"count":0},{"tick":98,"position":[4,1,5],"count":1},{"tick":99,"position":[3,1,4],"count":64},{"tick":99,"position":[3,1,5],"count":0},{"tick":99,"position":[4,1,5],"count":1},{"tick":100,"position":[3,1,4],"count":64},{"tick":100,"position":[3,1,5],"count":0},{"tick":100,"position":[4,1,5],"count":1},{"tick":101,"position":[3,1,4],"count":64},{"tick":101,"position":[3,1,5],"count":0},{"tick":101,"position":[4,1,5],"count":1},{"tick":102,"position":[3,1,4],"count":64},{"tick":102,"position":[3,1,5],"count":0},{"tick":102,"position":[4,1,5],"count":1},{"tick":103,"position":[3,1,4],"count":64},{"tick":103,"position":[3,1,5],"count":0},{"tick":103,"position":[4,1,5],"count":1},{"tick":104,"position":[3,1,4],"count":64},{"tick":104,"position":[3,1,5],"count":0},{"tick":104,"position":[4,1,5],"count":1},{"tick":105,"position":[3,1,4],"count":64},{"tick":105,"position":[3,1,5],"count":0},{"tick":105,"position":[4,1,5],"count":1},{"tick":106,"position":[3,1,4],"count":64},{"tick":106,"position":[3,1,5],"count":0},{"tick":106,"position":[4,1,5],"count":1},{"tick":107,"position":[3,1,4],"count":64},{"tick":107,"position":[3,1,5],"count":0},{"tick":107,"position":[4,1,5],"count":1},{"tick":108,"position":[3,1,4],"count":64},{"tick":108,"position":[3,1,5],"count":0},{"tick":108,"position":[4,1,5],"count":1},{"tick":109,"position":[3,1,4],"count":64},{"tick":109,"position":[3,1,5],"count":0},{"tick":109,"position":[4,1,5],"count":1},{"tick":110,"position":[3,1,4],"count":64},{"tick":110,"position":[3,1,5],"count":0},{"tick":110,"position":[4,1,5],"count":1},{"tick":111,"position":[3,1,4],"count":64},{"tick":111,"position":[3,1,5],"count":0},{"tick":111,"position":[4,1,5],"count":1},{"tick":112,"position":[3,1,4],"count":64},{"tick":112,"position":[3,1,5],"count":0},{"tick":112,"position":[4,1,5],"count":1},{"tick":113,"position":[3,1,4],"count":64},{"tick":113,"position":[3,1,5],"count":0},{"tick":113,"position":[4,1,5],"count":1},{"tick":114,"position":[3,1,4],"count":64},{"tick":114,"position":[3,1,5],"count":0},{"tick":114,"position":[4,1,5],"count":1},{"tick":115,"position":[3,1,4],"count":64},{"tick":115,"position":[3,1,5],"count":0},{"tick":115,"position":[4,1,5],"count":1},{"tick":116,"position":[3,1,4],"count":64},{"tick":116,"position":[3,1,5],"count":0},{"tick":116,"position":[4,1,5],"count":1},{"tick":117,"position":[3,1,4],"count":64},{"tick":117,"position":[3,1,5],"count":0},{"tick":117,"position":[4,1,5],"count":1},{"tick":118,"position":[3,1,4],"count":64},{"tick":118,"position":[3,1,5],"count":0},{"tick":118,"position":[4,1,5],"count":1},{"tick":119,"position":[3,1,4],"count":64},{"tick":119,"position":[3,1,5],"count":0},{"tick":119,"position":[4,1,5],"count":1},{"tick":120,"position":[3,1,4],"count":64},{"tick":120,"position":[3,1,5],"count":0},{"tick":120,"position":[4,1,5],"count":1},{"tick":121,"position":[3,1,4],"count":64},{"tick":121,"position":[3,1,5],"count":0},{"tick":121,"position":[4,1,5],"count":1},{"tick":122,"position":[3,1,4],"count":64},{"tick":122,"position":[3,1,5],"count":0},{"tick":122,"position":[4,1,5],"count":1},{"tick":123,"position":[3,1,4],"count":64},{"tick":123,"position":[3,1,5],"count":0},{"tick":123,"position":[4,1,5],"count":1},{"tick":124,"position":[3,1,4],"count":64},{"tick":124,"position":[3,1,5],"count":0},{"tick":124,"position":[4,1,5],"count":1},{"tick":125,"position":[3,1,4],"count":64},{"tick":125,"position":[3,1,5],"count":0},{"tick":125,"position":[4,1,5],"count":1},{"tick":126,"position":[3,1,4],"count":64},{"tick":126,"position":[3,1,5],"count":0},{"tick":126,"position":[4,1,5],"count":1},{"tick":127,"position":[3,1,4],"count":64},{"tick":127,"position":[3,1,5],"count":0},{"tick":127,"position":[4,1,5],"count":1},{"tick":128,"position":[3,1,4],"count":64},{"tick":128,"position":[3,1,5],"count":0},{"tick":128,"position":[4,1,5],"count":1},{"tick":129,"position":[3,1,4],"count":64},{"tick":129,"position":[3,1,5],"count":0},{"tick":129,"position":[4,1,5],"count":1},{"tick":130,"position":[3,1,4],"count":64},{"tick":130,"position":[3,1,5],"count":0},{"tick":130,"position":[4,1,5],"count":1},{"tick":131,"position":[3,1,4],"count":64},{"tick":131,"position":[3,1,5],"count":0},{"tick":131,"position":[4,1,5],"count":1},{"tick":132,"position":[3,1,4],"count":64},{"tick":132,"position":[3,1,5],"count":0},{"tick":132,"position":[4,1,5],"count":1},{"tick":133,"position":[3,1,4],"count":64},{"tick":133,"position":[3,1,5],"count":0},{"tick":133,"position":[4,1,5],"count":1},{"tick":134,"position":[3,1,4],"count":64},{"tick":134,"position":[3,1,5],"count":0},{"tick":134,"position":[4,1,5],"count":1},{"tick":135,"position":[3,1,4],"count":64},{"tick":135,"position":[3,1,5],"count":0},{"tick":135,"position":[4,1,5],"count":1},{"tick":136,"position":[3,1,4],"count":64},{"tick":136,"position":[3,1,5],"count":0},{"tick":136,"position":[4,1,5],"count":1},{"tick":137,"position":[3,1,4],"count":64},{"tick":137,"position":[3,1,5],"count":0},{"tick":137,"position":[4,1,5],"count":1},{"tick":138,"position":[3,1,4],"count":64},{"tick":138,"position":[3,1,5],"count":0},{"tick":138,"position":[4,1,5],"count":1},{"tick":139,"position":[3,1,4],"count":64},{"tick":139,"position":[3,1,5],"count":0},{"tick":139,"position":[4,1,5],"count":1},{"tick":140,"position":[3,1,4],"count":64},{"tick":140,"position":[3,1,5],"count":0},{"tick":140,"position":[4,1,5],"count":1},{"tick":141,"position":[3,1,4],"count":64},{"tick":141,"position":[3,1,5],"count":0},{"tick":141,"position":[4,1,5],"count":1},{"tick":142,"position":[3,1,4],"count":64},{"tick":142,"position":[3,1,5],"count":0},{"tick":142,"position":[4,1,5],"count":1},{"tick":143,"position":[3,1,4],"count":64},{"tick":143,"position":[3,1,5],"count":0},{"tick":143,"position":[4,1,5],"count":1},{"tick":144,"position":[3,1,4],"count":64},{"tick":144,"position":[3,1,5],"count":0},{"tick":144,"position":[4,1,5],"count":1},{"tick":145,"position":[3,1,4],"count":64},{"tick":145,"position":[3,1,5],"count":0},{"tick":145,"position":[4,1,5],"count":1},{"tick":146,"position":[3,1,4],"count":64},{"tick":146,"position":[3,1,5],"count":0},{"tick":146,"position":[4,1,5],"count":1},{"tick":147,"position":[3,1,4],"count":64},{"tick":147,"position":[3,1,5],"count":0},{"tick":147,"position":[4,1,5],"count":1},{"tick":148,"position":[3,1,4],"count":64},{"tick":148,"position":[3,1,5],"count":0},{"tick":148,"position":[4,1,5],"count":1},{"tick":149,"position":[3,1,4],"count":64},{"tick":149,"position":[3,1,5],"count":0},{"tick":149,"position":[4,1,5],"count":1},{"tick":150,"position":[3,1,4],"count":64},{"tick":150,"position":[3,1,5],"count":0},{"tick":150,"position":[4,1,5],"count":1},{"tick":151,"position":[3,1,4],"count":64},{"tick":151,"position":[3,1,5],"count":0},{"tick":151,"position":[4,1,5],"count":1},{"tick":152,"position":[3,1,4],"count":64},{"tick":152,"position":[3,1,5],"count":0},{"tick":152,"position":[4,1,5],"count":1},{"tick":153,"position":[3,1,4],"count":64},{"tick":153,"position":[3,1,5],"count":0},{"tick":153,"position":[4,1,5],"count":1},{"tick":154,"position":[3,1,4],"count":64},{"tick":154,"position":[3,1,5],"count":0},{"tick":154,"position":[4,1,5],"count":1},{"tick":155,"position":[3,1,4],"count":64},{"tick":155,"position":[3,1,5],"count":0},{"tick":155,"position":[4,1,5],"count":1},{"tick":156,"position":[3,1,4],"count":64},{"tick":156,"position":[3,1,5],"count":0},{"tick":156,"position":[4,1,5],"count":1},{"tick":157,"position":[3,1,4],"count":64},{"tick":157,"position":[3,1,5],"count":0},{"tick":157,"position":[4,1,5],"count":1},{"tick":158,"position":[3,1,4],"count":64},{"tick":158,"position":[3,1,5],"count":0},{"tick":158,"position":[4,1,5],"count":1},{"tick":159,"position":[3,1,4],"count":64},{"tick":159,"position":[3,1,5],"count":0},{"tick":159,"position":[4,1,5],"count":1},{"tick":160,"position":[3,1,4],"count":64},{"tick":160,"position":[3,1,5],"count":0},{"tick":160,"position":[4,1,5],"count":1},{"tick":161,"position":[3,1,4],"count":64},{"tick":161,"position":[3,1,5],"count":0},{"tick":161,"position":[4,1,5],"count":1},{"tick":162,"position":[3,1,4],"count":64},{"tick":162,"position":[3,1,5],"count":0},{"tick":162,"position":[4,1,5],"count":1},{"tick":163,"position":[3,1,4],"count":64},{"tick":163,"position":[3,1,5],"count":0},{"tick":163,"position":[4,1,5],"count":1},{"tick":164,"position":[3,1,4],"count":64},{"tick":164,"position":[3,1,5],"count":0},{"tick":164,"position":[4,1,5],"count":1},{"tick":165,"position":[3,1,4],"count":64},{"tick":165,"position":[3,1,5],"count":0},{"tick":165,"position":[4,1,5],"count":1},{"tick":166,"position":[3,1,4],"count":64},{"tick":166,"position":[3,1,5],"count":0},{"tick":166,"position":[4,1,5],"count":1},{"tick":167,"position":[3,1,4],"count":64},{"tick":167,"position":[3,1,5],"count":0},{"tick":167,"position":[4,1,5],"count":1},{"tick":168,"position":[3,1,4],"count":64},{"tick":168,"position":[3,1,5],"count":0},{"tick":168,"position":[4,1,5],"count":1},{"tick":169,"position":[3,1,4],"count":64},{"tick":169,"position":[3,1,5],"count":0},{"tick":169,"position":[4,1,5],"count":1},{"tick":170,"position":[3,1,4],"count":64},{"tick":170,"position":[3,1,5],"count":0},{"tick":170,"position":[4,1,5],"count":1},{"tick":171,"position":[3,1,4],"count":64},{"tick":171,"position":[3,1,5],"count":0},{"tick":171,"position":[4,1,5],"count":1},{"tick":172,"position":[3,1,4],"count":64},{"tick":172,"position":[3,1,5],"count":0},{"tick":172,"position":[4,1,5],"count":1},{"tick":173,"position":[3,1,4],"count":64},{"tick":173,"position":[3,1,5],"count":0},{"tick":173,"position":[4,1,5],"count":1},{"tick":174,"position":[3,1,4],"count":64},{"tick":174,"position":[3,1,5],"count":0},{"tick":174,"position":[4,1,5],"count":1},{"tick":175,"position":[3,1,4],"count":64},{"tick":175,"position":[3,1,5],"count":0},{"tick":175,"position":[4,1,5],"count":1},{"tick":176,"position":[3,1,4],"count":64},{"tick":176,"position":[3,1,5],"count":0},{"tick":176,"position":[4,1,5],"count":1},{"tick":177,"position":[3,1,4],"count":64},{"tick":177,"position":[3,1,5],"count":0},{"tick":177,"position":[4,1,5],"count":1},{"tick":178,"position":[3,1,4],"count":64},{"tick":178,"position":[3,1,5],"count":0},{"tick":178,"position":[4,1,5],"count":1},{"tick":179,"position":[3,1,4],"count":64},{"tick":179,"position":[3,1,5],"count":0},{"tick":179,"position":[4,1,5],"count":1},{"tick":180,"position":[3,1,4],"count":64},{"tick":180,"position":[3,1,5],"count":0},{"tick":180,"position":[4,1,5],"count":1},{"tick":181,"position":[3,1,4],"count":64},{"tick":181,"position":[3,1,5],"count":0},{"tick":181,"position":[4,1,5],"count":1},{"tick":182,"position":[3,1,4],"count":64},{"tick":182,"position":[3,1,5],"count":0},{"tick":182,"position":[4,1,5],"count":1},{"tick":183,"position":[3,1,4],"count":64},{"tick":183,"position":[3,1,5],"count":0},{"tick":183,"position":[4,1,5],"count":1},{"tick":184,"position":[3,1,4],"count":64},{"tick":184,"position":[3,1,5],"count":0},{"tick":184,"position":[4,1,5],"count":1},{"tick":185,"position":[3,1,4],"count":64},{"tick":185,"position":[3,1,5],"count":0},{"tick":185,"position":[4,1,5],"count":1},{"tick":186,"position":[3,1,4],"count":64},{"tick":186,"position":[3,1,5],"count":0},{"tick":186,"position":[4,1,5],"count":1},{"tick":187,"position":[3,1,4],"count":64},{"tick":187,"position":[3,1,5],"count":0},{"tick":187,"position":[4,1,5],"count":1},{"tick":188,"position":[3,1,4],"count":64},{"tick":188,"position":[3,1,5],"count":0},{"tick":188,"position":[4,1,5],"count":1},{"tick":189,"position":[3,1,4],"count":64},{"tick":189,"position":[3,1,5],"count":0},{"tick":189,"position":[4,1,5],"count":1},{"tick":190,"position":[3,1,4],"count":64},{"tick":190,"position":[3,1,5],"count":0},{"tick":190,"position":[4,1,5],"count":1},{"tick":191,"position":[3,1,4],"count":64},{"tick":191,"position":[3,1,5],"count":0},{"tick":191,"position":[4,1,5],"count":1},{"tick":192,"position":[3,1,4],"count":64},{"tick":192,"position":[3,1,5],"count":0},{"tick":192,"position":[4,1,5],"count":1},{"tick":193,"position":[3,1,4],"count":64},{"tick":193,"position":[3,1,5],"count":0},{"tick":193,"position":[4,1,5],"count":1},{"tick":194,"position":[3,1,4],"count":64},{"tick":194,"position":[3,1,5],"count":0},{"tick":194,"position":[4,1,5],"count":1},{"tick":195,"position":[3,1,4],"count":64},{"tick":195,"position":[3,1,5],"count":0},{"tick":195,"position":[4,1,5],"count":1},{"tick":196,"position":[3,1,4],"count":64},{"tick":196,"position":[3,1,5],"count":0},{"tick":196,"position":[4,1,5],"count":1},{"tick":197,"position":[3,1,4],"count":64},{"tick":197,"position":[3,1,5],"count":0},{"tick":197,"position":[4,1,5],"count":1},{"tick":198,"position":[3,1,4],"count":64},{"tick":198,"position":[3,1,5],"count":0},{"tick":198,"position":[4,1,5],"count":1},{"tick":199,"position":[3,1,4],"count":64},{"tick":199,"position":[3,1,5],"count":0},{"tick":199,"position":[4,1,5],"count":1},{"tick":200,"position":[3,1,4],"count":64},{"tick":200,"position":[3,1,5],"count":0},{"tick":200,"position":[4,1,5],"count":1},{"tick":201,"position":[3,1,4],"count":64},{"tick":201,"position":[3,1,5],"count":0},{"tick":201,"position":[4,1,5],"count":1},{"tick":202,"position":[3,1,4],"count":64},{"tick":202,"position":[3,1,5],"count":0},{"tick":202,"position":[4,1,5],"count":1},{"tick":203,"position":[3,1,4],"count":64},{"tick":203,"position":[3,1,5],"count":0},{"tick":203,"position":[4,1,5],"count":1},{"tick":204,"position":[3,1,4],"count":64},{"tick":204,"position":[3,1,5],"count":0},{"tick":204,"position":[4,1,5],"count":1},{"tick":205,"position":[3,1,4],"count":64},{"tick":205,"position":[3,1,5],"count":0},{"tick":205,"position":[4,1,5],"count":1},{"tick":206,"position":[3,1,4],"count":64},{"tick":206,"position":[3,1,5],"count":0},{"tick":206,"position":[4,1,5],"count":1},{"tick":207,"position":[3,1,4],"count":64},{"tick":207,"position":[3,1,5],"count":0},{"tick":207,"position":[4,1,5],"count":1},{"tick":208,"position":[3,1,4],"count":64},{"tick":208,"position":[3,1,5],"count":0},{"tick":208,"position":[4,1,5],"count":1},{"tick":209,"position":[3,1,4],"count":64},{"tick":209,"position":[3,1,5],"count":0},{"tick":209,"position":[4,1,5],"count":1},{"tick":210,"position":[3,1,4],"count":64},{"tick":210,"position":[3,1,5],"count":0},{"tick":210,"position":[4,1,5],"count":1},{"tick":211,"position":[3,1,4],"count":64},{"tick":211,"position":[3,1,5],"count":0},{"tick":211,"position":[4,1,5],"count":1},{"tick":212,"position":[3,1,4],"count":64},{"tick":212,"position":[3,1,5],"count":0},{"tick":212,"position":[4,1,5],"count":1},{"tick":213,"position":[3,1,4],"count":64},{"tick":213,"position":[3,1,5],"count":0},{"tick":213,"position":[4,1,5],"count":1},{"tick":214,"position":[3,1,4],"count":64},{"tick":214,"position":[3,1,5],"count":0},{"tick":214,"position":[4,1,5],"count":1},{"tick":215,"position":[3,1,4],"count":64},{"tick":215,"position":[3,1,5],"count":0},{"tick":215,"position":[4,1,5],"count":1},{"tick":216,"position":[3,1,4],"count":64},{"tick":216,"position":[3,1,5],"count":0},{"tick":216,"position":[4,1,5],"count":1},{"tick":217,"position":[3,1,4],"count":64},{"tick":217,"position":[3,1,5],"count":0},{"tick":217,"position":[4,1,5],"count":1},{"tick":218,"position":[3,1,4],"count":64},{"tick":218,"position":[3,1,5],"count":0},{"tick":218,"position":[4,1,5],"count":1},{"tick":219,"position":[3,1,4],"count":64},{"tick":219,"position":[3,1,5],"count":0},{"tick":219,"position":[4,1,5],"count":1},{"tick":220,"position":[3,1,4],"count":64},{"tick":220,"position":[3,1,5],"count":0},{"tick":220,"position":[4,1,5],"count":1},{"tick":221,"position":[3,1,4],"count":64},{"tick":221,"position":[3,1,5],"count":0},{"tick":221,"position":[4,1,5],"count":1},{"tick":222,"position":[3,1,4],"count":64},{"tick":222,"position":[3,1,5],"count":0},{"tick":222,"position":[4,1,5],"count":1},{"tick":223,"position":[3,1,4],"count":64},{"tick":223,"position":[3,1,5],"count":0},{"tick":223,"position":[4,1,5],"count":1},{"tick":224,"position":[3,1,4],"count":64},{"tick":224,"position":[3,1,5],"count":0},{"tick":224,"position":[4,1,5],"count":1},{"tick":225,"position":[3,1,4],"count":64},{"tick":225,"position":[3,1,5],"count":0},{"tick":225,"position":[4,1,5],"count":1},{"tick":226,"position":[3,1,4],"count":64},{"tick":226,"position":[3,1,5],"count":0},{"tick":226,"position":[4,1,5],"count":1},{"tick":227,"position":[3,1,4],"count":64},{"tick":227,"position":[3,1,5],"count":0},{"tick":227,"position":[4,1,5],"count":1},{"tick":228,"position":[3,1,4],"count":64},{"tick":228,"position":[3,1,5],"count":0},{"tick":228,"position":[4,1,5],"count":1},{"tick":229,"position":[3,1,4],"count":64},{"tick":229,"position":[3,1,5],"count":0},{"tick":229,"position":[4,1,5],"count":1},{"tick":230,"position":[3,1,4],"count":64},{"tick":230,"position":[3,1,5],"count":0},{"tick":230,"position":[4,1,5],"count":1},{"tick":231,"position":[3,1,4],"count":64},{"tick":231,"position":[3,1,5],"count":0},{"tick":231,"position":[4,1,5],"count":1},{"tick":232,"position":[3,1,4],"count":64},{"tick":232,"position":[3,1,5],"count":0},{"tick":232,"position":[4,1,5],"count":1},{"tick":233,"position":[3,1,4],"count":64},{"tick":233,"position":[3,1,5],"count":0},{"tick":233,"position":[4,1,5],"count":1},{"tick":234,"position":[3,1,4],"count":64},{"tick":234,"position":[3,1,5],"count":0},{"tick":234,"position":[4,1,5],"count":1},{"tick":235,"position":[3,1,4],"count":64},{"tick":235,"position":[3,1,5],"count":0},{"tick":235,"position":[4,1,5],"count":1},{"tick":236,"position":[3,1,4],"count":64},{"tick":236,"position":[3,1,5],"count":0},{"tick":236,"position":[4,1,5],"count":1},{"tick":237,"position":[3,1,4],"count":64},{"tick":237,"position":[3,1,5],"count":0},{"tick":237,"position":[4,1,5],"count":1},{"tick":238,"position":[3,1,4],"count":64},{"tick":238,"position":[3,1,5],"count":0},{"tick":238,"position":[4,1,5],"count":1},{"tick":239,"position":[3,1,4],"count":64},{"tick":239,"position":[3,1,5],"count":0},{"tick":239,"position":[4,1,5],"count":1},{"tick":240,"position":[3,1,4],"count":64},{"tick":240,"position":[3,1,5],"count":0},{"tick":240,"position":[4,1,5],"count":1}]}
++]}
+diff --git a/crates/redstone-java-26/tests/fixtures/entity-circuits/secretentrance.litematic b/crates/redstone-java-26/tests/fixtures/entity-circuits/secretentrance.litematic
+new file mode 100644
+index 0000000000000000000000000000000000000000..538aa3248155e8076b813e868081ff8a617a5770
+GIT binary patch
+literal 6000
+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
+V-6nx5eu!D%WkMAJ)f7TE;6J7iVkiIr
+
+literal 0
+HcmV?d00001
+
+diff --git a/crates/redstone-java-26/tests/real_entity_circuits.rs b/crates/redstone-java-26/tests/real_entity_circuits.rs
+new file mode 100644
+index 0000000..eea14aa
+--- /dev/null
++++ b/crates/redstone-java-26/tests/real_entity_circuits.rs
+@@ -0,0 +1,270 @@
++use redstone_core::{
++    Action, BlockPos, BlockStateId, EntityData, EntityId, Simulation, SimulationConfig,
++};
++use redstone_io::{StructureFormat, StructureLoader, StructureStateResolver, StructureTransform};
++use redstone_java_26::{Java26Registry, Java26Rules, StateResolveError, StateResolver};
++use serde_json::json;
++use std::collections::BTreeMap;
++struct Resolver(Java26Registry);
++impl StructureStateResolver for Resolver {
++    type Error = StateResolveError;
++    fn air_state(&self) -> BlockStateId {
++        self.0.air_state()
++    }
++    fn resolve_state(
++        &mut self,
++        name: &str,
++        p: &BTreeMap<String, String>,
++    ) -> Result<BlockStateId, Self::Error> {
++        let p = self.0.complete_state_properties(name, p)?;
++        self.0.resolve_state(name, &p)
++    }
++}
++fn load(bytes: &[u8]) -> Simulation<Java26Rules> {
++    let mut resolver = Resolver(Java26Registry::new());
++    let loaded = StructureLoader::load_bytes(
++        bytes,
++        StructureFormat::Litematic,
++        StructureTransform::default(),
++        &mut resolver,
++    )
++    .unwrap();
++    Simulation::load(
++        Java26Rules::new(resolver.0),
++        loaded.world,
++        SimulationConfig::default(),
++    )
++    .unwrap()
++}
++fn block_name(sim: &Simulation<Java26Rules>, pos: BlockPos) -> &str {
++    sim.rules()
++        .registry()
++        .state(sim.world().get_block(pos))
++        .unwrap()
++        .name
++        .as_ref()
++}
++fn blocked(sim: &Simulation<Java26Rules>) -> usize {
++    (7..=10)
++        .flat_map(|x| (4..=7).map(move |y| (x, y)))
++        .filter(|(x, y)| {
++            (0..=4).any(|z| sim.world().get_block(BlockPos::new(*x, *y, z)) != sim.world().air())
++        })
++        .count()
++}
++#[test]
++fn blackm_all_original_entities_and_one_external_lever_complete_twenty_full_openings() {
++    let mut sim = load(include_bytes!(
++        "fixtures/entity-circuits/blackm-external-lever.litematic"
++    ));
++    sim.initialize_loaded().unwrap();
++    assert_eq!(
++        sim.world().entities().count(),
++        6,
++        "both original carts and all four original dropped items remain"
++    );
++    for _ in 0..40 {
++        sim.step().unwrap();
++    }
++    let inventory = sim
++        .world()
++        .block_entities()
++        .filter(|(_, e)| e.fields.contains_key("inventory"))
++        .map(|(p, e)| (*p, e.fields.get("inventory").cloned()))
++        .collect::<BTreeMap<_, _>>();
++    let mut reference = None;
++    for operation in 1..=20 {
++        sim.step_with_actions(&[Action::PullLever {
++            pos: BlockPos::new(8, 1, -3),
++        }])
++        .unwrap();
++        for _ in 0..59 {
++            sim.step().unwrap();
++        }
++        assert_eq!(
++            blocked(&sim),
++            if operation % 2 == 1 { 16 } else { 0 },
++            "operation {operation}"
++        );
++        assert_eq!(
++            sim.world().entities().count(),
++            6,
++            "no entity was removed to obtain success"
++        );
++        let now = sim
++            .world()
++            .block_entities()
++            .filter(|(_, e)| e.fields.contains_key("inventory"))
++            .map(|(p, e)| (*p, e.fields.get("inventory").cloned()))
++            .collect::<BTreeMap<_, _>>();
++        assert_eq!(now, inventory, "original inventory remains unchanged");
++        // The pair of copper-bulb latches has a four-operation period. Do not
++        // pretend that these hidden memory bits return after just two operations.
++        if operation % 4 == 0 {
++            let state = sim.world().iter_blocks().collect::<BTreeMap<_, _>>();
++            if let Some(previous) = &reference {
++                assert_eq!(
++                    &state, previous,
++                    "complete block state at operation {operation}"
++                );
++            } else {
++                reference = Some(state);
++            }
++        }
++    }
++}
++#[test]
++fn secret_entrance_accepts_ten_item_keys_and_rejects_wrong_items() {
++    for item in [
++        "minecraft:lime_wool",
++        "minecraft:light_blue_wool",
++        "minecraft:stone",
++    ] {
++        let mut sim = load(include_bytes!(
++            "fixtures/entity-circuits/secretentrance.litematic"
++        ));
++        // This is a freshly placed static item-filter circuit, not saved-state
++        // continuation of a machine with a serialized moving piston.
++        sim.initialize().unwrap();
++        for _ in 0..40 {
++            sim.step().unwrap();
++        }
++        let rounds = if item == "minecraft:lime_wool" { 10 } else { 1 };
++        for round in 0..rounds {
++            sim.step_with_actions(&[Action::SpawnEntity {
++                id: Some(EntityId(500 + round)),
++                data: EntityData {
++                    kind: "minecraft:item".into(),
++                    position: [4.5, 4.05, 5.5],
++                    fields: serde_json::from_value(
++                        json!({"item_id":item,"item_count":1,"pickup_delay":0,"Motion":[0,0,0]}),
++                    )
++                    .unwrap(),
++                },
++            }])
++            .unwrap();
++            let mut fully_open = false;
++            for _ in 0..239 {
++                sim.step().unwrap();
++                fully_open |= block_name(&sim, BlockPos::new(5, 2, 7)) == "minecraft:air"
++                    && block_name(&sim, BlockPos::new(5, 3, 7)) == "minecraft:air";
++            }
++            assert_eq!(
++                fully_open,
++                item == "minecraft:lime_wool",
++                "item {item}, round {round}"
++            );
++            assert_eq!(
++                block_name(&sim, BlockPos::new(5, 3, 7)),
++                "minecraft:sandstone",
++                "must close again"
++            );
++        }
++        let chest_count = sim
++            .world()
++            .block_entity(BlockPos::new(3, 1, 4))
++            .unwrap()
++            .fields["item_count"]
++            .as_i64()
++            .unwrap();
++        assert_eq!(
++            chest_count,
++            64 + if item == "minecraft:lime_wool" { 10 } else { 0 },
++            "valid keys transfer through minecart and hopper to the chest"
++        );
++        let carts = sim
++            .world()
++            .entities()
++            .filter(|(_, e)| e.kind == "minecraft:hopper_minecart")
++            .collect::<Vec<_>>();
++        assert_eq!(carts.len(), 1);
++        assert_eq!(
++            carts[0].1.fields["item_count"], 22,
++            "filter stock must restore"
++        );
++    }
++}
++
++#[test]
++fn secret_item_filter_matches_official_game_for_valid_and_invalid_keys() {
++    let data: serde_json::Value =
++        serde_json::from_str(include_str!("fixtures/entity-circuits/secret-oracle.json")).unwrap();
++    for case in data["cases"].as_array().unwrap() {
++        let mut sim = load(include_bytes!(
++            "fixtures/entity-circuits/secretentrance.litematic"
++        ));
++        sim.initialize().unwrap();
++        let mut expected = vec![0usize; case["positions"].as_array().unwrap().len()];
++        for tick in 1..=240 {
++            let actions = if tick == 41 {
++                vec![Action::SpawnEntity{id:Some(EntityId(500)),data:EntityData{kind:"minecraft:item".into(),position:[4.5,4.05,5.5],fields:serde_json::from_value(json!({"item_id":case["item"],"item_count":1,"pickup_delay":0,"Motion":[0,0,0]})).unwrap()}}]
++            } else {
++                vec![]
++            };
++            sim.step_with_actions(&actions).unwrap();
++            for frame in case["frames"]
++                .as_array()
++                .unwrap()
++                .iter()
++                .filter(|f| f["tick"].as_u64() == Some(tick))
++            {
++                for c in frame["changes"].as_array().unwrap() {
++                    expected[c[0].as_u64().unwrap() as usize] = c[1].as_u64().unwrap() as usize;
++                }
++            }
++            for (index, p) in case["positions"].as_array().unwrap().iter().enumerate() {
++                let pos = BlockPos::new(
++                    p[0].as_i64().unwrap() as i32,
++                    p[1].as_i64().unwrap() as i32,
++                    p[2].as_i64().unwrap() as i32,
++                );
++                let state = sim
++                    .rules()
++                    .registry()
++                    .state(sim.world().get_block(pos))
++                    .unwrap();
++                let actual = if state.properties.is_empty() {
++                    state.name.to_string()
++                } else {
++                    format!(
++                        "{}[{}]",
++                        state.name,
++                        state
++                            .properties
++                            .iter()
++                            .map(|(k, v)| format!("{k}={v}"))
++                            .collect::<Vec<_>>()
++                            .join(",")
++                    )
++                };
++                assert_eq!(
++                    actual,
++                    case["states"][expected[index]].as_str().unwrap(),
++                    "{} tick {tick} pos {pos:?}",
++                    case["item"]
++                );
++            }
++            for sample in case["inventories"]
++                .as_array()
++                .unwrap()
++                .iter()
++                .filter(|f| f["tick"].as_u64() == Some(tick))
++            {
++                let p = &sample["position"];
++                let pos = BlockPos::new(
++                    p[0].as_i64().unwrap() as i32,
++                    p[1].as_i64().unwrap() as i32,
++                    p[2].as_i64().unwrap() as i32,
++                );
++                let actual = sim.world().block_entity(pos).unwrap().fields["item_count"]
++                    .as_i64()
++                    .unwrap();
++                assert_eq!(
++                    actual,
++                    sample["count"].as_i64().unwrap(),
++                    "inventory {pos:?}, tick {tick}"
++                );
++            }
++        }
++    }
++}
+diff --git a/crates/redstone-java-26/tests/suite.rs b/crates/redstone-java-26/tests/suite.rs
+index 7310aff..cc06e44 100644
+--- a/crates/redstone-java-26/tests/suite.rs
++++ b/crates/redstone-java-26/tests/suite.rs
+@@ -29,3 +29,5 @@ mod shulker;
+ mod tripple_piston_extender;
+ 
+ mod entity_motion;
++
++mod real_entity_circuits;
+diff --git a/docs/impl.md b/docs/impl.md
+index 840da32..d6fa58f 100644
+--- a/docs/impl.md
++++ b/docs/impl.md
+@@ -511,3 +511,15 @@ Litemora 保存了十五份原版 160 刻回归轨迹，比较结构边界内的
+ 九个官方 26.1.2 GameTest 场景各核对二十刻的位置；同步核对可稳定比较的速度和矿车入探测铁轨的信号时序。掉落物地面休眠的内部速度相位依赖实体真实编号，仅对该阶段比较位置。测试保存在 tests/entity_motion.rs 与 tests/fixtures/entity-motion/oracle.json。停稳签名仅规范化已落地物品的内部竖直速度积累；完整循环签名仍严格包含实体状态和物品年龄。
+ 
+ 本轮未扩展水平流体传播、载人矿车、完整船运动、生物行为和物品受困方块时的全部脱困规则；不保证所有真实实体机关已通过。
++
++## 真实实体电路与探测铁轨落位
++
++探测铁轨的 onPlace 立即重算铁轨形状并检查已有矿车。活塞将铁轨推到矿车下方时，同刻更新供电和比较器，而不是等到下一实体刻。该流程与侦测器共用方块放置生命周期，不对特定原理图坐标分支。
++
++浏览器帧同时报告完整计划任务数与阻塞任务数。只有同类通电探测铁轨内确实存在静止矿车的周期检查不阻塞停稳；保留任务执行，离开矿车后的断电任务、其他延时电路和振动仍阻塞。
++
++BlackM 样本完整保留两辆矿车和四个掉落物，外接单拉杆、两路等延时中继器，不改内部接线。二十次操作的四乘四门洞完整关闭并重新打开；原库存保持，四次操作时整个方块状态复位。铜灯记忆位的周期是四次操作，原两段门录制器不能将它假称两次严格复位，示例使用连续实测回放。
++
++秘密入口以物品钥匙触发。原文件作为新放置的静态电路刷新后，黄绿色羊毛经漏斗矿车进入分拣电路，打开两格通路后自动关闭；连续十个正确钥匙通过，错误物品不触发，滤斗库存恢复，钥匙转移到箱中而非消失。保留持续检测任务，没有强制清空计划队列。
++
++BlackM 四次控制动作、全部原实体的二百八十刻官方 GameTest 与当前实现全位置一致。秘密入口正确及错误钥匙各二百四十刻的方块和箱内物品数与官方一致。测试源码和原始结构固定在 tests/real_entity_circuits.rs；浏览器对应 tests/redstone-real-entity-circuits.test.mjs。

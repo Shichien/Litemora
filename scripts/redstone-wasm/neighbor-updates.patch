@@ -1,0 +1,634 @@
+diff --git a/crates/redstone-java-26/src/registry.rs b/crates/redstone-java-26/src/registry.rs
+--- a/crates/redstone-java-26/src/registry.rs
++++ b/crates/redstone-java-26/src/registry.rs
+@@ -347,7 +347,7 @@
+ 
+         let has_block_entity = self.catalog.blocks_with_entities.contains(name);
+         let kind = self.intern_kind(name);
+-        let traits = classify(name, properties);
++        let traits = classify(name);
+         let official_traits = official_block_traits(id);
+         let power = properties
+             .get("power")
+@@ -400,7 +400,7 @@
+             collision_full_block: official_traits.collision_full_block,
+             does_not_block_hoppers: official_traits.does_not_block_hoppers,
+             support_faces: official_traits.support_faces,
+-            push_reaction: traits.push_reaction,
++            push_reaction: official_piston_reaction(id),
+             has_block_entity,
+             supported: traits.supported,
+             power,
+@@ -572,7 +572,6 @@
+ 
+ struct BlockTraits {
+     behavior: BlockBehavior,
+-    push_reaction: PushReaction,
+     supported: bool,
+ }
+ 
+@@ -597,7 +596,7 @@
+     }
+ }
+ 
+-fn classify(name: &str, properties: &BTreeMap<String, String>) -> BlockTraits {
++fn classify(name: &str) -> BlockTraits {
+     let path = name.strip_prefix("minecraft:").unwrap_or(name);
+     let behavior = match path {
+         "air" | "cave_air" | "void_air" => BlockBehavior::Air,
+@@ -660,69 +659,45 @@
+         _ => BlockBehavior::Static,
+     };
+ 
+-    let extended_piston = matches!(path, "piston" | "sticky_piston")
+-        && properties
+-            .get("extended")
+-            .is_some_and(|value| value == "true");
+-    let push_reaction = piston_push_reaction(path, extended_piston);
+     let supported = !matches!(behavior, BlockBehavior::UnsupportedActive);
+ 
+     BlockTraits {
+         behavior,
+-        push_reaction,
+         supported,
+     }
+ }
+ 
+-fn piston_push_reaction(path: &str, extended_piston: bool) -> PushReaction {
+-    if extended_piston
+-        || matches!(
+-            path,
+-            "bedrock"
+-                | "obsidian"
+-                | "crying_obsidian"
+-                | "respawn_anchor"
+-                | "reinforced_deepslate"
+-                | "end_portal_frame"
+-                | "moving_piston"
+-                | "piston_head"
+-                | "barrier"
+-                | "light"
+-                | "nether_portal"
+-                | "end_portal"
+-                | "end_gateway"
+-                | "anvil"
+-                | "chipped_anvil"
+-                | "damaged_anvil"
+-                | "grindstone"
+-                | "lodestone"
+-        )
+-    {
+-        PushReaction::Block
+-    } else if path.ends_with("_glazed_terracotta") {
+-        PushReaction::PushOnly
+-    } else if path.ends_with("_shulker_box")
+-        || path == "shulker_box"
+-        || path.ends_with("_torch")
+-        || path == "redstone_wire"
+-        || path.ends_with("_button")
+-        || path.ends_with("_pressure_plate")
+-        || path.ends_with("_door") && !path.ends_with("_trapdoor")
+-        || matches!(
+-            path,
+-            "lever"
+-                | "repeater"
+-                | "comparator"
+-                | "tripwire"
+-                | "tripwire_hook"
+-                | "structure_void"
+-                | "decorated_pot"
+-        )
+-    {
+-        PushReaction::Destroy
+-    } else {
+-        PushReaction::Normal
+-    }
++#[derive(Deserialize)]
++struct OfficialRedstoneStateData {
++    version: String,
++    piston_reactions: Vec<u8>,
++    signal_sources: Vec<bool>,
++}
++
++fn official_redstone_state_data() -> &'static OfficialRedstoneStateData {
++    static DATA: OnceLock<OfficialRedstoneStateData> = OnceLock::new();
++    DATA.get_or_init(|| {
++        let data: OfficialRedstoneStateData = serde_json::from_str(include_str!("../data/26.1.2/redstone_state_traits.json"))
++            .expect("official redstone state traits must be valid");
++        assert_eq!(data.version, "26.1.2");
++        assert_eq!(data.piston_reactions.len(), official_catalog().states_by_id.len());
++        assert_eq!(data.signal_sources.len(), data.piston_reactions.len());
++        data
++    })
++}
++
++fn official_piston_reaction(id: BlockStateId) -> PushReaction {
++    match official_redstone_state_data().piston_reactions[id.0 as usize] {
++        0 => PushReaction::Normal,
++        1 => PushReaction::Block,
++        2 => PushReaction::Destroy,
++        3 => PushReaction::PushOnly,
++        value => panic!("invalid official piston reaction {value}"),
++    }
++}
++
++pub(crate) fn official_signal_source(id: BlockStateId) -> bool {
++    official_redstone_state_data().signal_sources[id.0 as usize]
+ }
+ 
+ #[cfg(test)]
+@@ -748,45 +723,20 @@
+ 
+     #[test]
+     fn piston_push_reactions_match_vanilla_categories() {
+-        for path in [
+-            "repeater",
+-            "comparator",
+-            "stone_pressure_plate",
+-            "tripwire_hook",
+-            "oak_door",
+-            "structure_void",
+-            "decorated_pot",
+-        ] {
+-            assert_eq!(
+-                piston_push_reaction(path, false),
+-                PushReaction::Destroy,
+-                "{path}"
+-            );
+-        }
+-        for path in [
+-            "barrier",
+-            "light",
+-            "nether_portal",
+-            "end_portal",
+-            "end_gateway",
+-            "anvil",
+-            "grindstone",
+-            "lodestone",
+-        ] {
+-            assert_eq!(
+-                piston_push_reaction(path, false),
+-                PushReaction::Block,
+-                "{path}"
+-            );
+-        }
+-        assert_eq!(
+-            piston_push_reaction("white_glazed_terracotta", false),
+-            PushReaction::PushOnly
+-        );
+-        assert_eq!(
+-            piston_push_reaction("sticky_piston", true),
+-            PushReaction::Block
+-        );
++        let mut registry = Java26Registry::new();
++        for name in ["repeater", "comparator", "oak_leaves", "flowering_azalea_leaves", "oak_door", "decorated_pot"] {
++            assert_eq!(default_state(&mut registry, &format!("minecraft:{name}")).push_reaction, PushReaction::Destroy, "{name}");
++        }
++        for name in ["barrier", "light", "obsidian", "moving_piston", "anvil", "grindstone", "lodestone"] {
++            assert_eq!(default_state(&mut registry, &format!("minecraft:{name}")).push_reaction, PushReaction::Block, "{name}");
++        }
++        assert_eq!(default_state(&mut registry, "minecraft:white_glazed_terracotta").push_reaction, PushReaction::PushOnly);
++        for name in ["minecraft:piston", "minecraft:sticky_piston"] {
++            let piston = default_state(&mut registry, name);
++            assert_eq!(piston.push_reaction, PushReaction::Normal);
++            let extended = registry.with_property(piston.id, "extended", "true").unwrap();
++            assert_eq!(registry.state(extended).unwrap().push_reaction, PushReaction::Block);
++        }
+     }
+ 
+     #[test]
+diff --git a/crates/redstone-java-26/src/rules.rs b/crates/redstone-java-26/src/rules.rs
+--- a/crates/redstone-java-26/src/rules.rs
++++ b/crates/redstone-java-26/src/rules.rs
+@@ -343,7 +343,9 @@
+             return Ok(false);
+         }
+         self.apply_observer_lifecycle(ctx, pos, old, state, false, true)?;
++        self.update_indirect_neighbor_shapes(ctx, pos, &self.state(old)?.clone())?;
+         self.update_neighbor_shapes(ctx, pos)?;
++        self.update_indirect_neighbor_shapes(ctx, pos, &self.state(state)?.clone())?;
+         Ok(true)
+     }
+ 
+@@ -831,8 +833,7 @@
+             return Ok(());
+         }
+         let next = self.changed_state(state_id, "power", power_value(transition.new_power))?;
+-        self.set_block(ctx, transition.pos, next, "compiled_network_wire")?;
+-        self.update_compiled_wire_observers(ctx, &transition)?;
++        self.set_state_and_update_shapes(ctx, transition.pos, next, "compiled_network_wire")?;
+         Ok(())
+     }
+ 
+@@ -855,8 +856,7 @@
+                     return Ok(());
+                 }
+                 let new_state = self.wire_state_with_power(state_id, new_power)?;
+-                self.set_block(ctx, initial_pos, new_state, "default_wire")?;
+-                self.update_observers_after_wire_power_change(ctx, initial_pos)?;
++                self.set_state_and_update_shapes(ctx, initial_pos, new_state, "default_wire")?;
+                 for candidate in default_wire_update_positions(initial_pos) {
+                     ctx.update_neighbors(candidate, state.kind, None, None);
+                 }
+@@ -1352,17 +1352,15 @@
+                 }
+             }
+             BlockBehavior::PoweredConsumer => {
+-                let mut next = state_id;
+-                if state.properties.contains_key("powered")
+-                    && state.bool_property("powered") != powered
+-                {
+-                    next = self.changed_state(next, "powered", powered.to_string())?;
+-                }
+-                if state.properties.contains_key("open") && state.bool_property("open") != powered {
++                if state.bool_property("powered") != powered {
++                    let mut next = self.changed_state(state_id, "powered", powered.to_string())?;
+                     next = self.changed_state(next, "open", powered.to_string())?;
+-                    self.vibrate(ctx, pos, if powered { 10 } else { 9 }, false);
+-                }
+-                self.set_state_and_notify(ctx, pos, next, "powered_openable", None)?;
++                    if state.bool_property("open") != powered {
++                        self.vibrate(ctx, pos, if powered { 10 } else { 9 }, false);
++                    }
++                    // TrapDoorBlock and FenceGateBlock use UPDATE_CLIENTS (2), not UPDATE_NEIGHBORS.
++                    self.set_state_and_update_shapes(ctx, pos, next, "powered_openable")?;
++                }
+             }
+             BlockBehavior::Door => self.refresh_door(ctx, pos, state_id)?,
+             BlockBehavior::PoweredRail => self.refresh_powered_rail(ctx, pos, state_id)?,
+@@ -1837,6 +1835,9 @@
+         let loses_support = current_state.is_rail
+             && self.rail_support_changed(update.pos, current_state, update.source_pos)
+             && !self.rail_survives(ctx.world, update.pos, current_state);
++        let loses_support = loses_support
++            || (matches!(current_state.behavior, BlockBehavior::Wire | BlockBehavior::Repeater | BlockBehavior::Comparator)
++                && self.loses_support_from_shape(ctx.world, update.pos, current_state, Some(Direction::Down)));
+         if loses_support {
+             self.remove_block_after_support_loss(ctx, update.pos, "neighbor_support_loss")?;
+             return Ok(());
+@@ -2783,7 +2784,7 @@
+     }
+ 
+     #[test]
+-    fn diode_input_reads_wire_power_without_a_facing_connection() {
++    fn diode_and_wire_signal_recompute_connections_from_neighbors() {
+         let mut registry = Java26Registry::new();
+         let wire = resolve_state(
+             &mut registry,
+@@ -2824,7 +2825,7 @@
+ 
+         assert_eq!(
+             rules.signal(&world, BlockPos::new(0, 0, -1), Direction::North),
+-            0
++            7
+         );
+         assert_eq!(
+             rules.diode_input(&world, BlockPos::ZERO, rules.state(repeater).unwrap()),
+@@ -3089,3 +3090,4 @@
+         );
+     }
+ }
++
+diff --git a/crates/redstone-java-26/src/rules/shape.rs b/crates/redstone-java-26/src/rules/shape.rs
+--- a/crates/redstone-java-26/src/rules/shape.rs
++++ b/crates/redstone-java-26/src/rules/shape.rs
+@@ -85,17 +85,6 @@
+             let neighbor_pos = source_pos.relative(direction);
+             self.repair_shape_from(ctx, neighbor_pos, true, Some(direction.opposite()))?;
+             self.update_observer_shape(ctx, neighbor_pos, source_pos)?;
+-        }
+-        Ok(())
+-    }
+-
+-    pub(super) fn update_observers_after_wire_power_change(
+-        &mut self,
+-        ctx: &mut EventContext<'_>,
+-        source_pos: BlockPos,
+-    ) -> Result<(), RulesError> {
+-        for direction in UPDATE_SHAPE_ORDER {
+-            self.update_observer_shape(ctx, source_pos.relative(direction), source_pos)?;
+         }
+         Ok(())
+     }
+@@ -201,13 +190,15 @@
+             };
+             let old = self.set_block(ctx, pos, repaired, cause)?;
+             if notify && old != repaired {
++                self.update_indirect_neighbor_shapes(ctx, pos, &state)?;
+                 self.update_neighbor_shapes(ctx, pos)?;
++                self.update_indirect_neighbor_shapes(ctx, pos, &self.state(repaired)?.clone())?;
+             }
+         }
+         Ok(repaired)
+     }
+ 
+-    fn loses_support_from_shape(
++    pub(super) fn loses_support_from_shape(
+         &self,
+         world: &SparseWorld,
+         pos: BlockPos,
+@@ -646,7 +637,7 @@
+             BlockBehavior::Observer => {
+                 direction.is_some_and(|direction| state.facing == Some(direction))
+             }
+-            _ => direction.is_some() && is_signal_source(&state.behavior),
++            _ => direction.is_some() && crate::registry::official_signal_source(state.id),
+         }
+     }
+ 
+@@ -1012,25 +1003,6 @@
+         )
+ }
+ 
+-fn is_signal_source(behavior: &BlockBehavior) -> bool {
+-    matches!(
+-        behavior,
+-        BlockBehavior::Lever
+-            | BlockBehavior::Button { .. }
+-            | BlockBehavior::RedstoneBlock
+-            | BlockBehavior::Torch { .. }
+-            | BlockBehavior::LightningRod
+-            | BlockBehavior::SculkSensor
+-            | BlockBehavior::Target
+-            | BlockBehavior::PressurePlate { .. }
+-            | BlockBehavior::TripwireHook
+-            | BlockBehavior::DetectorRail
+-            | BlockBehavior::DaylightDetector
+-            | BlockBehavior::Lectern
+-            | BlockBehavior::TrappedChest
+-    )
+-}
+-
+ fn facing_axis(direction: Direction) -> u8 {
+     match direction {
+         Direction::West | Direction::East => 0,
+diff --git a/crates/redstone-java-26/tests/consumers.rs b/crates/redstone-java-26/tests/consumers.rs
+--- a/crates/redstone-java-26/tests/consumers.rs
++++ b/crates/redstone-java-26/tests/consumers.rs
+@@ -352,3 +352,26 @@
+     let released = simulation.step().unwrap();
+     assert_eq!(released.probes[0].value, ProbeValue::String("0".to_owned()));
+ }
++
++#[test]
++fn unchanged_redstone_signal_preserves_manually_opened_trapdoors_and_gates() {
++    for name in ["minecraft:oak_trapdoor", "minecraft:iron_trapdoor", "minecraft:oak_fence_gate"] {
++        let mut registry = Java26Registry::new();
++        let properties = registry.complete_state_properties(name, &BTreeMap::from([
++            ("open".to_owned(), "true".to_owned()), ("powered".to_owned(), "false".to_owned()),
++        ])).unwrap();
++        let openable = registry.resolve_state(name, &properties).unwrap();
++        let stone = state(&mut registry, "minecraft:stone", &[]);
++        let mut world = SparseWorld::new(registry.air_state());
++        world.set_block(BlockPos::ZERO, openable).unwrap();
++        let rules = Java26Rules::new(registry);
++        let mut simulation = Simulation::load(rules, world, SimulationConfig::default()).unwrap();
++        simulation.initialize_loaded().unwrap();
++        simulation.step_with_actions(&[Action::SetBlock {
++            pos: BlockPos::new(1, 0, 0), state: stone,
++        }]).unwrap();
++        let actual = simulation.rules().registry().state(simulation.world().get_block(BlockPos::ZERO)).unwrap();
++        assert_eq!(actual.property("open"), Some("true"), "{name}");
++        assert_eq!(actual.property("powered"), Some("false"), "{name}");
++    }
++}
+diff --git a/crates/redstone-java-26/tests/components.rs b/crates/redstone-java-26/tests/components.rs
+--- a/crates/redstone-java-26/tests/components.rs
++++ b/crates/redstone-java-26/tests/components.rs
+@@ -311,7 +311,11 @@
+     );
+     let redstone_block = state(&mut registry, "minecraft:redstone_block", &[]);
+     let copper_block = state(&mut registry, "minecraft:waxed_copper_block", &[]);
+-    let mut world = SparseWorld::new(registry.air_state());
++    let support = state(&mut registry, "minecraft:stone", &[]);
++    let mut world = SparseWorld::new(registry.air_state());
++    world.set_block(BlockPos::new(0, -1, 0), support).unwrap();
++    world.set_block(BlockPos::new(1, -1, -1), support).unwrap();
++
+     world.set_block(BlockPos::ZERO, comparator).unwrap();
+     world
+         .set_block(BlockPos::new(0, 0, -1), redstone_block)
+@@ -354,7 +358,10 @@
+         let mut registry = Java26Registry::new();
+         let source = state(&mut registry, "minecraft:redstone_block", &[]);
+         let wire = wire(&mut registry, 0);
+-        let mut world = SparseWorld::new(registry.air_state());
++        let support = state(&mut registry, "minecraft:stone", &[]);
++    let mut world = SparseWorld::new(registry.air_state());
++    world.set_block(BlockPos::new(1, -1, 0), support).unwrap();
++
+         world.set_block(BlockPos::ZERO, source).unwrap();
+         world.set_block(BlockPos::new(1, 0, 0), wire).unwrap();
+         let rules = Java26Rules::new(registry);
+@@ -431,7 +438,11 @@
+         ],
+     );
+     let output_wire = wire(&mut registry, 0);
+-    let mut world = SparseWorld::new(registry.air_state());
++    let support = state(&mut registry, "minecraft:stone", &[]);
++    let mut world = SparseWorld::new(registry.air_state());
++    world.set_block(BlockPos::new(0, -1, 0), support).unwrap();
++    world.set_block(BlockPos::new(0, -1, 1), support).unwrap();
++
+     world.set_block(BlockPos::new(0, 0, -1), source).unwrap();
+     world.set_block(BlockPos::ZERO, repeater).unwrap();
+     world
+@@ -1873,7 +1884,10 @@
+     let comparator_pos = BlockPos::new(1, 0, 0);
+     let output_block_pos = BlockPos::new(2, 0, 0);
+     let lamp_pos = BlockPos::new(3, 0, 0);
+-    let mut world = SparseWorld::new(registry.air_state());
++    let support = state(&mut registry, "minecraft:stone", &[]);
++    let mut world = SparseWorld::new(registry.air_state());
++    world.set_block(BlockPos::new(1, -1, 0), support).unwrap();
++
+     world.set_block(bulb_pos, copper_bulb).unwrap();
+     world.set_block(lever_pos, lever).unwrap();
+     world.set_block(comparator_pos, comparator).unwrap();
+@@ -2406,7 +2420,10 @@
+         let stone = state(&mut registry, "minecraft:stone", &[]);
+         let comparator_pos = BlockPos::ZERO;
+         let source_pos = BlockPos::new(0, 0, if blocked { -2 } else { -1 });
+-        let mut world = SparseWorld::new(registry.air_state());
++        let support = state(&mut registry, "minecraft:stone", &[]);
++    let mut world = SparseWorld::new(registry.air_state());
++    world.set_block(BlockPos::new(0, -1, 0), support).unwrap();
++
+         world.set_block(comparator_pos, comparator).unwrap();
+         world.set_block(source_pos, empty).unwrap();
+         if blocked {
+diff --git a/crates/redstone-java-26/tests/shapes.rs b/crates/redstone-java-26/tests/shapes.rs
+--- a/crates/redstone-java-26/tests/shapes.rs
++++ b/crates/redstone-java-26/tests/shapes.rs
+@@ -163,7 +163,10 @@
+ fn adding_a_wire_repairs_the_existing_neighbors_shape() {
+     let mut registry = Java26Registry::new();
+     let wire = wire(&mut registry);
+-    let mut world = SparseWorld::new(registry.air_state());
++    let support = state(&mut registry, "minecraft:stone", &[]);
++    let mut world = SparseWorld::new(registry.air_state());
++    world.set_block(BlockPos::new(0, -1, 0), support).unwrap();
++    world.set_block(BlockPos::new(1, -1, 0), support).unwrap();
+     world.set_block(BlockPos::ZERO, wire).unwrap();
+     let rules = Java26Rules::new(registry);
+     let mut simulation = Simulation::load(rules, world, SimulationConfig::default())
+@@ -327,3 +330,39 @@
+     assert_eq!(wall.property("west"), Some("tall"));
+     assert_eq!(wall.property("up"), Some("false"));
+ }
++
++#[test]
++fn unsupported_saved_wires_and_diodes_break_on_a_horizontal_neighbor_update() {
++    for name in ["minecraft:redstone_wire", "minecraft:repeater", "minecraft:comparator"] {
++        let mut registry = Java26Registry::new();
++        let properties = registry.complete_state_properties(name, &BTreeMap::new()).unwrap();
++        let component = registry.resolve_state(name, &properties).unwrap();
++        let source = state(&mut registry, "minecraft:redstone_block", &[]);
++        let mut world = SparseWorld::new(registry.air_state());
++        world.set_block(BlockPos::ZERO, component).unwrap();
++        let mut simulation = Simulation::load(Java26Rules::new(registry), world, SimulationConfig::default()).unwrap();
++        simulation.initialize_loaded().unwrap();
++        assert_eq!(simulation.world().get_block(BlockPos::ZERO), component);
++        simulation.step_with_actions(&[Action::SetBlock { pos: BlockPos::new(1, 0, 0), state: source }]).unwrap();
++        assert_eq!(simulation.world().get_block(BlockPos::ZERO), simulation.world().air(), "{name}");
++    }
++}
++
++#[test]
++fn wire_connects_to_an_empty_jukebox_as_an_official_signal_source() {
++    let mut registry = Java26Registry::new();
++    let wire = wire(&mut registry);
++    let jukebox = state(&mut registry, "minecraft:jukebox", &[("has_record", "false")]);
++    let support = state(&mut registry, "minecraft:stone", &[]);
++    let mut world = SparseWorld::new(registry.air_state());
++    world.set_block(BlockPos::new(0, -1, 0), support).unwrap();
++    world.set_block(BlockPos::ZERO, wire).unwrap();
++    world.set_block(BlockPos::new(1, 0, 0), jukebox).unwrap();
++    let mut simulation = Simulation::load(Java26Rules::new(registry), world, SimulationConfig::default()).unwrap();
++    simulation.initialize().unwrap();
++    let wire = simulation.rules().registry().state(simulation.world().get_block(BlockPos::ZERO)).unwrap();
++    assert_eq!(wire.property("east"), Some("side"));
++    assert_eq!(wire.property("west"), Some("side"));
++    assert_eq!(wire.property("north"), Some("none"));
++    assert_eq!(wire.property("south"), Some("none"));
++}
+diff --git a/crates/redstone-io/src/structure.rs b/crates/redstone-io/src/structure.rs
+--- a/crates/redstone-io/src/structure.rs
++++ b/crates/redstone-io/src/structure.rs
+@@ -301,6 +301,22 @@
+         }
+     }
+     Ok((name, properties))
++}
++
++// Mojang CauldronRenameFix, introduced at data version 2679.
++pub(super) fn upgrade_palette_state(
++    name: &str,
++    mut properties: BTreeMap<String, String>,
++    data_version: Option<i32>,
++) -> (&str, BTreeMap<String, String>) {
++    if name == "minecraft:cauldron" && data_version.is_some_and(|version| version < 2679) {
++        if properties.get("level").is_none_or(|level| level == "0") {
++            properties.clear();
++        } else {
++            return ("minecraft:water_cauldron", properties);
++        }
++    }
++    (name, properties)
+ }
+ 
+ pub(super) fn resolve<R: StructureStateResolver>(
+@@ -932,6 +948,24 @@
+     use super::*;
+ 
+     #[test]
++    fn legacy_cauldron_upgrade_uses_the_official_version_boundary() {
++        for level in 0..=3 {
++            let properties = BTreeMap::from([("level".to_owned(), level.to_string())]);
++            let (name, actual) = upgrade_palette_state("minecraft:cauldron", properties.clone(), Some(2678));
++            if level == 0 {
++                assert_eq!(name, "minecraft:cauldron");
++                assert!(actual.is_empty());
++            } else {
++                assert_eq!(name, "minecraft:water_cauldron");
++                assert_eq!(actual, properties);
++            }
++            for version in [None, Some(2679), Some(4790)] {
++                assert_eq!(upgrade_palette_state("minecraft:cauldron", properties.clone(), version), ("minecraft:cauldron", properties.clone()));
++            }
++        }
++    }
++
++    #[test]
+     fn transform_mirrors_before_rotating() {
+         let transform = StructureTransform {
+             origin: BlockPos::new(10, 20, 30),
+diff --git a/crates/redstone-io/src/structure/litematic.rs b/crates/redstone-io/src/structure/litematic.rs
+--- a/crates/redstone-io/src/structure/litematic.rs
++++ b/crates/redstone-io/src/structure/litematic.rs
+@@ -70,6 +70,7 @@
+         let mut names = Vec::new();
+         for entry in palette {
+             let (name, properties) = super::read_palette_state(entry)?;
++            let (name, properties) = super::upgrade_palette_state(name, properties, root.get("MinecraftDataVersion").and_then(value_i32));
+             let properties = transform_properties(properties, transform);
+             states.push(resolve(resolver, name, &properties)?);
+             names.push(name.to_owned());
+diff --git a/crates/redstone-io/src/structure/vanilla.rs b/crates/redstone-io/src/structure/vanilla.rs
+--- a/crates/redstone-io/src/structure/vanilla.rs
++++ b/crates/redstone-io/src/structure/vanilla.rs
+@@ -19,6 +19,7 @@
+     let mut names = Vec::new();
+     for entry in palette {
+         let (name, properties) = super::read_palette_state(entry)?;
++            let (name, properties) = super::upgrade_palette_state(name, properties, root.get("DataVersion").and_then(value_i32));
+         let properties = transform_properties(properties, transform);
+         states.push(resolve(resolver, name, &properties)?);
+         names.push(name.to_owned());
+diff --git a/crates/redstone-io/src/structure/sponge.rs b/crates/redstone-io/src/structure/sponge.rs
+--- a/crates/redstone-io/src/structure/sponge.rs
++++ b/crates/redstone-io/src/structure/sponge.rs
+@@ -36,7 +36,7 @@
+     } else {
+         schematic
+     };
+-    let palette = decode_palette(block_container, version, transform, resolver)?;
++    let palette = decode_palette(block_container, version, transform, resolver, if version == 1 { Some(SPONGE_V1_DATA_VERSION) } else { schematic.get("DataVersion").and_then(value_i32) })?;
+     let block_data = byte_array(
+         block_container,
+         if version == 3 { "Data" } else { "BlockData" },
+@@ -175,6 +175,7 @@
+     version: i32,
+     transform: StructureTransform,
+     resolver: &mut R,
++    data_version: Option<i32>,
+ ) -> Result<HashMap<u32, (BlockStateId, String)>, StructureError> {
+     let palette_tag = compound(block_container, "Palette")?;
+     if version < 3
+@@ -192,6 +193,7 @@
+             .and_then(|id| u32::try_from(id).ok())
+             .ok_or_else(|| invalid(format!("Palette 项 {state_text} 的索引无效")))?;
+         let (name, explicit_properties) = parse_block_state(state_text)?;
++        let (name, explicit_properties) = super::upgrade_palette_state(name, explicit_properties, data_version);
+         let properties = complete_properties(resolver, name, &explicit_properties)?;
+         let properties = transform_properties(properties, transform);
+         let state = resolve(resolver, name, &properties)?;
+diff --git a/docs/impl.md b/docs/impl.md
+--- a/docs/impl.md
++++ b/docs/impl.md
+@@ -487,3 +487,15 @@
+ 投掷器共用漏斗容器查找和插入语义，包括堆肥桶等没有方块实体的虚拟容器，拒收不等于没有容器。停稳签名仅忽略掉落物年龄与拾取延时，严格循环签名仍包含库存和全部实体状态。
+ 
+ 验证七份原失败样本，原版160刻3511680个位置样本全一致；玻璃门原版对照显式恢复12个移动活塞实体。第二批十二份全部通过二十次操作精确复位。
++
++## 邻居更新与旧版方块状态兼容
++
++活板门和栅栏门只在供电状态变化时联动开合，使用原版标志 2 更新形状与侦测器，不额外广播电路邻居通知。无关更新不再覆盖手动保存的开合状态。
++
++红石线改变强度时，按顺序处理旧状态的间接形状、新状态的相邻形状和间接形状。解释执行与记录完整事件的编译执行共用该流程。失去支撑的保存态红石线、中继器和比较器在收到普通邻居更新时也会掉落。
++
++活塞可推动性与红石信号源类别从官方 26.1.2 的全部 29873 个状态导出，不再通过方块名后缀推测。活塞规则保留原版对伸出活塞、不可破坏方块和四类特殊不可推动方块的限制。树叶不再被错误粘走，空唱片机仍参与红石线连接。
++
++原版结构、Litematic 与 Sponge 的调色板读取统一应用 Mojang 数据版本 2679 的炼药锅迁移：旧版零水位移除 level，非零水位改为 water_cauldron。现代文件中的非法旧状态仍然报错。
++
++Litemora 保存了十五份原版 160 刻回归轨迹，比较结构边界内的全部位置；另有旧炼药锅导入与现代非法状态拒绝测试。样本的操作对照与门洞是否合格分别判断。草地随机生长未纳入当前红石模拟器。

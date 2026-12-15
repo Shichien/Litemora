@@ -1,0 +1,1220 @@
+diff --git a/crates/redstone-java-26/src/rules.rs b/crates/redstone-java-26/src/rules.rs
+--- a/crates/redstone-java-26/src/rules.rs
++++ b/crates/redstone-java-26/src/rules.rs
+@@ -27,10 +27,12 @@
+ mod falling;
+ mod inventory;
+ mod item;
++mod item_motion;
+ mod observer;
+ mod ore;
+ mod physics;
+ mod piston;
++mod piston_entities;
+ mod rail_cart;
+ mod removal;
+ mod shape;
+@@ -52,6 +54,8 @@
+ pub struct Java26Rules {
+     registry: Java26Registry,
+     current_tick: u64,
++    piston_entity_displacements: BTreeMap<EntityId,[f64;3]>,
++    entity_ticks: BTreeMap<EntityId,u64>,
+     listeners: vibration::Listeners,
+     ore: ore::OreTicks,
+     comparator_outputs: BTreeMap<BlockPos, u8>,
+@@ -80,6 +84,8 @@
+         Self {
+             registry,
+             current_tick: 0,
++            piston_entity_displacements: BTreeMap::new(),
++            entity_ticks: BTreeMap::new(),
+             listeners: vibration::Listeners::default(),
+             ore: ore::OreTicks::default(),
+             comparator_outputs: BTreeMap::new(),
+@@ -1596,6 +1602,7 @@
+ 
+     fn begin_tick(&mut self, _tick: redstone_core::GameTick) {
+         self.current_tick = _tick.0;
++        self.piston_entity_displacements.clear();
+         self.block_signal_cache.clear();
+         self.active_hopper = None;
+     }
+@@ -2202,6 +2209,7 @@
+             .filter(|d| d.kind == "minecraft:moving_piston")
+             .cloned()
+         {
++            self.push_piston_entities(ctx,pos)?;
+             let mut data = data;
+             data.fields
+                 .insert("last_ticked".into(), serde_json::json!(ctx.tick.0));
+@@ -2388,7 +2396,11 @@
+         let mut expired = Vec::<EntityId>::new();
+         let mut item_entities = Vec::<EntityId>::new();
+         let entity_ids = ctx.world.entities().map(|(id, _)| *id).collect::<Vec<_>>();
++        self.entity_ticks.retain(|id,_|ctx.world.entity(*id).is_some());
+         for id in entity_ids {
++            let entity_tick=self.entity_ticks.entry(id).or_default();
++            *entity_tick+=1;
++            let entity_tick=*entity_tick;
+             let kind = ctx.world.entity(id).map(|entity| entity.kind.clone());
+             if kind.as_deref().is_some_and(|k| k.ends_with("minecart")) {
+                 self.move_cart(ctx, id)?;
+@@ -2407,33 +2419,17 @@
+                     })
+                 }
+                 Some("minecraft:item") => {
+-                    let Some(fields) = ctx.world.entity_fields_mut(id) else {
+-                        continue;
+-                    };
+-                    let age = fields
+-                        .get("age")
+-                        .and_then(serde_json::Value::as_i64)
+-                        .unwrap_or(0)
+-                        + 1;
+-                    let pickup_delay = fields
+-                        .get("pickup_delay")
+-                        .and_then(serde_json::Value::as_i64)
+-                        .unwrap_or(0);
+-                    let pickup_delay = if pickup_delay > 0 && pickup_delay != 32_767 {
+-                        pickup_delay.saturating_sub(1)
+-                    } else {
+-                        pickup_delay
+-                    };
+-                    fields.insert("age".to_owned(), serde_json::Value::from(age));
+-                    fields.insert(
+-                        "pickup_delay".to_owned(),
+-                        serde_json::Value::from(pickup_delay),
+-                    );
+-                    if age >= 6_000 {
+-                        expired.push(id);
+-                    } else {
+-                        item_entities.push(id);
+-                    }
++                    let Some(fields)=ctx.world.entity_fields_mut(id) else {continue};
++                    let delay=fields.get("pickup_delay").and_then(serde_json::Value::as_i64).unwrap_or(0);
++                    if delay>0&&delay!=32767 {fields.insert("pickup_delay".into(),(delay-1).into());}
++                    let moved=self.move_item_entity(ctx,id,entity_tick)?;
++                    let rate=if moved {2} else {40};
++                    if entity_tick % rate==0 {self.merge_item_entities(ctx,id);}
++                    let Some(fields)=ctx.world.entity_fields_mut(id) else {continue};
++                    let age=fields.get("age").and_then(serde_json::Value::as_i64).unwrap_or(0);
++                    let age=if age == -32768 {age} else {age+1};
++                    fields.insert("age".into(),age.into());
++                    if age>=6000 {expired.push(id);} else {item_entities.push(id);}
+                 }
+                 Some(
+                     "minecraft:arrow"
+diff --git a/crates/redstone-java-26/src/rules/physics.rs b/crates/redstone-java-26/src/rules/physics.rs
+--- a/crates/redstone-java-26/src/rules/physics.rs
++++ b/crates/redstone-java-26/src/rules/physics.rs
+@@ -172,23 +172,33 @@
+     }
+ }
+ 
+-pub(super) fn swept_entity(
++fn sweep_with_shapes(
+     world: &SparseWorld,
+     position: [f64; 3],
+     movement: [f64; 3],
+     width: f64,
+     height: f64,
++    shapes: impl Fn(BlockPos) -> Vec<[f64; 6]>,
+ ) -> ([f64; 3], [bool; 3]) {
+     let half = width / 2.0;
+     let mut low = [position[0] - half, position[1], position[2] - half];
+     let mut high = [position[0] + half, position[1] + height, position[2] + half];
+     let mut obstacles = Vec::new();
+-    boxes_in(
+-        world,
+-        std::array::from_fn(|i| low[i] + movement[i].min(0.0)),
+-        std::array::from_fn(|i| high[i] + movement[i].max(0.0)),
+-        |_, b| obstacles.push(b),
+-    );
++    let min: [f64; 3] = std::array::from_fn(|i| low[i] + movement[i].min(0.0));
++    let max: [f64; 3] = std::array::from_fn(|i| high[i] + movement[i].max(0.0));
++    for x in (min[0].floor() as i32).saturating_sub(1)..=(max[0].floor() as i32).saturating_add(1) {
++        for y in (min[1].floor() as i32).saturating_sub(2)..=(max[1].floor() as i32).saturating_add(1) {
++            for z in (min[2].floor() as i32).saturating_sub(1)..=(max[2].floor() as i32).saturating_add(1) {
++                let pos = BlockPos::new(x,y,z);
++                if world.get_block(pos) != world.air() {
++                    for b in shapes(pos) {
++                        let offset=[x as f64,y as f64,z as f64];
++                        obstacles.push(std::array::from_fn::<_,6,_>(|i| b[i]+offset[i%3]));
++                    }
++                }
++            }
++        }
++    }
+     let order = if movement[0].abs() < movement[2].abs() {
+         [1, 2, 0]
+     } else {
+@@ -214,6 +224,31 @@
+         std::array::from_fn(|i| position[i] + clipped[i]),
+         std::array::from_fn(|i| (movement[i] - clipped[i]).abs() > 1e-7),
+     )
++}
++
++impl Java26Rules {
++    pub(super) fn sweep_entity(&self, world: &SparseWorld, position: [f64;3], movement: [f64;3], width:f64, height:f64) -> ([f64;3],[bool;3]) {
++        self.sweep_entity_excluding_piston(world,position,movement,width,height,None)
++    }
++    pub(super) fn sweep_entity_excluding_piston(&self, world: &SparseWorld, position:[f64;3], movement:[f64;3],width:f64,height:f64,noclip:Option<Direction>) -> ([f64;3],[bool;3]) {
++        sweep_with_shapes(world,position,movement,width,height,|pos| {
++            if let Some(direction)=noclip
++                && let Some(data)=world.block_entity(pos).filter(|d|d.kind=="minecraft:moving_piston") {
++                let facing=match data.fields.get("direction").and_then(Value::as_str).unwrap_or("north") {
++                    "east"=>Direction::East,"west"=>Direction::West,"up"=>Direction::Up,"down"=>Direction::Down,"south"=>Direction::South,_=>Direction::North
++                };
++                let extending=data.fields.get("extending").and_then(Value::as_bool)==Some(true);
++                if direction==if extending {facing} else {facing.opposite()} {
++                    if !extending && data.fields.get("source").and_then(Value::as_bool)==Some(true) {
++                        let moved=data.fields["moved_state"].as_u64().unwrap();
++                        return super::state_updates::piston_base_boxes(BlockStateId(moved as u32));
++                    }
++                    return Vec::new();
++                }
++            }
++            self.collision_boxes(world,pos)
++        })
++    }
+ }
+ 
+ fn ray_hit(
+@@ -297,7 +332,7 @@
+         let entity = ctx.world.entity(id).unwrap();
+         let mut delta = motion(entity);
+         delta[1] -= 0.04;
+-        let (point, blocked) = swept_entity(ctx.world, entity.position, delta, 0.98, 0.98);
++        let (point, blocked) = self.sweep_entity(ctx.world, entity.position, delta, 0.98, 0.98);
+         delta = delta.map(|v| v * 0.98);
+         if blocked[0] {
+             delta[0] = 0.0;
+diff --git a/crates/redstone-java-26/src/rules/rail_cart.rs b/crates/redstone-java-26/src/rules/rail_cart.rs
+--- a/crates/redstone-java-26/src/rules/rail_cart.rs
++++ b/crates/redstone-java-26/src/rules/rail_cart.rs
+@@ -1,4 +1,4 @@
+-use super::physics::{Bounds, motion, set_motion, swept_entity};
++use super::physics::{Bounds, motion, set_motion};
+ use super::*;
+ use serde_json::{Value, json};
+ 
+@@ -76,6 +76,22 @@
+ }
+ 
+ impl Java26Rules {
++    fn move_cart_off_track(&self, ctx:&mut EventContext<'_>, id:EntityId) -> Result<(),RulesError> {
++        let cart=ctx.world.entity(id).unwrap().clone();
++        let mut velocity=motion(&cart);
++        let water=self.state(ctx.world.get_block(entity_block_pos(cart.position)))?.name.as_ref()=="minecraft:water";
++        if !super::physics::flag(&cart,"NoGravity") { velocity[1]-=if water {0.005} else {0.04}; }
++        let max=if water {0.2} else if cart.kind=="minecraft:furnace_minecart" {0.2} else {0.4};
++        velocity[0]=velocity[0].clamp(-max,max); velocity[2]=velocity[2].clamp(-max,max);
++        if super::physics::flag(&cart,"OnGround") {velocity=velocity.map(|v|v*0.5);}
++        let (point,clipped)=self.sweep_entity(ctx.world,cart.position,velocity,0.98,0.7);
++        let grounded=clipped[1]&&velocity[1]<0.0;
++        for i in 0..3 {if clipped[i]{velocity[i]=0.0;}}
++        if !grounded {velocity=velocity.map(|v|v*0.95);}
++        ctx.world.move_entity(id,point);set_motion(ctx.world,id,velocity);
++        ctx.world.entity_fields_mut(id).unwrap().insert("OnGround".into(),json!(grounded));
++        Ok(())
++    }
+     pub(super) fn move_cart(
+         &mut self,
+         ctx: &mut EventContext<'_>,
+@@ -83,7 +99,7 @@
+     ) -> Result<(), RulesError> {
+         let cart = ctx.world.entity(id).unwrap().clone();
+         let Some(rail) = Rail::at(self, ctx.world, cart.position) else {
+-            return Ok(());
++            return self.move_cart_off_track(ctx, id);
+         };
+         let state = self.state(rail.state)?.clone();
+         let mut delta = motion(&cart);
+@@ -127,7 +143,7 @@
+             f64::from(rail.pos.y) + if climb { 1.0 } else { 0.0 },
+             old[2],
+         ];
+-        let (mut point, blocked) = swept_entity(
++        let (mut point, blocked) = self.sweep_entity(
+             ctx.world,
+             start,
+             delta.map(|v| v.clamp(-max, max)),
+diff --git a/crates/redstone-java-26/src/rules/armor_stand.rs b/crates/redstone-java-26/src/rules/armor_stand.rs
+--- a/crates/redstone-java-26/src/rules/armor_stand.rs
++++ b/crates/redstone-java-26/src/rules/armor_stand.rs
+@@ -1,4 +1,4 @@
+-use super::physics::{Bounds, dimensions, flag, motion, set_motion, shape_boxes, swept_entity};
++use super::physics::{Bounds, dimensions, flag, motion, set_motion, shape_boxes};
+ use super::*;
+ 
+ fn has_water(state: &StateDefinition) -> bool {
+@@ -39,7 +39,7 @@
+             "minecraft:slime_block" => 0.8,
+             _ => 0.6,
+         };
+-        let (point, blocked) = swept_entity(ctx.world, pos, velocity, width, height);
++        let (point, blocked) = self.sweep_entity(ctx.world, pos, velocity, width, height);
+         let on_ground = blocked[1] && velocity[1] < 0.0;
+         let bounce = on_ground
+             && self
+diff --git a/crates/redstone-java-26/src/rules/falling.rs b/crates/redstone-java-26/src/rules/falling.rs
+--- a/crates/redstone-java-26/src/rules/falling.rs
++++ b/crates/redstone-java-26/src/rules/falling.rs
+@@ -1,5 +1,5 @@
+ //! Vanilla FallingBlock/BrushableBlock/ScaffoldingBlock lifecycle and falling entities.
+-use super::physics::{Bounds, flag, motion, set_motion, swept_entity};
++use super::physics::{Bounds, flag, motion, set_motion};
+ use super::*;
+ use crate::StateResolver;
+ use redstone_core::EntityData;
+@@ -307,7 +307,7 @@
+         if !flag(&entity, "NoGravity") {
+             velocity[1] -= 0.04;
+         }
+-        let (point, clipped) = swept_entity(
++        let (point, clipped) = self.sweep_entity(
+             ctx.world,
+             entity.position,
+             velocity,
+diff --git a/crates/redstone-java-26/src/rules/state_updates.rs b/crates/redstone-java-26/src/rules/state_updates.rs
+--- a/crates/redstone-java-26/src/rules/state_updates.rs
++++ b/crates/redstone-java-26/src/rules/state_updates.rs
+@@ -36,6 +36,10 @@
+         Direction::South => Direction::East,
+         _ => Direction::North,
+     }
++}
++
++pub(super) fn piston_base_boxes(state: BlockStateId) -> Vec<[f64;6]> {
++    physics::shape_boxes(BlockStateId(DATA.extended[state.0 as usize])).to_vec()
+ }
+ 
+ impl Java26Rules {
+diff --git a/crates/redstone-java-26/src/rules/item_motion.rs b/crates/redstone-java-26/src/rules/item_motion.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/redstone-java-26/src/rules/item_motion.rs
+@@ -0,0 +1,181 @@
++use super::physics::{Bounds, dimensions, flag, motion, set_motion};
++use super::*;
++use serde_json::{Value, json};
++
++impl Java26Rules {
++    pub(super) fn move_item_entity(
++        &self,
++        ctx: &mut EventContext<'_>,
++        id: EntityId,
++        tick: u64,
++    ) -> Result<bool, RulesError> {
++        let entity = ctx.world.entity(id).unwrap().clone();
++        let mut velocity = motion(&entity);
++        let state = self.state(ctx.world.get_block(entity_block_pos(entity.position)))?;
++        match state.name.as_ref() {
++            "minecraft:water" | "minecraft:bubble_column" | "minecraft:lava" => {
++                let drag = if state.name.as_ref() == "minecraft:lava" {
++                    f64::from(0.95_f32)
++                } else {
++                    f64::from(0.99_f32)
++                };
++                velocity[0] *= drag;
++                velocity[2] *= drag;
++                if velocity[1] < f64::from(0.06_f32) {
++                    velocity[1] += 0.0005;
++                }
++            }
++            _ if !flag(&entity, "NoGravity") => velocity[1] -= 0.04,
++            _ => {}
++        }
++        if flag(&entity, "OnGround")
++            && velocity[0] * velocity[0] + velocity[2] * velocity[2] <= f64::from(1e-5_f32)
++            && (tick + id.0) % 4 != 0
++        {
++            set_motion(ctx.world, id, velocity);
++            return Ok(false);
++        }
++        let [width, height] = dimensions(&entity);
++        let (point, clipped) =
++            self.sweep_entity(ctx.world, entity.position, velocity, width, height);
++        let grounded = clipped[1] && velocity[1] < 0.0;
++        let below = entity_block_pos([point[0], point[1] - 0.999999_f32 as f64, point[2]]);
++        let friction = if grounded {
++            let friction: f32 = match self.state(ctx.world.get_block(below))?.name.as_ref() {
++                "minecraft:ice" | "minecraft:packed_ice" | "minecraft:frosted_ice" => 0.98,
++                "minecraft:blue_ice" => 0.989,
++                "minecraft:slime_block" => 0.8,
++                _ => 0.6,
++            };
++            f64::from(friction * 0.98_f32)
++        } else {
++            f64::from(0.98_f32)
++        };
++        for axis in [0, 2] {
++            if clipped[axis] {
++                velocity[axis] = 0.0;
++            }
++            velocity[axis] *= friction;
++        }
++        if clipped[1] {
++            let support = entity_block_pos([point[0], point[1] - 1e-5, point[2]]);
++            velocity[1] = if grounded
++                && self.state(ctx.world.get_block(support))?.name.as_ref()
++                    == "minecraft:slime_block"
++            {
++                -velocity[1] * 0.8
++            } else {
++                0.0
++            };
++        }
++        velocity[1] *= 0.98;
++        ctx.world.move_entity(id, point);
++        set_motion(ctx.world, id, velocity);
++        if flag(&entity, "OnGround") != grounded {
++            ctx.world
++                .entity_fields_mut(id)
++                .unwrap()
++                .insert("OnGround".into(), json!(grounded));
++        }
++        Ok((0..3).any(|axis| entity.position[axis].floor() != point[axis].floor()))
++    }
++
++    pub(super) fn merge_item_entities(&self, ctx: &mut EventContext<'_>, id: EntityId) {
++        let Some(entity) = ctx.world.entity(id).cloned() else {
++            return;
++        };
++        let age = entity
++            .fields
++            .get("age")
++            .and_then(Value::as_i64)
++            .unwrap_or(0);
++        let delay = entity
++            .fields
++            .get("pickup_delay")
++            .and_then(Value::as_i64)
++            .unwrap_or(0);
++        let count = entity
++            .fields
++            .get("item_count")
++            .and_then(Value::as_i64)
++            .unwrap_or(0);
++        let Some(item) = entity.fields.get("item_id").and_then(Value::as_str) else {
++            return;
++        };
++        let maximum = super::item::official_item_max_stack_size(item);
++        if delay == 32767 || age == -32768 || age >= 6000 || count <= 0 || count >= maximum {
++            return;
++        }
++        let bounds = Bounds::entity(&entity);
++        let area = Bounds {
++            min: [bounds.min[0] - 0.5, bounds.min[1], bounds.min[2] - 0.5],
++            max: [bounds.max[0] + 0.5, bounds.max[1], bounds.max[2] + 0.5],
++        };
++        let neighbors = area
++            .entities(ctx.world)
++            .filter(|(other, e)| *other != id && e.kind == "minecraft:item")
++            .map(|(other, _)| other)
++            .collect::<Vec<_>>();
++        for other in neighbors {
++            let Some(a) = ctx.world.entity(id).cloned() else {
++                break;
++            };
++            let Some(b) = ctx.world.entity(other).cloned() else {
++                continue;
++            };
++            let n = a
++                .fields
++                .get("item_count")
++                .and_then(Value::as_i64)
++                .unwrap_or(0);
++            let m = b
++                .fields
++                .get("item_count")
++                .and_then(Value::as_i64)
++                .unwrap_or(0);
++            let other_age = b.fields.get("age").and_then(Value::as_i64).unwrap_or(0);
++            let other_delay = b
++                .fields
++                .get("pickup_delay")
++                .and_then(Value::as_i64)
++                .unwrap_or(0);
++            if n <= 0
++                || m <= 0
++                || n + m > maximum
++                || other_delay == 32767
++                || other_age == -32768
++                || other_age >= 6000
++                || a.fields.get("item_id") != b.fields.get("item_id")
++                || a.fields.get("item_components") != b.fields.get("item_components")
++                || a.fields.get("Owner") != b.fields.get("Owner")
++                || a.fields.get("owner") != b.fields.get("owner")
++            {
++                continue;
++            }
++            let (to, from) = if m < n { (id, other) } else { (other, id) };
++            let fields = ctx.world.entity_fields_mut(to).unwrap();
++            fields.insert("item_count".into(), json!(n + m));
++            fields.insert(
++                "age".into(),
++                json!(
++                    a.fields
++                        .get("age")
++                        .and_then(Value::as_i64)
++                        .unwrap_or(0)
++                        .min(other_age)
++                ),
++            );
++            fields.insert(
++                "pickup_delay".into(),
++                json!(
++                    a.fields
++                        .get("pickup_delay")
++                        .and_then(Value::as_i64)
++                        .unwrap_or(0)
++                        .max(other_delay)
++                ),
++            );
++            ctx.world.remove_entity(from);
++        }
++    }
++}
+diff --git a/crates/redstone-java-26/src/rules/piston_entities.rs b/crates/redstone-java-26/src/rules/piston_entities.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/redstone-java-26/src/rules/piston_entities.rs
+@@ -0,0 +1,243 @@
++use super::physics::{Bounds, dimensions, flag, motion, set_motion};
++use super::*;
++use serde_json::Value;
++
++fn axis(direction: Direction) -> (usize, f64) {
++    match direction {
++        Direction::East => (0, 1.0),
++        Direction::West => (0, -1.0),
++        Direction::Up => (1, 1.0),
++        Direction::Down => (1, -1.0),
++        Direction::South => (2, 1.0),
++        Direction::North => (2, -1.0),
++    }
++}
++impl Java26Rules {
++    fn move_entity_by_piston(
++        &mut self,
++        ctx: &mut EventContext<'_>,
++        id: EntityId,
++        direction: Direction,
++        distance: f64,
++        noclip: Direction,
++    ) -> Result<(),RulesError> {
++        let (axis, sign) = axis(direction);
++        let accumulated = self
++            .piston_entity_displacements
++            .entry(id)
++            .or_insert([0.0; 3]);
++        let next = (accumulated[axis] + distance * sign).clamp(-0.51, 0.51);
++        let delta = next - accumulated[axis];
++        accumulated[axis] = next;
++        if delta.abs() <= 1e-7 {
++            return Ok(());
++        }
++        let entity = ctx.world.entity(id).unwrap().clone();
++        let [width, height] = dimensions(&entity);
++        let mut movement = [0.0; 3];
++        movement[axis] = delta;
++        let (point, _) = self.sweep_entity_excluding_piston(
++            ctx.world,
++            entity.position,
++            movement,
++            width,
++            height,
++            Some(noclip),
++        );
++        ctx.world.move_entity(id, point);
++        // Piston movement applies block contacts immediately, not one entity tick later.
++        let cells=super::physics::Bounds::entity(ctx.world.entity(id).unwrap()).cells().collect::<Vec<_>>();
++        for pos in cells {
++            let state=self.state(ctx.world.get_block(pos))?.clone();
++            if tracks_entity_collisions(&state.behavior) {self.refresh_entity_sensor(ctx,pos,&state,false)?;}
++        }
++        if entity.kind=="minecraft:item" {self.tick_hopper_entity_collisions(ctx,&[id])?;}
++        Ok(())
++    }
++
++    pub(super) fn push_piston_entities(
++        &mut self,
++        ctx: &mut EventContext<'_>,
++        pos: BlockPos,
++    ) -> Result<(), RulesError> {
++        let Some(data) = ctx
++            .world
++            .block_entity(pos)
++            .filter(|d| d.kind == "minecraft:moving_piston")
++            .cloned()
++        else {
++            return Ok(());
++        };
++        let Some(id) = data.fields.get("moved_state").and_then(Value::as_u64) else {
++            return Ok(());
++        };
++        let state = self.state(BlockStateId(id as u32))?.clone();
++        let end = data
++            .fields
++            .get("settle_tick")
++            .and_then(Value::as_u64)
++            .unwrap();
++        if end <= ctx.tick.0 {
++            return Ok(());
++        }
++        let progress = (1.0 - (end - ctx.tick.0) as f64 * 0.5).clamp(0.0, 1.0);
++        let step = (1.0 - progress).min(0.5);
++        let extending = data.fields.get("extending").and_then(Value::as_bool) == Some(true);
++        let source = data.fields.get("source").and_then(Value::as_bool) == Some(true);
++        let facing = match data
++            .fields
++            .get("direction")
++            .and_then(Value::as_str)
++            .unwrap_or("north")
++        {
++            "east" => Direction::East,
++            "west" => Direction::West,
++            "up" => Direction::Up,
++            "down" => Direction::Down,
++            "south" => Direction::South,
++            _ => Direction::North,
++        };
++        let direction = if extending { facing } else { facing.opposite() };
++        let (a, sign) = axis(direction);
++        let (fa, fs) = axis(facing);
++        let moving = if source && !extending {
++            self.registry
++                .state_by_name(
++                    "minecraft:piston_head",
++                    [
++                        ("facing", direction_name(facing)),
++                        (
++                            "type",
++                            if state.name.as_ref() == "minecraft:sticky_piston" {
++                                "sticky"
++                            } else {
++                                "normal"
++                            },
++                        ),
++                        ("short", if progress > 0.25 { "true" } else { "false" }),
++                    ],
++                )
++                .map_err(|e| RulesError::Message(e.to_string()))?
++        } else {
++            state.id
++        };
++        let offset = if extending {
++            progress - 1.0
++        } else {
++            1.0 - progress
++        };
++        let boxes = super::physics::shape_boxes(moving)
++            .iter()
++            .map(|b| {
++                let origin = [pos.x as f64, pos.y as f64, pos.z as f64];
++                let mut b = std::array::from_fn::<_, 6, _>(|i| b[i] + origin[i % 3]);
++                b[fa] += offset * fs;
++                b[fa + 3] += offset * fs;
++                if sign > 0.0 {
++                    b[a + 3] += step;
++                } else {
++                    b[a] -= step;
++                }
++                Bounds {
++                    min: [b[0], b[1], b[2]],
++                    max: [b[3], b[4], b[5]],
++                }
++            })
++            .collect::<Vec<_>>();
++        let entities = ctx
++            .world
++            .entities()
++            .filter(|(_, e)| {
++                e.kind != "minecraft:marker"
++                    && !(e.kind == "minecraft:armor_stand" && flag(e, "Marker"))
++            })
++            .map(|(id, e)| (*id, e.clone()))
++            .collect::<Vec<_>>();
++        for (id, entity) in &entities {
++            if ctx.world.entity(*id).is_none() {continue;}
++            let body = Bounds::entity(entity);
++            let mut distance = 0.0_f64;
++            for b in &boxes {
++                if b.intersects(body) {
++                    distance = distance.max(if sign > 0.0 {
++                        b.max[a] - body.min[a]
++                    } else {
++                        body.max[a] - b.min[a]
++                    });
++                }
++            }
++            if distance > 0.0 {
++                if state.name.as_ref() == "minecraft:slime_block" {
++                    let mut v = motion(entity);
++                    v[a] = sign;
++                    set_motion(ctx.world, *id, v);
++                }
++                self.move_entity_by_piston(
++                    ctx,
++                    *id,
++                    direction,
++                    distance.min(step) + 0.01,
++                    direction,
++                )?;
++                if source && !extending {
++                    let Some(current) = ctx.world.entity(*id) else {continue};
++                    let b = Bounds::entity(current);
++                    let base = Bounds::at(pos, [0.0; 3], [1.0; 3]);
++                    if b.intersects(base) {
++                        let opposite = direction.opposite();
++                        let (_, s) = axis(opposite);
++                        let full = if s > 0.0 {
++                            base.max[a] - b.min[a]
++                        } else {
++                            b.max[a] - base.min[a]
++                        };
++                        let intersect = if s > 0.0 {
++                            base.max[a] - b.min[a].max(base.min[a])
++                        } else {
++                            b.max[a].min(base.max[a]) - base.min[a]
++                        };
++                        if (full - intersect).abs() < 0.01 {
++                            self.move_entity_by_piston(
++                                ctx,
++                                *id,
++                                opposite,
++                                full.min(step) + 0.01,
++                                direction,
++                            )?;
++                        }
++                    }
++                }
++            }
++        }
++        if state.name.as_ref() == "minecraft:honey_block" && a != 1 {
++            let top = super::physics::shape_boxes(state.id)
++                .iter()
++                .map(|b| b[4])
++                .fold(0.0_f64, f64::max);
++            let mut low = [pos.x as f64, pos.y as f64 + top, pos.z as f64];
++            let mut high = [
++                pos.x as f64 + 1.0,
++                pos.y as f64 + 1.500001,
++                pos.z as f64 + 1.0,
++            ];
++            low[fa] += offset * fs;
++            high[fa] += offset * fs;
++            let sticky = Bounds {
++                min: low,
++                max: high,
++            };
++            for (id, entity) in entities {
++                if flag(&entity, "OnGround")
++                    && sticky.intersects(Bounds::entity(&entity))
++                    && entity.position[0] >= low[0]
++                    && entity.position[0] <= high[0]
++                    && entity.position[2] >= low[2]
++                    && entity.position[2] <= high[2]
++                {
++                    if ctx.world.entity(id).is_some() {self.move_entity_by_piston(ctx, id, direction, step, direction)?;}
++                }
++            }
++        }
++        Ok(())
++    }
++}
+diff --git a/crates/redstone-java-26/tests/entity_devices.rs b/crates/redstone-java-26/tests/entity_devices.rs
+--- a/crates/redstone-java-26/tests/entity_devices.rs
++++ b/crates/redstone-java-26/tests/entity_devices.rs
+@@ -3,7 +3,7 @@
+ use serde_json::{Value, json};
+ use std::collections::BTreeMap;
+ 
+-fn block(
++pub(super) fn block(
+     registry: &mut Java26Registry,
+     world: &mut SparseWorld,
+     pos: [i32; 3],
+@@ -24,7 +24,7 @@
+         .unwrap();
+ }
+ 
+-fn entity(kind: &str, position: [f64; 3], fields: Value) -> EntityData {
++pub(super) fn entity(kind: &str, position: [f64; 3], fields: Value) -> EntityData {
+     EntityData {
+         kind: format!("minecraft:{kind}"),
+         position,
+@@ -32,7 +32,7 @@
+     }
+ }
+ 
+-fn sim(registry: Java26Registry, world: SparseWorld) -> Simulation<Java26Rules> {
++pub(super) fn sim(registry: Java26Registry, world: SparseWorld) -> Simulation<Java26Rules> {
+     let mut sim = Simulation::load(
+         Java26Rules::new(registry),
+         world,
+@@ -268,3 +268,60 @@
+         assert_eq!(sim.world().entity(cart).unwrap().position[0] > 1.5, push);
+     }
+ }
++#[test]
++fn audit_off_track_minecart_falls_under_gravity() {
++    let reg = Java26Registry::new();
++    let mut world = SparseWorld::new(reg.air_state());
++    let id = world.spawn_entity(entity("minecart", [0.5, 5.0, 0.5], json!({})));
++    let mut simulation = sim(reg, world);
++    for _ in 0..10 { simulation.step().unwrap(); }
++    let actual = simulation.world().entity(id).unwrap().position;
++    assert!(actual[1] < 4.0, "off-track minecart should fall, actual={actual:?}");
++}
++
++#[test]
++fn audit_dropped_item_falls_under_gravity() {
++    let reg = Java26Registry::new();
++    let mut world = SparseWorld::new(reg.air_state());
++    let id = world.spawn_entity(entity("item", [0.5, 5.0, 0.5], json!({"item_id":"minecraft:stone","item_count":1})));
++    let mut simulation = sim(reg, world);
++    for _ in 0..10 { simulation.step().unwrap(); }
++    let actual = simulation.world().entity(id).unwrap().position;
++    assert!(actual[1] < 4.0, "dropped item should fall, actual={actual:?}");
++}
++
++#[test]
++fn audit_moving_piston_pushes_a_cart_beside_its_head() {
++    let mut reg = Java26Registry::new();
++    let mut world = SparseWorld::new(reg.air_state());
++    for x in -1..=4 { block(&mut reg, &mut world, [x, 0, 0], "stone", &[]); }
++    block(&mut reg, &mut world, [0, 1, 0], "piston", &[("facing","east")]);
++    let source = reg.state_by_name("minecraft:redstone_block", BTreeMap::<String,String>::new()).unwrap();
++    let id = world.spawn_entity(entity("minecart", [1.5, 1.0, 0.5], json!({"NoGravity":true})));
++    let mut simulation = sim(reg, world);
++    simulation.step_with_actions(&[Action::SetBlock{pos:BlockPos::new(-1,1,0),state:source}]).unwrap();
++    for _ in 0..5 { simulation.step().unwrap(); }
++    assert_eq!(prop(&simulation,[0,1,0],"extended"),Some("true"));
++    let actual=simulation.world().entity(id).unwrap().position;
++    assert!(actual[0]>1.8,"extended piston head must displace the intersecting cart, actual={actual:?}");
++}
++#[test]
++fn dropped_items_merge_only_with_identical_components_and_preserve_total_count() {
++    for different in [false,true] {
++        let reg=Java26Registry::new();let mut world=SparseWorld::new(reg.air_state());
++        let components=json!({"minecraft:custom_name":"A"});
++        world.spawn_entity(entity("item",[0.5,2.0,0.5],json!({"NoGravity":true,"item_id":"minecraft:stone","item_count":3,"item_components":components})));
++        world.spawn_entity(entity("item",[0.6,2.0,0.5],json!({"NoGravity":true,"item_id":"minecraft:stone","item_count":5,"item_components":if different {json!({"minecraft:custom_name":"B"})}else{components}})));
++        let mut simulation=sim(reg,world);for _ in 0..40 {simulation.step().unwrap();}
++        assert_eq!(simulation.world().entities().count(),if different {2}else{1});
++        assert_eq!(simulation.world().entities().map(|(_,e)|e.fields["item_count"].as_i64().unwrap()).sum::<i64>(),8);
++    }
++}
++
++#[test]
++fn dropped_item_infinite_lifetime_and_pickup_delay_are_preserved() {
++    let reg=Java26Registry::new();let mut world=SparseWorld::new(reg.air_state());
++    let id=world.spawn_entity(entity("item",[0.5,2.0,0.5],json!({"NoGravity":true,"age":-32768,"pickup_delay":32767,"item_id":"minecraft:stone","item_count":1})));
++    let mut simulation=sim(reg,world);for _ in 0..40 {simulation.step().unwrap();}
++    let e=simulation.world().entity(id).unwrap();assert_eq!(e.fields["age"],-32768);assert_eq!(e.fields["pickup_delay"],32767);
++}
+diff --git a/crates/redstone-java-26/tests/shulker.rs b/crates/redstone-java-26/tests/shulker.rs
+--- a/crates/redstone-java-26/tests/shulker.rs
++++ b/crates/redstone-java-26/tests/shulker.rs
+@@ -578,7 +578,7 @@
+     let comparator_pos = BlockPos::new(0, 0, 1);
+     let power = state(&mut registry, "minecraft:redstone_block", &[]);
+     let box_pos = BlockPos::ZERO;
+-    let hopper_pos = BlockPos::new(0, -1, 0);
++    let hopper_pos = BlockPos::new(-1, -1, 0);
+     let contents = filled_components();
+     let entries = contents["minecraft:container"].as_array().unwrap().iter().map(|entry| json!({
+         "slot": entry["slot"], "item_id": entry["item"]["id"], "count": entry["item"]["count"], "components": entry["item"]["components"]
+@@ -591,6 +591,10 @@
+     data.fields
+         .insert("lock".to_owned(), contents["minecraft:lock"].clone());
+     let mut world = SparseWorld::new(registry.air_state());
++    // Install the collector before destroying the box: physical drops no longer hover.
++    world.set_block(BlockPos::new(-2,-1,0), power).unwrap();
++    world.set_block(hopper_pos, hopper).unwrap();
++    world.set_block_entity(hopper_pos, container("minecraft:hopper", 5, json!([])));
+     world.set_block(box_pos, box_state).unwrap();
+     world.set_block(BlockPos::new(1, 0, 0), piston).unwrap();
+     world.set_block(comparator_pos, comparator).unwrap();
+@@ -618,11 +622,9 @@
+             .unwrap_or(0),
+         0
+     );
++    // The freshly dropped item is collected through the hopper mouth during motion.
+     assert_eq!(sim.world().entities().count(), 1);
+-    assert_eq!(
+-        sim.world().entities().next().unwrap().1.fields["item_components"],
+-        contents
+-    );
++    assert_eq!(sim.world().entities().next().unwrap().1.fields["item_components"], contents);
+     assert_ne!(
+         sim.rules()
+             .registry()
+@@ -638,16 +640,7 @@
+     })
+     .unwrap();
+     sim.run_until(GameTick(9)).unwrap();
+-    sim.apply(Action::SetBlock {
+-        pos: hopper_pos,
+-        state: hopper,
+-    })
+-    .unwrap();
+-    sim.apply(Action::SetBlockEntity {
+-        pos: hopper_pos,
+-        data: container("minecraft:hopper", 5, json!([])),
+-    })
+-    .unwrap();
++    sim.apply(Action::BreakBlock {pos:BlockPos::new(-2,-1,0)}).unwrap();
+     sim.run_until(GameTick(16)).unwrap();
+     assert_eq!(sim.world().entities().count(), 0);
+     assert_eq!(count(&sim, hopper_pos), 1);
+diff --git a/crates/redstone-java-26/tests/entity_motion.rs b/crates/redstone-java-26/tests/entity_motion.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/redstone-java-26/tests/entity_motion.rs
+@@ -0,0 +1,109 @@
++use super::entity_devices::{block, entity, sim};
++use redstone_core::{Action, BlockPos, EntityId};
++use serde_json::{Value, json};
++
++#[test]
++fn entity_motion_matches_official_gametest_positions_each_tick() {
++    let data: Value =
++        serde_json::from_str(include_str!("fixtures/entity-motion/oracle.json")).unwrap();
++    for case in data["cases"].as_array().unwrap() {
++        let c = &case["config"];
++        let mut registry = redstone_java_26::Java26Registry::new();
++        let mut world = redstone_core::SparseWorld::new(registry.air_state());
++        for x in -2..=6 {
++            for z in -2..=2 {
++                block(&mut registry, &mut world, [x, 0, z], "stone", &[]);
++            }
++        }
++        if c["piston"] == true {
++            block(
++                &mut registry,
++                &mut world,
++                [0, 1, 0],
++                "piston",
++                &[("facing", if c["vertical"] == true { "up" } else { "east" })],
++            );
++            if let Some(load) = c["load"].as_str() {
++                block(
++                    &mut registry,
++                    &mut world,
++                    if c["vertical"] == true {
++                        [0, 2, 0]
++                    } else {
++                        [1, 1, 0]
++                    },
++                    load,
++                    &[],
++                );
++            }
++        }
++        if c["detector"]==true {block(&mut registry,&mut world,[2,1,0],"detector_rail",&[("shape","east_west")]);}
++        let power = registry
++            .state_by_name(
++                "minecraft:redstone_block",
++                std::collections::BTreeMap::<String, String>::new(),
++            )
++            .unwrap();
++        let mut simulation = sim(registry, world);
++        for frame in case["frames"].as_array().unwrap() {
++            let tick = frame["tick"].as_u64().unwrap();
++            let mut actions = Vec::new();
++            if tick == 1 {
++                let mut fields = c["fields"].clone();
++                if let Some(v) = fields.as_object_mut().unwrap().remove("no_gravity") {
++                    fields["NoGravity"] = v;
++                }
++                actions.push(Action::SpawnEntity {
++                    id: Some(EntityId(42)),
++                    data: entity(
++                        c["entity"].as_str().unwrap(),
++                        serde_json::from_value(c["position"].clone()).unwrap(),
++                        fields,
++                    ),
++                });
++            }
++            if tick == 3 && c["piston"] == true {
++                actions.push(Action::SetBlock {
++                    pos: BlockPos::new(-1, 1, 0),
++                    state: power,
++                });
++            }
++            if tick == 7 && c["retract"] == true {
++                actions.push(Action::BreakBlock {
++                    pos: BlockPos::new(-1, 1, 0),
++                });
++            }
++            simulation.step_with_actions(&actions).unwrap();
++            if let Some(expected)=frame["detector"].as_str() {
++                let state=simulation.rules().registry().state(simulation.world().get_block(BlockPos::new(2,1,0))).unwrap();
++                assert_eq!(state.property("powered"),Some(expected),"detector signal at tick {tick}");
++            }
++            let actual = simulation.world().entity(EntityId(42)).unwrap();
++            for axis in 0..3 {
++                let expected = frame["position"][axis].as_f64().unwrap();
++                assert!(
++                    (actual.position[axis] - expected).abs() < 1e-6,
++                    "{} tick {tick} axis {axis}: expected {expected}, got {}",
++                    c["id"],
++                    actual.position[axis]
++                );
++            }
++            // Item ground-sleep phase depends on the server-assigned entity ID, not the scenario ID.
++            if c["id"] != "item-fall" || tick < 15 {
++                let velocity = actual
++                    .fields
++                    .get("Motion")
++                    .cloned()
++                    .unwrap_or(json!([0.0, 0.0, 0.0]));
++                for axis in 0..3 {
++                    let expected = frame["motion"][axis].as_f64().unwrap();
++                    assert!(
++                        (velocity[axis].as_f64().unwrap() - expected).abs() < 1e-6,
++                        "{} motion tick {tick} axis {axis}",
++                        c["id"]
++                    );
++                }
++            }
++        }
++    }
++}
+diff --git a/crates/redstone-java-26/tests/suite.rs b/crates/redstone-java-26/tests/suite.rs
+--- a/crates/redstone-java-26/tests/suite.rs
++++ b/crates/redstone-java-26/tests/suite.rs
+@@ -27,3 +27,5 @@
+ mod shulker;
+ #[path = "tripple-piston-extender.rs"]
+ mod tripple_piston_extender;
++
++mod entity_motion;
+diff --git a/crates/redstone-java-26/tests/fixtures/entity-motion/oracle.json b/crates/redstone-java-26/tests/fixtures/entity-motion/oracle.json
+new file mode 100644
+--- /dev/null
++++ b/crates/redstone-java-26/tests/fixtures/entity-motion/oracle.json
+@@ -0,0 +1,200 @@
++{"version":"26.1.2","source":"Official Mojang 26.1.2 GameTest","cases":[
++{"config":{"id":"item-fall","entity":"item","position":[0.5,5,0.5],"fields":{"item_id":"minecraft:stone","item_count":1}},"frames":[
++{"tick":1,"position":[0.5,4.96,0.5],"motion":[0.0,-0.0392,0.0]},
++{"tick":2,"position":[0.5,4.8808,0.5],"motion":[0.0,-0.07761599999999999,0.0]},
++{"tick":3,"position":[0.5,4.763184,0.5],"motion":[0.0,-0.11526368,0.0]},
++{"tick":4,"position":[0.5,4.60792032,0.5],"motion":[0.0,-0.15215840639999997,0.0]},
++{"tick":5,"position":[0.5,4.4157619136,0.5],"motion":[0.0,-0.18831523827199997,0.0]},
++{"tick":6,"position":[0.5,4.187446675328,0.5],"motion":[0.0,-0.22374893350655997,0.0]},
++{"tick":7,"position":[0.5,3.92369774182144,0.5],"motion":[0.0,-0.25847395483642877,0.0]},
++{"tick":8,"position":[0.5,3.6252237869850115,0.5],"motion":[0.0,-0.2925044757397002,0.0]},
++{"tick":9,"position":[0.5,3.2927193112453113,0.5],"motion":[0.0,-0.32585438622490615,0.0]},
++{"tick":10,"position":[0.5,2.9268649250204053,0.5],"motion":[0.0,-0.358537298500408,0.0]},
++{"tick":11,"position":[0.5,2.528327626519997,0.5],"motion":[0.0,-0.3905665525303998,0.0]},
++{"tick":12,"position":[0.5,2.0977610739895973,0.5],"motion":[0.0,-0.42195522147979175,0.0]},
++{"tick":13,"position":[0.5,1.6358058525098056,0.5],"motion":[0.0,-0.4527161170501959,0.0]},
++{"tick":14,"position":[0.5,1.1430897354596097,0.5],"motion":[0.0,-0.48286179470919194,0.0]},
++{"tick":15,"position":[0.5,1.0,0.5],"motion":[0.0,-0.0,0.0]},
++{"tick":16,"position":[0.5,1.0,0.5],"motion":[0.0,-0.04,0.0]},
++{"tick":17,"position":[0.5,1.0,0.5],"motion":[0.0,-0.08,0.0]},
++{"tick":18,"position":[0.5,1.0,0.5],"motion":[0.0,-0.12,0.0]},
++{"tick":19,"position":[0.5,1.0,0.5],"motion":[0.0,-0.0,0.0]},
++{"tick":20,"position":[0.5,1.0,0.5],"motion":[0.0,-0.04,0.0]}
++]},
++{"config":{"id":"cart-fall","entity":"minecart","position":[0.5,5,0.5],"fields":{}},"frames":[
++{"tick":1,"position":[0.5,4.96,0.5],"motion":[0.0,-0.038,0.0]},
++{"tick":2,"position":[0.5,4.882,0.5],"motion":[0.0,-0.0741,0.0]},
++{"tick":3,"position":[0.5,4.7679,0.5],"motion":[0.0,-0.108395,0.0]},
++{"tick":4,"position":[0.5,4.619505,0.5],"motion":[0.0,-0.14097525,0.0]},
++{"tick":5,"position":[0.5,4.43852975,0.5],"motion":[0.0,-0.1719264875,0.0]},
++{"tick":6,"position":[0.5,4.226603262499999,0.5],"motion":[0.0,-0.201330163125,0.0]},
++{"tick":7,"position":[0.5,3.985273099374999,0.5],"motion":[0.0,-0.22926365496874998,0.0]},
++{"tick":8,"position":[0.5,3.7160094444062493,0.5],"motion":[0.0,-0.2558004722203125,0.0]},
++{"tick":9,"position":[0.5,3.420208972185937,0.5],"motion":[0.0,-0.28101044860929686,0.0]},
++{"tick":10,"position":[0.5,3.09919852357664,0.5],"motion":[0.0,-0.304959926178832,0.0]},
++{"tick":11,"position":[0.5,2.754238597397808,0.5],"motion":[0.0,-0.32771192986989034,0.0]},
++{"tick":12,"position":[0.5,2.3865266675279178,0.5],"motion":[0.0,-0.3493263333763958,0.0]},
++{"tick":13,"position":[0.5,1.9972003341515219,0.5],"motion":[0.0,-0.36986001670757596,0.0]},
++{"tick":14,"position":[0.5,1.587340317443946,0.5],"motion":[0.0,-0.38936701587219713,0.0]},
++{"tick":15,"position":[0.5,1.1579733015717488,0.5],"motion":[0.0,-0.40789866507858724,0.0]},
++{"tick":16,"position":[0.5,1.0,0.5],"motion":[0.0,-0.0,0.0]},
++{"tick":17,"position":[0.5,1.0,0.5],"motion":[0.0,-0.0,0.0]},
++{"tick":18,"position":[0.5,1.0,0.5],"motion":[0.0,-0.0,0.0]},
++{"tick":19,"position":[0.5,1.0,0.5],"motion":[0.0,-0.0,0.0]},
++{"tick":20,"position":[0.5,1.0,0.5],"motion":[0.0,-0.0,0.0]}
++]},
++{"config":{"id":"cart-piston","entity":"minecart","position":[1.5,1,0.5],"fields":{"no_gravity":true},"piston":true},"frames":[
++{"tick":1,"position":[1.5,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":2,"position":[1.5,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":3,"position":[2.000000009536743,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":4,"position":[2.500000009536743,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":5,"position":[2.500000009536743,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":6,"position":[2.500000009536743,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":7,"position":[2.500000009536743,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":8,"position":[2.500000009536743,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":9,"position":[2.500000009536743,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":10,"position":[2.500000009536743,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":11,"position":[2.500000009536743,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":12,"position":[2.500000009536743,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":13,"position":[2.500000009536743,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":14,"position":[2.500000009536743,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":15,"position":[2.500000009536743,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":16,"position":[2.500000009536743,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":17,"position":[2.500000009536743,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":18,"position":[2.500000009536743,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":19,"position":[2.500000009536743,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":20,"position":[2.500000009536743,1.0,0.5],"motion":[0.0,0.0,0.0]}
++]},
++{"config":{"id":"item-piston","entity":"item","position":[1.5,1,0.5],"fields":{"no_gravity":true,"item_id":"minecraft:stone","item_count":1},"piston":true},"frames":[
++{"tick":1,"position":[1.5,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":2,"position":[1.5,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":3,"position":[1.635,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":4,"position":[2.135,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":5,"position":[2.135,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":6,"position":[2.135,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":7,"position":[2.135,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":8,"position":[2.135,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":9,"position":[2.135,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":10,"position":[2.135,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":11,"position":[2.135,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":12,"position":[2.135,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":13,"position":[2.135,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":14,"position":[2.135,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":15,"position":[2.135,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":16,"position":[2.135,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":17,"position":[2.135,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":18,"position":[2.135,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":19,"position":[2.135,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":20,"position":[2.135,1.0,0.5],"motion":[0.0,0.0,0.0]}
++]},
++{"config":{"id":"stand-slime","entity":"armor_stand","position":[2.5,1,0.5],"fields":{"no_gravity":true},"piston":true,"load":"slime_block"},"frames":[
++{"tick":1,"position":[2.5,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":2,"position":[2.5,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":3,"position":[2.76,1.0,0.5],"motion":[1.0,0.0,0.0]},
++{"tick":4,"position":[3.26,1.0,0.5],"motion":[1.0,0.0,0.0]},
++{"tick":5,"position":[3.26,1.0,0.5],"motion":[1.0,0.0,0.0]},
++{"tick":6,"position":[3.26,1.0,0.5],"motion":[1.0,0.0,0.0]},
++{"tick":7,"position":[3.26,1.0,0.5],"motion":[1.0,0.0,0.0]},
++{"tick":8,"position":[3.26,1.0,0.5],"motion":[1.0,0.0,0.0]},
++{"tick":9,"position":[3.26,1.0,0.5],"motion":[1.0,0.0,0.0]},
++{"tick":10,"position":[3.26,1.0,0.5],"motion":[1.0,0.0,0.0]},
++{"tick":11,"position":[3.26,1.0,0.5],"motion":[1.0,0.0,0.0]},
++{"tick":12,"position":[3.26,1.0,0.5],"motion":[1.0,0.0,0.0]},
++{"tick":13,"position":[3.26,1.0,0.5],"motion":[1.0,0.0,0.0]},
++{"tick":14,"position":[3.26,1.0,0.5],"motion":[1.0,0.0,0.0]},
++{"tick":15,"position":[3.26,1.0,0.5],"motion":[1.0,0.0,0.0]},
++{"tick":16,"position":[3.26,1.0,0.5],"motion":[1.0,0.0,0.0]},
++{"tick":17,"position":[3.26,1.0,0.5],"motion":[1.0,0.0,0.0]},
++{"tick":18,"position":[3.26,1.0,0.5],"motion":[1.0,0.0,0.0]},
++{"tick":19,"position":[3.26,1.0,0.5],"motion":[1.0,0.0,0.0]},
++{"tick":20,"position":[3.26,1.0,0.5],"motion":[1.0,0.0,0.0]}
++]},
++{"config":{"id":"stand-honey","entity":"armor_stand","position":[1.5,1.9375,0.5],"fields":{},"piston":true,"load":"honey_block"},"frames":[
++{"tick":1,"position":[1.5,1.9375,0.5],"motion":[0.0,-0.0784000015258789,0.0]},
++{"tick":2,"position":[1.5,1.9375,0.5],"motion":[0.0,-0.0784000015258789,0.0]},
++{"tick":3,"position":[2.0,1.9375,0.5],"motion":[0.0,-0.0784000015258789,0.0]},
++{"tick":4,"position":[2.5,1.9375,0.5],"motion":[0.0,-0.0784000015258789,0.0]},
++{"tick":5,"position":[2.5,1.9375,0.5],"motion":[0.0,-0.0784000015258789,0.0]},
++{"tick":6,"position":[2.5,1.9375,0.5],"motion":[0.0,-0.0784000015258789,0.0]},
++{"tick":7,"position":[2.5,1.9375,0.5],"motion":[0.0,-0.0784000015258789,0.0]},
++{"tick":8,"position":[2.5,1.9375,0.5],"motion":[0.0,-0.0784000015258789,0.0]},
++{"tick":9,"position":[2.5,1.9375,0.5],"motion":[0.0,-0.0784000015258789,0.0]},
++{"tick":10,"position":[2.5,1.9375,0.5],"motion":[0.0,-0.0784000015258789,0.0]},
++{"tick":11,"position":[2.5,1.9375,0.5],"motion":[0.0,-0.0784000015258789,0.0]},
++{"tick":12,"position":[2.5,1.9375,0.5],"motion":[0.0,-0.0784000015258789,0.0]},
++{"tick":13,"position":[2.5,1.9375,0.5],"motion":[0.0,-0.0784000015258789,0.0]},
++{"tick":14,"position":[2.5,1.9375,0.5],"motion":[0.0,-0.0784000015258789,0.0]},
++{"tick":15,"position":[2.5,1.9375,0.5],"motion":[0.0,-0.0784000015258789,0.0]},
++{"tick":16,"position":[2.5,1.9375,0.5],"motion":[0.0,-0.0784000015258789,0.0]},
++{"tick":17,"position":[2.5,1.9375,0.5],"motion":[0.0,-0.0784000015258789,0.0]},
++{"tick":18,"position":[2.5,1.9375,0.5],"motion":[0.0,-0.0784000015258789,0.0]},
++{"tick":19,"position":[2.5,1.9375,0.5],"motion":[0.0,-0.0784000015258789,0.0]},
++{"tick":20,"position":[2.5,1.9375,0.5],"motion":[0.0,-0.0784000015258789,0.0]}
++]},
++{"config":{"id":"cart-retract","entity":"minecart","position":[1.5,1,0.5],"fields":{"no_gravity":true},"piston":true,"retract":true},"frames":[
++{"tick":1,"position":[1.5,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":2,"position":[1.5,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":3,"position":[2.000000009536743,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":4,"position":[2.500000009536743,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":5,"position":[2.500000009536743,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":6,"position":[2.500000009536743,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":7,"position":[2.500000009536743,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":8,"position":[2.500000009536743,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":9,"position":[2.500000009536743,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":10,"position":[2.500000009536743,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":11,"position":[2.500000009536743,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":12,"position":[2.500000009536743,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":13,"position":[2.500000009536743,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":14,"position":[2.500000009536743,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":15,"position":[2.500000009536743,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":16,"position":[2.500000009536743,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":17,"position":[2.500000009536743,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":18,"position":[2.500000009536743,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":19,"position":[2.500000009536743,1.0,0.5],"motion":[0.0,0.0,0.0]},
++{"tick":20,"position":[2.500000009536743,1.0,0.5],"motion":[0.0,0.0,0.0]}
++]},
++{"config":{"id":"stand-slime-up","entity":"armor_stand","position":[0.5,3,0.5],"fields":{},"piston":true,"load":"slime_block","vertical":true},"frames":[
++{"tick":1,"position":[0.5,3.0,0.5],"motion":[0.0,-0.0784000015258789,0.0]},
++{"tick":2,"position":[0.5,3.0,0.5],"motion":[0.0,-0.001567998535156222,0.0]},
++{"tick":3,"position":[0.5,3.51,0.5],"motion":[0.0,1.0,0.0]},
++{"tick":4,"position":[0.5,4.51,0.5],"motion":[0.0,0.9016000175476074,0.0]},
++{"tick":5,"position":[0.5,5.411600017547607,0.5],"motion":[0.0,0.805168032867432,0.0]},
++{"tick":6,"position":[0.5,6.216768050415039,0.5],"motion":[0.0,0.710664686041566,0.0]},
++{"tick":7,"position":[0.5,6.9274327364566055,0.5],"motion":[0.0,0.618051404349709,0.0]},
++{"tick":8,"position":[0.5,7.545484140806314,0.5],"motion":[0.0,0.527290386525231,0.0]},
++{"tick":9,"position":[0.5,8.072774527331545,0.5],"motion":[0.0,0.4383445873261134,0.0]},
++{"tick":10,"position":[0.5,8.511119114657658,0.5],"motion":[0.0,0.3511777024144717,0.0]},
++{"tick":11,"position":[0.5,8.86229681707213,0.5],"motion":[0.0,0.26575415353848647,0.0]},
++{"tick":12,"position":[0.5,9.128050970610616,0.5],"motion":[0.0,0.18203907401069602,0.0]},
++{"tick":13,"position":[0.5,9.310090044621312,0.5],"motion":[0.0,0.09999829447672298,0.0]},
++{"tick":14,"position":[0.5,9.410088339098035,0.5],"motion":[0.0,0.019598328968625716,0.0]},
++{"tick":15,"position":[0.5,9.42968666806666,0.5],"motion":[0.0,-0.05919363876281724,0.0]},
++{"tick":16,"position":[0.5,9.370493029303843,0.5],"motion":[0.0,-0.13640976864246884,0.0]},
++{"tick":17,"position":[0.5,9.234083260661373,0.5],"motion":[0.0,-0.21208157739730824,0.0]},
++{"tick":18,"position":[0.5,9.022001683264065,0.5],"motion":[0.0,-0.286239951420376,0.0]},
++{"tick":19,"position":[0.5,8.73576173184369,0.5],"motion":[0.0,-0.35891515937744123,0.0]},
++{"tick":20,"position":[0.5,8.376846572466249,0.5],"motion":[0.0,-0.4301368645615347,0.0]}
++]},
++{"config":{"id":"cart-piston-detector","entity":"minecart","position":[1.5,1,0.5],"fields":{"no_gravity":true},"piston":true,"detector":true},"frames":[
++{"tick":1,"position":[1.5,1.0,0.5],"motion":[0.0,0.0,0.0],"detector":"false"},
++{"tick":2,"position":[1.5,1.0,0.5],"motion":[0.0,0.0,0.0],"detector":"false"},
++{"tick":3,"position":[2.000000009536743,1.0,0.5],"motion":[0.0,0.0,0.0],"detector":"true"},
++{"tick":4,"position":[2.500000009536743,1.0625,0.5],"motion":[0.0,0.0,0.0],"detector":"true"},
++{"tick":5,"position":[2.500000009536743,1.0625,0.5],"motion":[0.0,0.0,0.0],"detector":"true"},
++{"tick":6,"position":[2.500000009536743,1.0625,0.5],"motion":[0.0,0.0,0.0],"detector":"true"},
++{"tick":7,"position":[2.500000009536743,1.0625,0.5],"motion":[0.0,0.0,0.0],"detector":"true"},
++{"tick":8,"position":[2.500000009536743,1.0625,0.5],"motion":[0.0,0.0,0.0],"detector":"true"},
++{"tick":9,"position":[2.500000009536743,1.0625,0.5],"motion":[0.0,0.0,0.0],"detector":"true"},
++{"tick":10,"position":[2.500000009536743,1.0625,0.5],"motion":[0.0,0.0,0.0],"detector":"true"},
++{"tick":11,"position":[2.500000009536743,1.0625,0.5],"motion":[0.0,0.0,0.0],"detector":"true"},
++{"tick":12,"position":[2.500000009536743,1.0625,0.5],"motion":[0.0,0.0,0.0],"detector":"true"},
++{"tick":13,"position":[2.500000009536743,1.0625,0.5],"motion":[0.0,0.0,0.0],"detector":"true"},
++{"tick":14,"position":[2.500000009536743,1.0625,0.5],"motion":[0.0,0.0,0.0],"detector":"true"},
++{"tick":15,"position":[2.500000009536743,1.0625,0.5],"motion":[0.0,0.0,0.0],"detector":"true"},
++{"tick":16,"position":[2.500000009536743,1.0625,0.5],"motion":[0.0,0.0,0.0],"detector":"true"},
++{"tick":17,"position":[2.500000009536743,1.0625,0.5],"motion":[0.0,0.0,0.0],"detector":"true"},
++{"tick":18,"position":[2.500000009536743,1.0625,0.5],"motion":[0.0,0.0,0.0],"detector":"true"},
++{"tick":19,"position":[2.500000009536743,1.0625,0.5],"motion":[0.0,0.0,0.0],"detector":"true"},
++{"tick":20,"position":[2.500000009536743,1.0625,0.5],"motion":[0.0,0.0,0.0],"detector":"true"}
++]}
++]}
+diff --git a/docs/impl.md b/docs/impl.md
+--- a/docs/impl.md
++++ b/docs/impl.md
+@@ -499,3 +499,15 @@
+ 原版结构、Litematic 与 Sponge 的调色板读取统一应用 Mojang 数据版本 2679 的炼药锅迁移：旧版零水位移除 level，非零水位改为 water_cauldron。现代文件中的非法旧状态仍然报错。
+ 
+ Litemora 保存了十五份原版 160 刻回归轨迹，比较结构边界内的全部位置；另有旧炼药锅导入与现代非法状态拒绝测试。样本的操作对照与门洞是否合格分别判断。草地随机生长未纳入当前红石模拟器。
++
++## 实体运动与移动活塞
++
++补齐无轨矿车的重力、速度限幅、地面阻尼及离地阻尼；掉落物执行重力、运动碰撞、地面摩擦、黏液反弹和同物品组件的合并，保留无限寿命与无限拾取延时。合并不丢失物品组件或混合不同归属物品。
++
++移动活塞按半格进度扫过实体，处理普通推动、黏液轴向速度、蜂蜜水平携带和回缩基座挤出。同一实体每轴每刻的活塞位移限制为 0.51 格。推动后即时处理探测铁轨、压力板和漏斗接触，不等下一次实体刻。
++
++所有扫掠运动共用动态碰撞形状，查询同时覆盖碰撞体伸入的相邻格。活塞推动自身采用原版方向性 NOCLIP，回缩时仍保留静止基座碰撞。
++
++九个官方 26.1.2 GameTest 场景各核对二十刻的位置；同步核对可稳定比较的速度和矿车入探测铁轨的信号时序。掉落物地面休眠的内部速度相位依赖实体真实编号，仅对该阶段比较位置。测试保存在 tests/entity_motion.rs 与 tests/fixtures/entity-motion/oracle.json。停稳签名仅规范化已落地物品的内部竖直速度积累；完整循环签名仍严格包含实体状态和物品年龄。
++
++本轮未扩展水平流体传播、载人矿车、完整船运动、生物行为和物品受困方块时的全部脱困规则；不保证所有真实实体机关已通过。

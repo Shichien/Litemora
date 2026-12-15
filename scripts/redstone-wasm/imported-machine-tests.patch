@@ -1,0 +1,1617 @@
+diff --git a/crates/redstone-java-26/tests/fixtures/imported-machines/reden-33pidibang-1.litematic b/crates/redstone-java-26/tests/fixtures/imported-machines/reden-33pidibang-1.litematic
+new file mode 100644
+index 0000000000000000000000000000000000000000..f60304e7e6cf43d8dd867d879567eaf0654efd8b
+GIT binary patch
+literal 807
+zcmV+?1K9i@iwFP!00000|HW6$Zqq;z9w$!YI;~o&0+l$>UOAO3r~YyPiXvJnZs{hT
+zloigdwce1lry?qG;Q$YSxNzVJ5GTZAa6+7T4rXm9PE{wQ`GJw__0G=Dx3lx@k6nN~
+zEbnoFHO1<BhiP_*D&$fCEPcsCv0H<p3(g*D=8=sJr32o;ZG}vu2Vi|{Km4X_m^0cv
+z>G3*G)h^8MikdG&E{^y4DdxdylfM}%PpF)w@|4O2aG<n<VNLNsN050aJ;7u8+?GwD
+z$;2Yffz-_3@@4HsNSdkxGn-BQTq<w^?(r%U#~q_X={FllZtgf>KW6k<d@2N$9=K49
+zJ%?^rIR~Z4?Y^d%jPDJw!H5OUhIx~m1LPo)Rp=|LQEz}x^vuz-NbXjW2K%gkKav%v
+zx3(M?7y4x2QlI=9y$bYw<8t%j`5O6n^$48YqP-RYSk4x`kLdgMMhx>T*VAM9yLtco
+z{oyS+U5BIhzuNDPUX$v<n^kL_I>u&Ya>PFOi6r)sDJFy;X?VkmeFl^{lCLmu`Ui=1
+zHoWaDTq~pSh_(?i4tUHtGYF?lbT%wa$P5XYAt7_rIi*vX`KUFT!QbkTalX-6b@v!2
+z`X=h@sX9bf@tM%51VOrGB?DBNV@S5hLJhW%0v#xXl9mA2A@@v8NJX_=Ga$1T_Lv2-
+zg$gKt9ju!vmO?MoWL9Z$g;z&QYLmrF5E8t^=@jt>#TU0FcuCX9cr$fYBUZ&Za<Hw5
+zWwa|5>dX%@%Uh_4dnc8E8=oW0)<j2d)98@~>r1H|C`Nv|qfdj2(K^l-Qs+LtB;X-Z
+z5KYfy5}sk;an_K+t5nS@?U$i=B%>rLYd!mPI%eZtb%l+c!z|7WVEni%tl*)~PQbeR
+zH^NZW%+KYCUg|{(%)R3hhq_6NBAC|7n&Q5Y$$|m<-ne*uQ<0!$%)P9Js4~{?Pzg5S
+zjg#Pbe&TK6U!4jA(57-G*q&^O$#HksGc68tqWj5(?fZXWjlu$Z;9p95E4=SFxtHDw
+lXU*@AkGn#1GtflmT&SB1qPyR$roUAd`~mN|x*&uN005F~lOX^A
+
+literal 0
+HcmV?d00001
+
+diff --git a/crates/redstone-java-26/tests/fixtures/imported-machines/reden-44pdb-1.litematic b/crates/redstone-java-26/tests/fixtures/imported-machines/reden-44pdb-1.litematic
+new file mode 100644
+index 0000000000000000000000000000000000000000..3105c1d7bbe282e0c32a9ca19611e3b98edf161f
+GIT binary patch
+literal 1109
+zcmV-b1giTViwFP!00000|HW9rZrer>9agl(NH$ETt_##HkW=8?njBi7=)q2`pgFh|
+zYB!Zn%32)Bi&9*HTt${oZqW}20;AWqf8bNkIphn90KFRhg8YFyOD;uGrYXmi(*=ax
+znVp%pJ3BMGR0W^}E8E<|me1O9i%Iqr{eTM(;Pzi7D32&8SHRjv$sCd~p}Nbv_{c{l
+z(E%`i|K-n>WfK+@cUw5T%@cM77HeM16#@4;JNyVsU>uUYdFqGM+teRXzX%pow=ih=
+zyeC7*5>&s(4h<iPz9&h<AkMCk%zfyJ)=vR({<UC!vo8;X4_1#me4lxpSm>#6`&|Su
+z&nz&%Wi%}R;Ca+LP=Rt}IjD@73s4Qs?nv5`vfYQcnf7?6n!R~(ba^x28Nl*Zb^Qgv
+z&##G5T7N~FquEQFy%<j0->B|Pah9|~meM%yE&c9*vGS6DBhH8SQi3T1hMCfQvXPK0
+z6ZY*$-X^N9#eQo<(+ybN!(#(s^-1m6a84ph&Hfn4Ehs6yZDjz~XmIZjMXv7Ej$@og
+zf_MrBo<!qM*8v`eqtnqeo-{ICv6eO$wy_;8gmY^ndNpk>frhUqG(+Y^*%)d=Lxa|w
+zY>|HyVz;Io6Z)t9rUCYbfydfhre@UM=w3OWu;w8heL0%Ctw|fYr%*b40dxO+H&r|i
+z(AQvprq0~7wg5IiDJ$NFnWGrDGl0K;Rd&9(^GwBId(Qyt)fE(VTh~3MO&rBp?G`N8
+z(Q~N0gbBRMquKzJ=2o4`j;bcQ=zuOdOS<TU%1PSSnTt|lh4^>lqOsVGtK(OUQ<>51
+zj}mr(tm!gOqVEx8rS6L!`jTTnvd97nAM|?`%mso96_}pzkSI_1iVC<xlsP~Wi>G>G
+zfIb+XkFY*YuzYj^Nn*_b_c0qSHj{-Hu0*3n(1p>o8I7hXy}Jl|rn}4WWeTn6?#iJi
+z-4%0f<_2VHzRg+`Vlj4X?{;EO><8#SC%6eya}K&}2*!gPtKq7NRG~PU&I0kVr!L(K
+zAhDs)KNcQJ%7}}G#&#b_%9CNU$CVGRbhbAixp{aqJzbN$h2$Jp2tV&s!ezzAmlESH
+zW}I`@CZceCZ^@pMennk&l_-vYi-hs?U5%HpoABZPdSb=!vhF6AUgXVvbsj~R^UeX3
+zA>eS<6`phL1&v2^bWqnmjp{(fpDQ|@u|T#QDu>LY+F*QXL8Yg@egZ0`v@GfOGq=<_
+zK;IuWU1ZPcvtjz3b%Qr#oTB%qm9&{>XwKD8wC<$u-Rs<K8EJ7qXv6F%oUCPq@6yy2
+zKhnNCcA4<bfuzOsvDtCi5jstByU$ueN>=pIHLI$h8&b1+yO@p`c(Z%GTwc~^`<8gO
+zw^G5fb(I5&Q{}xSdBHv9N7j_5wmJEq()s!M+tGhY$+zKSx6hsA+whk9v&zMqC%IaL
+b=2<CPeJ)mZ`uoYBU<UjLNXfIKG7|s*`$8~z
+
+literal 0
+HcmV?d00001
+
+diff --git a/crates/redstone-java-26/tests/fixtures/imported-machines/reden-accessible-loader-v2.litematic b/crates/redstone-java-26/tests/fixtures/imported-machines/reden-accessible-loader-v2.litematic
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9ffde7cf717609210ecfdc83d89958d4a34e269
+GIT binary patch
+literal 2327
+zcmV+y3F!78iwFP!00000|J_^7k0VDFf8B16+n(8-j||Bw*@2E(A`VDlS4jjbfhN1N
+zt4*{Eh8c|jA)In|*)FEtWxC7ru|mj+!Xb#mE~iK+QX(O7;KZ2&BSj$P76^X;+=9d*
+z2W|+7SM6?hPrKc2e@q6&(u`HrRlj=g)%&b!R{$zd`YvrT?sye==A~ofWz(dd#~L;@
+z8vNL>IkBi~?BA$>w#y#U0w@mwXW{oTei!lk1ix3H4Eh~MFu|w?@>7QOTQ)Zjb_Ef%
+zMr<kstziGFI%wY_9SWB^%%P@Bn&Kv5E`;41Q8#aR)IFqb1u8X{cd0AEbtrZD5p}5r
+z#U`;ms>4!~n9ON`+Uvq1aEcChMSCGo+7b0cg!EK|)N;v5-Q<qxQbC6UwxR(?Z6;{l
+z69jv#ddnuBHypMe4YQDp?g&9Kk?2qsE^D=7^hE@%ML_K|oDy{is)7ZYaC_$?qN2xp
+zaj4w9X%;_nGP#S1o4MSn3zu{)&Xa)4N2sE%%@HLcPiqsq2?fEsDYR=i*_o&}pZ4+z
+zLC&MLl*H9GhUC&NmE=yhyV#b#AojdyQJb8Aa^u3pmEbY9x<%ZBIwuEpkF}gUtLrXD
+zFNZ!9lowJFks42Mht`jnOB0AipIlJBst4Xe^Oz;6_UQ{6!QO_gfui}X`E5BNh^q-7
+zmF|J&Q7&n>(RxotNWqM{OPHNU?juVSy*BAmC`*p&V_mN&n0atg?=rb3iFI^(EU07U
+zhzc|NU|;+TSG=!9h)+a_Chv5)H)^j%n;uddmF`n9@|aO<Myog+<6A>cnY2!YIUWkF
+zLmdHngLu@!1|mv?h4J8TZ!R8UhBmDZC0z9UO1WsjGda{&ifT5gW72wyh@>AYF{ge+
+zY<s+Q=JLZ&p7ENa8Pe>+Pvl}T=4{q#i+XxSwi+8oGrU}Cf`lO0rcg2|vt{=X_L;M6
+zPIR)<s<Y2*uCP0YHjmGDW>daIWT+;0sA2cUWyGI56GgCOse2ATS|Dj-qe+g~u3mp}
+z-rzokPrsfT%ZCOmZ8Ud)8DpfIXQ?4B5hHopB-PY9+>(~z&!^`=^UML;XEw92csiLQ
+zwR`pf>Ks<gV=!kYW+1H$V&>Y6p`RMF8!^4Jn1}w`8%t>jH9pmuiqfP*4RVZgSDS>T
+z=iaE0z>J-GHd)=H4||BN42f}x$%P=9*ymv*3E(S93bW$xbXCS#-yU0tn1UTjO_)3H
+zU-mVyp5W>8V-8*FgFrDp++>tL=TNky6F>6-O#){tEnrEFLAjgl2`XK%nMm65wYUUq
+z=Cx4-4V#z;1MEgmjE2|AUdYduicK5K{>4^^fp`L0uM*G1IFC!$6MlK|Yfao&LEIJ<
+z<4y$@aGv1c$XqFh9JuK7i^1aIdO>U66z9fbV#=6IWCfO^qicDZeM?)?@oT$Z@Q=3N
+zmH*bR0w@Nk6&2tSD6e6caRuNnegC0x423rU9#?l1I0ZQE`-2fgd+r`6zwu$fKt?ot
+zdjD<seGMv`0817Wmb9nf*8uB<Z72*z!7Bh;Sl{<SeQmW5YoCC64ST=RhewZa;I9w?
+z)Y_YUc&-oc7(R5dhG_5Ig5?cRYDMEsNxt?mC?7)kcSs7hmiMI$2Xy=ptUvW(`Sf}1
+z#WjHaU!LAyfggP7{X?V;o<Kuf0w}%lbBKNZ`O&+ey|n?y{{ltTpcr(^F_OtatMFG)
+zsyqE~&eJcnE1O?NF}@Dp#AfZiZQ1+px7U0g2cOID+yuDy7+zPU5V!yPpHJWmfBYE$
+zD$C9~P92Q;#wl!EyN3f{>!yIhOSWo#&{vjL*5uwudhoOQom&8hpy}9&k~6mZu=NMH
+zDL%&4w%7jgJ}4jkcKdIC2l(kPhN~Bb{HfRO`E<XvVZeHI=Zk;-5oopG(fvMDK(BF+
+z$&;7hLIi>f5eP0s{0orUz{lLRd(7Iysw2D^S=nPY4R1^2rO4L<lwyFQ6ku)7C63pm
+z?rqNPLF|;WRhcy!6M{9D%20eo(2f^!<6{;AOm#4MG@l7(tEscKaP~|TK`N#mVk)3B
+z55v$gn&trLa;#3nR3?DY(4LzvcLZii$7rxcliL^|ihhbx2E9W)kF=zvOWnI%y~}Ld
+z@Lh#*y$Wh|_@}^Hn|K(@`H}Sf5>3I)EH^N2C9wTiHi8|)8iN<HsfL?5LGa~NA*ngH
+zEqiuhuGy0)FXo{<R+-1jq!3|Rf`?0124;fW)pMlK6$P|in~Q+vv***yV#FB|SdMgh
+z<=Z{c?TKB~HDX6Jrv{aPg5?y`NWv(SVMaJt@>+v3l{KtX@Al9dP~_CB!lf#@B%{|g
+z+87Tn#w_ysqe7-Xf|>l0l8U*MlcI^b7p#6IC2{i4xktE|&Ch3Zk=ue6=;zZZ3NZ@{
+z#8l^!TqWCKodf1<yk}!ha?9y?K;D3oJ$sUN&6k5{**2foL#k7G$WrxArz=jXuv!fQ
+zROl_2sy4#^|GLQZ^eQ8~!Q{B4g)qgOJDyI2GMAmErzJ{Z9y`s(oXt+tF$)pzGi*S4
+zT5~UDo7{Xv4EHgw?G>l8y|pTqL1=IoA`N`rsbaMyQxl`fU86&s9<i&K(91W`=#Qx>
+z3$BYx<R_V9_C^#IqYabHF`Wo~+HG8(z2v%aaV6K#n$JgD*Q>8`<`|t5!(yJvUCWOd
+z{>v{0YZ@oKC-v8%)WZDQ?mlZ^_&AVBH+PKh?-_^8qWoea$!xBuI3^&aT?(b;$Z9M{
+z-aeZnXWXDc$}DB_tYqBEoh?kK1A6s(;HfT3$%ltT3o2L6yk#&bS4P&FyDZPKR^F^9
+zy)XzV)jq4+UJAwYS!Hm(lrg<znlEL{#=MBqPM@o^%bq>S#uKxn^KJjKBs$-gz?I!z
+zW1qU7d^OQOvC<z<K`bJO4$C{#GhNp8-&>R?RC}yLA8?B`8EP~rkIk#k_cU0R-M3x&
+z*3+=JfW2H0d!O6A4tfstd&BpsGJd+C!_vz=(MB!3yi45{MT@8rdAAe7`3!h6VpQPL
+x9mlk}hiqm3+ySQ!el~GCbadENidaT#-Fy%VatBu%K3e?={0}e!NCkH>007(He?R~L
+
+literal 0
+HcmV?d00001
+
+diff --git a/crates/redstone-java-26/tests/fixtures/imported-machines/reden-ck218-f-01-02-1.litematic b/crates/redstone-java-26/tests/fixtures/imported-machines/reden-ck218-f-01-02-1.litematic
+new file mode 100644
+index 0000000000000000000000000000000000000000..029fbd7603dc5018d814da5852ddb547d482d6e4
+GIT binary patch
+literal 876
+zcmV-y1C#t8iwFP!00000|IJm+YZE~fe`z*px`|aAztEEko;*ZF5D{!`jfzx*Rc{g}
+zyD!Pm$xfV|G;J^TBnpBe2nwPW4|-Ar(Tish!IOW3RZrqypl^1QY~1=;FAfW{@4cDd
+zyx)5>@7Vx044%Rom!5CK&ZRpGpBC<YdT{sS;??)JAANp#d2eOu$+Zs;Z+w1vg{1e7
+zuP)tu_TkE95^b=i_&g>dF%JNPG|$qUrg_fDFa(*yp5~e(Ap;B~Aal|?qGZc+VE~e2
+zTqSm9!8&v1*aVrajrBL1&mA~AwD|hz{Y%?kT}(jkm^afB9x7H52r0-FnGh4)*UWQ}
+zw$KUbNvX;8Gzm%g$;iL}cVVQ#J#-YS>ixkVQ<@w+B{eeuDdS*w!w@7((ho34bD`?s
+zmv9~(3FiT@id^B>uSpm#Nu`+>mr}U0?FHuFP#xX!eDU#2vGBlt^>*yVk@Not)eRkr
+zun^9<KcYGWYYz$OOivLymY6`T(WHAg1J()FKv)%d!?=R3dSj&aHFu`x%1xpxJsa$j
+zl1)_R-ee$yvl=}YT}V}#@G%4FDs#A31FMa`h8|wN5081Sfx@0~eV<YA29_(v<(_#s
+zGAqVK%!O>5m?<G^wLULWew{TDvK~dGUiM{6*J0({EUj8Ur?#ojJq($}2&{=#{M|{Z
+znCI)`K;=3zH-={EIij8>>J291SV3qgD4j^b3Vd9aX=MH3_y?fx<GM8hYS+2Oa!s&#
+zbjy@&#T=<Miy`-z23e1QHuUE^$WBWy_iL~z+o*ovRyS}K$@KWELQ1u=l!Uh}MtE69
+za*&OltWR$>pYPR_?YAIb>%4ogsXPQ<Fpd|tr_UA4Uk(bzL?N9h^a@YmIuxS6>jbtZ
+zkk04L*BSUO1iK%cW{{)Gl@7j02!{<BDo@;$txlVPPMd*Fn+Xa~iPBAUi=xHd(-Z-}
+zW5}K60=qpZwm67DwAcXJQ?1HbR6d<%YB(J}iJG}gGb#cT=sSuxbzrm%bOR@)%d4C+
+z3W-}I?V}Y7vPM0wkOJG&CP_=RSDcliMfrrpj&5rIs@+mn$LN~S)krzhyLavD!UjYP
+ziE$fN9rheS0rP6V?98+^Z29BVp|s&js=<gl?N~S2y>%1Bzh_!~0loncmU@db2mk<A
+CgQB1S
+
+literal 0
+HcmV?d00001
+
+diff --git a/crates/redstone-java-26/tests/fixtures/imported-machines/storagecatalog-cc002.litematic b/crates/redstone-java-26/tests/fixtures/imported-machines/storagecatalog-cc002.litematic
+new file mode 100644
+index 0000000000000000000000000000000000000000..15bde9073a8603fff2264d5ad5ef9388ef8f68f7
+GIT binary patch
+literal 842
+zcmV-Q1GW4giwFP!00000|E-qIZqq;z$H$4&I8KV%3IP|S(kI|RRm6#pf`mk&YN{TP
+zkhQTV$*P-OYj;ChPH^W~33v#etM9<2%-TsDoTdcYNYP4b?{B{TGwTo_g!%#YxRNG>
+zX2L)61f$MrBt!7q{1aBe`vd?UttYeww4PpET>OFt1TUrKmZJgpYry(*q2lAVWfu3D
+zKx;9i{fz+pw`_p0I^Ysx&ARpp;~FO0_loUNpIeM#C1Z^ir*GUZ-q4sBt0YDvCPZYF
+zj{6~m`&y-_ohJdTbXm-05Bw1t8$eZX3$-p224M=kT>xV>NSS6tDsk$m8X=hj-|8XG
+zaFIE#KTrumJwHB!UN6uI(FnK5zns&sn)iB{p|Y3Dqw-L%K>bs|`QbVIqKN;mI(hV2
+zb+QB(ygLPN>`|l{7bQ@0L@LulQNV@A<(kz@pQQ*5XDo72+^m(!#ua8Z3Nxx>P=A~&
+z;^MR?Y9tHN+Kj{8Wx2!&@Wi4_E(1BgZUppaY%`*giu$(Wy8my{g<Kjc&HyD9zRz?@
+zG<O=jhc}Y7$}lZBcV{^4I9H|Ny>i5tR(V18u2axIN!L$bhZ!@Qz7{l#3G9Zlf6&^3
+z3i$9egtIT+<2UcmA8l5?!%u*(n`fWlB!pmJ8Jgirj^{j#=e%1_X{ounzE66f2wsUH
+zPY!u}JQ?_{LoRS~3AkBbD^V&{XuTWSbZFa@b|&0K5<rC~mrtazO%F<#YJO&ZAWjZ6
+zp!VA0AoGE4s#>gulpylQqf1OE3prp;`cSsyFKa2wK>2jtgMb^-*$I^_C*3MYPI+UD
+zPj&8UC2eG>+XCmXP#S6-!Qx}OSO;hf>p2C`yHMZal2S;e+?xJ9SnD$r^@JKxWipJr
+z${QU5ECromE##HstId}amMLc;p-i8Jgd90+4?9Pw4R_@Lk0iN=mL<$G>daj<vF54G
+z9{Nsj1Kd*y?{dm8c;9~DdFn&cZNJb+vY+l&X;)b$j+CHwA@ajX<IR5LP<K8X+CHVJ
+z#bly!WVRpeZ0}4CXYM*zAB3>_QpSRsMfMhb7SXyw0X6f_sTX4nIyKje0P9t_y*EkL
+UE=4(gwDtjh1Jkxw8IK770D$F^k^lez
+
+literal 0
+HcmV?d00001
+
+diff --git a/crates/redstone-java-26/tests/fixtures/imported-machines/storagecatalog-cc005.litematic b/crates/redstone-java-26/tests/fixtures/imported-machines/storagecatalog-cc005.litematic
+new file mode 100644
+index 0000000000000000000000000000000000000000..bb3344337e7bebec6f7679bd63f688c6a9217a9c
+GIT binary patch
+literal 701
+zcmV;u0z&;CiwFP!00000|E*O`Zxb;Poiv+fyJ;aoh;jfSA#PlP)T)9T{oqy<(W*DJ
+zIJ=X?s$;KgFKK$>C-lw%iJ!s$LYz<-XS>;D`=M6KUc585-}9Rpj{|@JnxAmUl{5i7
+zPi0>tJ7s-=VU!xH#$hB>bQ;DuRsncN{2c30JD<&Fe`q`dfK?i&WdDUV@DHTrmZJgp
+ztwCqkZ9cNhVvh;576bCPeegcAF~Y`}ON=xd*msO;$lcEh_fWHGXe=W~91aCDX0hr~
+zu}WitM4<x+dRir@-4T3fCTfBjV`vPRFzCbTfJIymp&^yFBeLD;O7o2v1)D<c4J?Jl
+zsPz6Us&7z#y*rCHL1PP~%}VSdB_oX%mqC?<t>9`GPzk46krf~x&n(LL#?TZ<FAJo}
+zh+F(W<zd1kR<K(WmkObV!xDTJi-m=ZEYIrH1wCWTtxQR_vN*<*lAtUGp=Mm%h5Aa+
+z8fL^2gw~uXtmrLeiEAZ8t635&Rn5fpB1cRNV70F--Odv6r8JMW%iOr3NS>C9I(C`E
+zu<xpL8L6!l$>ud&f{l|3U|n!~B_9uqy#nuDsDwf`(yXA+F6BzkOX}7ey$-FS=eai6
+zf?6ADolXbZ)cKr|{Q#_lv)?p)={9z|u+oKJ7suav-6pv<2<HMS--C)BfZtPwx~-C~
+zBa_F!?8x9cvLkRExJPNCqkj-7kB@nDnz!clV=l1Tt}hqQ6%>mdU~rW7Pf#0TBfCcA
+zhiF;METb~rM-yqD*!iUApvQQqVm{y$B&dCV_2cae4_eN>r(M7o-a2`eW#UAMlu`rm
+zGtbiPPZ8zdJ>4iu>pGLM#);Y9+S%U8;pPI|;a>-^aUf}*AzAt3<+PR`uem_lnmvPi
+jDwWo0Bv-SL+^oan!@O|zN%vx^{TcoNH5hSYM+X1^x7Ac0
+
+literal 0
+HcmV?d00001
+
+diff --git a/crates/redstone-java-26/tests/fixtures/imported-machines/storagecatalog-cc006.litematic b/crates/redstone-java-26/tests/fixtures/imported-machines/storagecatalog-cc006.litematic
+new file mode 100644
+index 0000000000000000000000000000000000000000..3f7e319f78a241aeb17bfdbbd0f8e1a32e97b5ea
+GIT binary patch
+literal 1216
+zcmV;x1V8&9iwFP!00000|Lt1ePvb@q9>;d#IDvBQNhei(h*00EN+<52>a{Nru2ofW
+zMGd;wXk%}Z)or})?uNkqEBz1pFSZh$P3-(|48(vzr9nbYHoM<`GqXGMF~JA0;pGX7
+zXdp>n9}`VJP^p-R06zP}hT8lc)O_$xs3sxKaiDR=Mzk#{(KH0G{yb{)BL|vh^hAWL
+z&lbZz?7WKtE)<If9rlUZU|k^IE<P{u>EiQ~d4dOxW2yqlVm;l`hQ{x7fG^u(9BG{5
+z;K-TKgdcGcd{j7c<U#dttcOBE<0n4Wn#yA$bvo~Z;Nua+d4GA}yeIf__x-o=m@C?9
+z&merL&Gt|}e0?V376~*vH&(SKOb=Uu7{x>qEo4iKbv)KhXiRtSXq;pyIPC^N#qt2^
+zUJVYbF2D&6`%OrG>hR)}Mj={1U3kW3)Nu-Ur|1=9Y~m9q@d+e8am?bycBh0>G|@NS
+zOAXo?rNMhkm_$tfREn5N&8YIA7K;g$7z?*g&}#Hnp9IJRT!rQgAw~Iofg*Z}%5%Co
+zRAn3&!KrJ>27_CXUM!G8Tph0iH74j1$pwO~LphWvJqP=80Tv9Yl$YHJ;k>KZAj+aT
+zBN0-l&Eig%%yzUKFFP<2a>;=&mv)#Rnfa$*Ej}Gca@kdy;6T_NaH3R}!Q6yUOd=#e
+zBhuq3fjQ*f0&+NWPx{HL%w~az0!cO9*wVGLvWck~aF^3_%E5X)U-rf7GNJT(NS6+R
+z2Oho9cyH!}@=TAJ(qb)!n_9BLY0U(q5GQ9T+f|mc-PP6A-%Du$6Bi2?X`yb?D5vit
+z%?t-~+iN!Lok<d@K9y}DxFM6IiHqcEz$<ldf6;U_!%1>T#e)h9bIwa<v6U`18(KEF
+zL6UVF7FxoExlIP>)!JR+l$>KKT-`7C{?>aW_}JCxL<{zYMBxPx6ZF7z2=Q@Gj%Ug3
+zahz8NZ$y<M0}}_63oHBkE58<aOyNzwz;GnSSgA3qWOf&1%$>&=_oayRotf14qZTv1
+zS|zmR(u9RQW08AtY-s*AEi4@*Mz~qE7S^;H6oP@r^tY2xw94^!Z6E8O)ERF-qJ3!y
+zpd9<E`v=iCZ!+fLtTYEe63?9#g|a3^Y`5*B6saT48vI;^!`ZrDi%1a2ND%v43DVq3
+zkpF-Lc_497UWMIIDHK&V4<seZs{j9N>;Ja?UswO1ps?BHILg7o_H<Qyt4bb4mF#v{
+zNN<uQ2aUIAhRI`9*!j_QrdiJWu81sY-n%n$r@zH-Pzsq!_Z-E7GbFqZwifX<?62Ky
+zD(w&ev7(H&SgIckk7rj)5{Ke?r7|O4N;_a$)Qe~pClaVMtk*f1K8qCEIigrI(Qh)&
+zbG2FC?U_?sSkFA5jLt^st|BmtQ$mDp7xsA~%eh;V<q<QtU9LWvX6}QhD@<0og(*i>
+zY$lMcJb`T8S0FdH0{Qt1<dTkZzJ|;ZS$ju9YcaY>W;q8<wB!fyYCBMM;rr>rdZ90%
+zyp6j*k0rCV4Vn8jWD0AXlKL?Zs9!czVP20Y8seK<l-U3FJE&qksOnSpptdFU8JF0M
+e5ZktC%4pLdDZexBE&iX!f`0*W&{VViBLD!;b4&67
+
+literal 0
+HcmV?d00001
+
+diff --git a/crates/redstone-java-26/tests/fixtures/imported-machines/storagecatalog-ml009.litematic b/crates/redstone-java-26/tests/fixtures/imported-machines/storagecatalog-ml009.litematic
+new file mode 100644
+index 0000000000000000000000000000000000000000..fd8298e7fa51f89942b7c2090eab4d0296b6f118
+GIT binary patch
+literal 1278
+zcmV<a1OfXWiwFP!00000|GinwZ`?!_f4ggEz1|ekv_Mb=3Y-A-KoLR}CqfcbBvMu+
+z?ExWK6MM2ditVvHv)QCaxD>c>;>4+c0SEqo9-s%1dgfU1A#vw~5DIVBcI<c^Z{qbf
+zmsyYVe)Hb%eaw5Z31C9|6WV9o7x?Rr?-P$YCTQF29&JJ6-tqDAf4Cmv`Y*0Wxc&nj
+zFgAV3B%=b<Uk5I~?{a&8TM|io#HCVF6ZhXRK)a2AaLHpnwL`Ke-z6-BWP3T?=DUJ9
+zjQD4~qu~J!O)z^Q4``?kHlQ8w5e=yW`W|rwHDF<n*v#*P?(<L%pbjXF5+PHh%PEqB
+z;=u$^BG()S26SY|`uz-U3bd304T^Bu)F-<x3TiSOmYDWJii5`p$$e_M#0zq8EtknM
+z9Rj9Ab3z6^l+<?$SV8Mjn3qzR(SS*62}y9rvHC6%q85J&KCH{14j=gy{5h5@_2?{0
+zjc7K=ma{$$D5lf}nZjq4jhXklLtSzNjknWNUQAE1kBD#KDIu}Bl;q@Ju4LF@BA~u_
+z>hYfQ*YlZ>jVQ1}!rUBKcceITIqH&9Fu|EF1|*=+9cPr43$d#icDNUikVt;9qJc;r
+zcPO+Yd0HjtBAgOhuTA9MVCe4C(AwpPXM3uS5|E48%KoibU!yu$%FRmV&aovsP#&B)
+zTAm@oMnX^p>$K+2<(aewlsLJgG<k#=3qmq`|7fDP;1Oul)3KwYw72T<VZJ<P?xe_4
+zYf5aD=lliAVc}(Yb~Stpib|czS1u+`(Or5#U1+>nSS5Up*|)0>nxdS^e1X3_>PyfD
+zB*eO@DdAJV7p8DZ-;#+=;W97Qw3;2sQRgybhP!NBVa|5mjX7sX@x5^V0u|rH^SBdF
+zr)^OSIAS5qhws=<bdC`NXxMNgY7{B)L!8RVQ`BsZpK57zPTf5#1$v|7>_JiQI;H?%
+z5xVK1p=J;B#>V36=2uIrw+{b$e81OT`R4aUc<}XW4}QG;-rt|U!#=ul>$g8Y{qpCV
+zYu`V7efUM=&L6t-q<j6*(zWZ4?t4Eh-yA-HSHJyf?IFAj?Z<~;m|*m{z|n^LYW%??
+znri&PRa4^+t_y11=|z{o2kwwLJD8x!9JIK@T$;>AY6N;EMrp(-Ed!d&DTt#OUF(4U
+zp`=~}2ss^aUD^qWFZO7-&bb>^O2w%Hod~E>Oi1mj4KvZRH3vPXG1n}V&hcK<(&pur
+z+d3`KZ9c@(h7b)Lhg~jX?aO*DC=hE@6KhrzYgH4|s)^~<#1^WFwX2C4=MbwWDau1|
+z9+=aT0_KqV#h9~MS&Z4717>17>bv;yPzFP}&H6rZQ@q02FUHjKFx4uuUS8>H#B9uD
+zZtJ4)R;<Kq*H<}N)i7Ig$cu6ZG^a3EtkG;)Rql;C!|c45bh(wWbaq-vYji#&XA7!g
+zMP@5F<<w}EsA<+h?6k8Rb4an`ZtlG4Fr^o)L!-2fAI}tN8?TNrw}-oTX((_GP+H?y
+zutg<th$J{iZct%|ERf@unriwzy2Tx~$8hL@#&^LltG{Z{Rom;K8hTH5Te!<5aqn^$
+zCuc-v$vBjJd%<aG4QDVOLf0l<fImi@JBi#_Q>Eo+CS2O|Z5L-1zn^@piI^EPq{lY5
+o(UxxXfoDDGi*T!*+SYEt)vbiE4K(oN)w2Tr2lo2f;UO9T0Ckjo)&Kwi
+
+literal 0
+HcmV?d00001
+
+diff --git a/crates/redstone-java-26/tests/fixtures/imported-machines/workloads.json b/crates/redstone-java-26/tests/fixtures/imported-machines/workloads.json
+new file mode 100644
+index 0000000..28375b6
+--- /dev/null
++++ b/crates/redstone-java-26/tests/fixtures/imported-machines/workloads.json
+@@ -0,0 +1,1051 @@
++[
++  {
++    "id": "reden-33pidibang-1",
++    "title": "pidibang 3×3 活塞门",
++    "sourceUrl": "https://redenmc.com/litematica/33pidibang",
++    "actions": [
++      {
++        "tick": 20,
++        "type": "lever",
++        "pos": [
++          5,
++          1,
++          5
++        ]
++      },
++      {
++        "tick": 220,
++        "type": "lever",
++        "pos": [
++          5,
++          1,
++          5
++        ]
++      },
++      {
++        "tick": 420,
++        "type": "lever",
++        "pos": [
++          5,
++          1,
++          5
++        ]
++      },
++      {
++        "tick": 620,
++        "type": "lever",
++        "pos": [
++          5,
++          1,
++          5
++        ]
++      }
++    ],
++    "ticks": 800
++  },
++  {
++    "id": "reden-44pdb-1",
++    "title": "pidibang 4×4 蜂蜜活塞门",
++    "sourceUrl": "https://redenmc.com/litematica/44pdb",
++    "actions": [
++      {
++        "tick": 20,
++        "type": "lever",
++        "pos": [
++          2,
++          1,
++          6
++        ]
++      },
++      {
++        "tick": 220,
++        "type": "lever",
++        "pos": [
++          2,
++          1,
++          6
++        ]
++      },
++      {
++        "tick": 420,
++        "type": "lever",
++        "pos": [
++          2,
++          1,
++          6
++        ]
++      },
++      {
++        "tick": 620,
++        "type": "lever",
++        "pos": [
++          2,
++          1,
++          6
++        ]
++      }
++    ],
++    "ticks": 800
++  },
++  {
++    "id": "reden-ck218-f-01-02-1",
++    "title": "CK218 单向矿车飞行器",
++    "sourceUrl": "https://redenmc.com/litematica/ck218-f-01-02",
++    "actions": [
++      {
++        "tick": 20,
++        "type": "button",
++        "pos": [
++          2,
++          1,
++          6
++        ]
++      }
++    ],
++    "ticks": 600
++  },
++  {
++    "id": "storagecatalog-cc005",
++    "title": "可调周期脉冲时钟",
++    "sourceUrl": "https://storagecatalog.org/archives/CC005-Unbreakable-custom-duration-pulsed-clock/",
++    "actions": [
++      {
++        "tick": 20,
++        "type": "lever",
++        "pos": [
++          2,
++          2,
++          8
++        ]
++      },
++      {
++        "tick": 420,
++        "type": "lever",
++        "pos": [
++          2,
++          2,
++          8
++        ]
++      }
++    ],
++    "ticks": 600
++  },
++  {
++    "id": "storagecatalog-cc006",
++    "title": "定量脉冲时钟组",
++    "sourceUrl": "https://storagecatalog.org/archives/CC006-Small-1wt-N-pulse-Clocks/",
++    "actions": [
++      {
++        "tick": 20,
++        "type": "place",
++        "pos": [
++          0,
++          4,
++          0
++        ],
++        "name": "minecraft:redstone_block"
++      },
++      {
++        "tick": 24,
++        "type": "remove",
++        "pos": [
++          0,
++          4,
++          0
++        ]
++      },
++      {
++        "tick": 20,
++        "type": "place",
++        "pos": [
++          4,
++          4,
++          0
++        ],
++        "name": "minecraft:redstone_block"
++      },
++      {
++        "tick": 24,
++        "type": "remove",
++        "pos": [
++          4,
++          4,
++          0
++        ]
++      },
++      {
++        "tick": 20,
++        "type": "place",
++        "pos": [
++          8,
++          0,
++          0
++        ],
++        "name": "minecraft:redstone_block"
++      },
++      {
++        "tick": 24,
++        "type": "remove",
++        "pos": [
++          8,
++          0,
++          0
++        ]
++      },
++      {
++        "tick": 20,
++        "type": "place",
++        "pos": [
++          11,
++          2,
++          0
++        ],
++        "name": "minecraft:redstone_block"
++      },
++      {
++        "tick": 24,
++        "type": "remove",
++        "pos": [
++          11,
++          2,
++          0
++        ]
++      }
++    ],
++    "ticks": 600
++  },
++  {
++    "id": "storagecatalog-cc002",
++    "title": "五进一物品计数器",
++    "sourceUrl": "https://storagecatalog.org/archives/CC002-1wt-Divide-by-N-Counter/",
++    "actions": [
++      {
++        "tick": 41,
++        "type": "use",
++        "pos": [
++          7,
++          5,
++          0
++        ]
++      },
++      {
++        "tick": 81,
++        "type": "use",
++        "pos": [
++          7,
++          5,
++          0
++        ]
++      },
++      {
++        "tick": 121,
++        "type": "use",
++        "pos": [
++          7,
++          5,
++          0
++        ]
++      },
++      {
++        "tick": 161,
++        "type": "use",
++        "pos": [
++          7,
++          5,
++          0
++        ]
++      },
++      {
++        "tick": 201,
++        "type": "use",
++        "pos": [
++          7,
++          5,
++          0
++        ]
++      },
++      {
++        "tick": 241,
++        "type": "use",
++        "pos": [
++          7,
++          5,
++          0
++        ]
++      },
++      {
++        "tick": 281,
++        "type": "use",
++        "pos": [
++          7,
++          5,
++          0
++        ]
++      },
++      {
++        "tick": 321,
++        "type": "use",
++        "pos": [
++          7,
++          5,
++          0
++        ]
++      },
++      {
++        "tick": 361,
++        "type": "use",
++        "pos": [
++          7,
++          5,
++          0
++        ]
++      },
++      {
++        "tick": 401,
++        "type": "use",
++        "pos": [
++          7,
++          5,
++          0
++        ]
++      }
++    ],
++    "ticks": 600
++  },
++  {
++    "id": "storagecatalog-ml009",
++    "title": "八倍速混合装盒机",
++    "sourceUrl": "https://storagecatalog.org/archives/ML009-3wt-8x-Mixed-Box-Loader/",
++    "actions": [
++      {
++        "tick": 20,
++        "type": "set_block_entity",
++        "pos": [
++          3,
++          3,
++          1
++        ],
++        "data": {
++          "kind": "minecraft:shulker_box",
++          "fields": {
++            "Items": [
++              {
++                "Slot": 0,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 1,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 2,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 3,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 4,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 5,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 6,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 7,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 8,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 9,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 10,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 11,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 12,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 13,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 14,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 15,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 16,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 17,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 18,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 19,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 20,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 21,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 22,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 23,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 24,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 25,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 26,
++                "id": "minecraft:stone",
++                "count": 63
++              }
++            ],
++            "inventory": [
++              {
++                "slot": 0,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 1,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 2,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 3,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 4,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 5,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 6,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 7,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 8,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 9,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 10,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 11,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 12,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 13,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 14,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 15,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 16,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 17,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 18,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 19,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 20,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 21,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 22,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 23,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 24,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 25,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 26,
++                "item_id": "minecraft:stone",
++                "count": 63
++              }
++            ],
++            "item_count": 1727,
++            "item_id": "minecraft:stone",
++            "slot_count": 27,
++            "capacity": 1728
++          }
++        }
++      },
++      {
++        "tick": 40,
++        "type": "set_block_entity",
++        "pos": [
++          2,
++          5,
++          0
++        ],
++        "data": {
++          "kind": "minecraft:hopper",
++          "fields": {
++            "TransferCooldown": 0,
++            "Items": [
++              {
++                "Slot": 0,
++                "id": "minecraft:stone",
++                "count": 64
++              }
++            ],
++            "inventory": [
++              {
++                "slot": 0,
++                "item_id": "minecraft:stone",
++                "count": 64
++              }
++            ],
++            "item_count": 64,
++            "item_id": "minecraft:stone",
++            "slot_count": 5,
++            "capacity": 320,
++            "cooldown": 0
++          }
++        }
++      }
++    ],
++    "ticks": 1600
++  },
++  {
++    "id": "reden-accessible-loader-v2",
++    "title": "六倍速可访问装盒机",
++    "sourceUrl": "https://redenmc.com/litematica/90779715-66d9-412f-9ab7-445df3ebe9b6",
++    "actions": [
++      {
++        "tick": 20,
++        "type": "set_block_entity",
++        "pos": [
++          2,
++          5,
++          2
++        ],
++        "data": {
++          "kind": "minecraft:shulker_box",
++          "fields": {
++            "Items": [
++              {
++                "Slot": 0,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 1,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 2,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 3,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 4,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 5,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 6,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 7,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 8,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 9,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 10,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 11,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 12,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 13,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 14,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 15,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 16,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 17,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 18,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 19,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 20,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 21,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 22,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 23,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 24,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 25,
++                "id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "Slot": 26,
++                "id": "minecraft:stone",
++                "count": 63
++              }
++            ],
++            "inventory": [
++              {
++                "slot": 0,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 1,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 2,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 3,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 4,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 5,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 6,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 7,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 8,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 9,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 10,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 11,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 12,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 13,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 14,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 15,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 16,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 17,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 18,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 19,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 20,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 21,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 22,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 23,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 24,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 25,
++                "item_id": "minecraft:stone",
++                "count": 64
++              },
++              {
++                "slot": 26,
++                "item_id": "minecraft:stone",
++                "count": 63
++              }
++            ],
++            "item_count": 1727,
++            "item_id": "minecraft:stone",
++            "slot_count": 27,
++            "capacity": 1728
++          }
++        }
++      },
++      {
++        "tick": 40,
++        "type": "set_block_entity",
++        "pos": [
++          1,
++          10,
++          1
++        ],
++        "data": {
++          "kind": "minecraft:hopper",
++          "fields": {
++            "TransferCooldown": 0,
++            "Items": [
++              {
++                "Slot": 0,
++                "id": "minecraft:stone",
++                "count": 64
++              }
++            ],
++            "inventory": [
++              {
++                "slot": 0,
++                "item_id": "minecraft:stone",
++                "count": 64
++              }
++            ],
++            "item_count": 64,
++            "item_id": "minecraft:stone",
++            "slot_count": 5,
++            "capacity": 320,
++            "cooldown": 0
++          }
++        }
++      },
++      {
++        "tick": 40,
++        "type": "set_block_entity",
++        "pos": [
++          2,
++          10,
++          1
++        ],
++        "data": {
++          "kind": "minecraft:hopper",
++          "fields": {
++            "TransferCooldown": 0,
++            "Items": [
++              {
++                "Slot": 0,
++                "id": "minecraft:stone",
++                "count": 64
++              }
++            ],
++            "inventory": [
++              {
++                "slot": 0,
++                "item_id": "minecraft:stone",
++                "count": 64
++              }
++            ],
++            "item_count": 64,
++            "item_id": "minecraft:stone",
++            "slot_count": 5,
++            "capacity": 320,
++            "cooldown": 0
++          }
++        }
++      },
++      {
++        "tick": 40,
++        "type": "set_block_entity",
++        "pos": [
++          3,
++          10,
++          1
++        ],
++        "data": {
++          "kind": "minecraft:hopper",
++          "fields": {
++            "TransferCooldown": 0,
++            "Items": [
++              {
++                "Slot": 0,
++                "id": "minecraft:stone",
++                "count": 64
++              }
++            ],
++            "inventory": [
++              {
++                "slot": 0,
++                "item_id": "minecraft:stone",
++                "count": 64
++              }
++            ],
++            "item_count": 64,
++            "item_id": "minecraft:stone",
++            "slot_count": 5,
++            "capacity": 320,
++            "cooldown": 0
++          }
++        }
++      }
++    ],
++    "ticks": 2000
++  }
++]
+\ No newline at end of file
+diff --git a/crates/redstone-java-26/tests/imported_machines.rs b/crates/redstone-java-26/tests/imported_machines.rs
+new file mode 100644
+index 0000000..3a57ffb
+--- /dev/null
++++ b/crates/redstone-java-26/tests/imported_machines.rs
+@@ -0,0 +1,256 @@
++use super::real_entity_circuits::load;
++use redstone_core::{Action, BlockEntityData, BlockPos};
++use redstone_java_26::{Java26Registry, StateResolver};
++use serde_json::Value;
++use std::collections::BTreeMap;
++fn position(value: &Value) -> BlockPos {
++    let p = if value.is_array() {
++        [
++            value[0].as_i64().unwrap(),
++            value[1].as_i64().unwrap(),
++            value[2].as_i64().unwrap(),
++        ]
++    } else {
++        [
++            value["x"].as_i64().unwrap(),
++            value["y"].as_i64().unwrap(),
++            value["z"].as_i64().unwrap(),
++        ]
++    };
++    BlockPos::new(p[0] as i32, p[1] as i32, p[2] as i32)
++}
++fn action(value: &Value, registry: &mut Java26Registry) -> Action {
++    let pos = position(&value["pos"]);
++    match value["type"].as_str().unwrap() {
++        "lever" => Action::PullLever { pos },
++        "button" => Action::PressButton { pos },
++        "use" => Action::UseBlock { pos },
++        "remove" => Action::BreakBlock { pos },
++        "place" => {
++            let name = value["name"].as_str().unwrap();
++            let properties = registry
++                .complete_state_properties(name, &BTreeMap::new())
++                .unwrap();
++            Action::SetBlock {
++                pos,
++                state: registry.resolve_state(name, &properties).unwrap(),
++            }
++        }
++        "set_block_entity" => Action::SetBlockEntity {
++            pos,
++            data: serde_json::from_value::<BlockEntityData>(value["data"].clone()).unwrap(),
++        },
++        other => panic!("unexpected workload action {other}"),
++    }
++}
++fn nested_stone(value: &Value) -> i64 {
++    match value {
++        Value::Array(items) => items.iter().map(nested_stone).sum(),
++        Value::Object(fields) => {
++            if fields
++                .get("item_id")
++                .or_else(|| fields.get("id"))
++                .and_then(Value::as_str)
++                == Some("minecraft:stone")
++            {
++                fields.get("count").and_then(Value::as_i64).unwrap_or(0)
++            } else {
++                fields.values().map(nested_stone).sum()
++            }
++        }
++        _ => 0,
++    }
++}
++#[test]
++fn eight_real_imported_machines_meet_their_functional_workloads() {
++    let workloads: Value =
++        serde_json::from_str(include_str!("fixtures/imported-machines/workloads.json")).unwrap();
++    for c in workloads.as_array().unwrap() {
++        let id = c["id"].as_str().unwrap();
++        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
++            .join("tests/fixtures/imported-machines")
++            .join(format!("{id}.litematic"));
++        let mut sim = load(&std::fs::read(path).unwrap());
++        let mut registry = Java26Registry::new();
++        let actions = c["actions"]
++            .as_array()
++            .unwrap()
++            .iter()
++            .map(|a| (a["tick"].as_u64().unwrap(), action(a, &mut registry)))
++            .collect::<Vec<_>>();
++        sim.initialize().unwrap();
++        let initial = sim.world().iter_blocks().collect::<BTreeMap<_, _>>();
++        let mut signals = BTreeMap::<BlockPos, Vec<u64>>::new();
++        let mut doors = Vec::new();
++        let mut removed = 0;
++        let mut placed = 0;
++        let mut output_toggles = 0;
++        let mut previous = initial.clone();
++        for tick in 1..=c["ticks"].as_u64().unwrap() {
++            let current = actions
++                .iter()
++                .filter(|(t, _)| *t == tick)
++                .map(|(_, a)| a.clone())
++                .collect::<Vec<_>>();
++            sim.step_with_actions(&current).unwrap();
++            let now = sim.world().iter_blocks().collect::<BTreeMap<_, _>>();
++            for pos in previous
++                .keys()
++                .chain(now.keys())
++                .copied()
++                .collect::<std::collections::BTreeSet<_>>()
++            {
++                let before = previous.get(&pos).copied().unwrap_or(sim.world().air());
++                let after = now.get(&pos).copied().unwrap_or(sim.world().air());
++                if before == after {
++                    continue;
++                }
++                let a = sim.rules().registry().state(before).unwrap();
++                let b = sim.rules().registry().state(after).unwrap();
++                if a.name.ends_with("shulker_box") && !b.name.ends_with("shulker_box") {
++                    removed += 1;
++                }
++                if !a.name.ends_with("shulker_box") && b.name.ends_with("shulker_box") {
++                    placed += 1;
++                }
++                if b.name.as_ref() == "minecraft:observer"
++                    || b.name.as_ref() == "minecraft:repeater"
++                {
++                    if a.property("powered") == Some("false")
++                        && b.property("powered") == Some("true")
++                    {
++                        signals.entry(pos).or_default().push(tick);
++                    }
++                }
++                if a.name.as_ref() == "minecraft:white_concrete"
++                    && b.name.as_ref() == "minecraft:moving_piston"
++                {
++                    output_toggles += 1;
++                }
++            }
++            if id == "reden-33pidibang-1" || id == "reden-44pdb-1" {
++                let (x, yr, zr) = if id == "reden-33pidibang-1" {
++                    (3, 3..=5, 4..=6)
++                } else {
++                    (2, 6..=9, 3..=6)
++                };
++                if [180, 380, 580, 780].contains(&tick) {
++                    doors.push(
++                        yr.clone()
++                            .flat_map(|y| zr.clone().map(move |z| BlockPos::new(x, y, z)))
++                            .filter(|p| sim.world().get_block(*p) != sim.world().air())
++                            .count(),
++                    );
++                }
++            }
++            previous = now;
++        }
++        match id {
++            "reden-33pidibang-1" => {
++                assert_eq!(doors, vec![9, 0, 9, 0]);
++                assert_eq!(previous, initial);
++            }
++            "reden-44pdb-1" => {
++                assert_eq!(doors, vec![16, 0, 16, 0]);
++                assert_eq!(previous, initial);
++            }
++            "reden-ck218-f-01-02-1" => {
++                let carts = sim
++                    .world()
++                    .entities()
++                    .filter(|(_, e)| e.kind == "minecraft:minecart")
++                    .collect::<Vec<_>>();
++                assert_eq!(carts.len(), 2);
++                assert!(
++                    carts.iter().all(|(_, e)| e.position[0] > 145.0),
++                    "both preserved carts must travel with the flyer"
++                );
++            }
++            "storagecatalog-cc005" => {
++                let pulses = &signals[&BlockPos::new(5, 1, 4)];
++                assert_eq!(pulses.len(), 15);
++                assert!(pulses.windows(2).all(|p| p[1] - p[0] == 28));
++                assert_eq!(previous, initial);
++            }
++            "storagecatalog-cc006" => {
++                for (pos, n) in [
++                    ([0, 2, 0], 25),
++                    ([0, 2, 3], 22),
++                    ([4, 2, 0], 25),
++                    ([8, 2, 0], 27),
++                    ([12, 1, 0], 24),
++                    ([12, 3, 2], 26),
++                ] {
++                    assert_eq!(
++                        signals[&BlockPos::new(pos[0], pos[1], pos[2])].len(),
++                        n,
++                        "marked pulse count {pos:?}"
++                    );
++                }
++                let total: i64 = sim
++                    .world()
++                    .block_entities()
++                    .filter_map(|(_, e)| e.fields.get("item_count").and_then(Value::as_i64))
++                    .sum();
++                assert_eq!(total, 46);
++                assert_eq!(previous, initial);
++            }
++            "storagecatalog-cc002" => {
++                assert_eq!(output_toggles, 2);
++                let total: i64 = sim
++                    .world()
++                    .block_entities()
++                    .filter_map(|(_, e)| e.fields.get("item_count").and_then(Value::as_i64))
++                    .sum();
++                assert_eq!(total, 5);
++            }
++            "storagecatalog-ml009" | "reden-accessible-loader-v2" => {
++                assert_eq!(
++                    (removed, placed),
++                    (1, 1),
++                    "one complete output and replacement"
++                );
++                let (dispenser, expected, box_pos) = if id == "storagecatalog-ml009" {
++                    (BlockPos::new(3, 2, 1), 8, BlockPos::new(3, 3, 1))
++                } else {
++                    (BlockPos::new(2, 5, 3), 127, BlockPos::new(2, 5, 2))
++                };
++                assert_eq!(
++                    sim.world().block_entity(dispenser).unwrap().fields["item_count"],
++                    expected
++                );
++                let total: i64 = sim
++                    .world()
++                    .block_entities()
++                    .map(|(_, e)| nested_stone(e.fields.get("inventory").unwrap_or(&Value::Null)))
++                    .sum::<i64>()
++                    + sim
++                        .world()
++                        .entities()
++                        .filter(|(_, e)| e.kind == "minecraft:item")
++                        .map(|(_, e)| {
++                            nested_stone(e.fields.get("item_components").unwrap_or(&Value::Null))
++                        })
++                        .sum::<i64>();
++                assert_eq!(
++                    total,
++                    1727 + if id == "storagecatalog-ml009" {
++                        64
++                    } else {
++                        192
++                    },
++                    "all loose and nested cargo must be conserved"
++                );
++                assert_eq!(
++                    sim.world().block_entity(box_pos).unwrap().fields["item_count"],
++                    if id == "storagecatalog-ml009" {
++                        63
++                    } else {
++                        127
++                    }
++                );
++            }
++            _ => panic!("unhandled machine {id}"),
++        }
++    }
++}
+diff --git a/crates/redstone-java-26/tests/real_entity_circuits.rs b/crates/redstone-java-26/tests/real_entity_circuits.rs
+index 1d47379..9a4f305 100644
+--- a/crates/redstone-java-26/tests/real_entity_circuits.rs
++++ b/crates/redstone-java-26/tests/real_entity_circuits.rs
+@@ -20,7 +20,7 @@ impl StructureStateResolver for Resolver {
+         self.0.resolve_state(name, &p)
+     }
+ }
+-fn load(bytes: &[u8]) -> Simulation<Java26Rules> {
++pub(super) fn load(bytes: &[u8]) -> Simulation<Java26Rules> {
+     let mut resolver = Resolver(Java26Registry::new());
+     let loaded = StructureLoader::load_bytes(
+         bytes,
+diff --git a/crates/redstone-java-26/tests/suite.rs b/crates/redstone-java-26/tests/suite.rs
+index cc06e44..c11845b 100644
+--- a/crates/redstone-java-26/tests/suite.rs
++++ b/crates/redstone-java-26/tests/suite.rs
+@@ -29,5 +29,7 @@ mod shulker;
+ mod tripple_piston_extender;
+ 
+ mod entity_motion;
+-
++
+ mod real_entity_circuits;
++
++mod imported_machines;
+diff --git a/docs/impl.md b/docs/impl.md
+index d6fa58f..063d27a 100644
+--- a/docs/impl.md
++++ b/docs/impl.md
+@@ -523,3 +523,13 @@ BlackM 样本完整保留两辆矿车和四个掉落物，外接单拉杆、两
+ 秘密入口以物品钥匙触发。原文件作为新放置的静态电路刷新后，黄绿色羊毛经漏斗矿车进入分拣电路，打开两格通路后自动关闭；连续十个正确钥匙通过，错误物品不触发，滤斗库存恢复，钥匙转移到箱中而非消失。保留持续检测任务，没有强制清空计划队列。
+ 
+ BlackM 四次控制动作、全部原实体的二百八十刻官方 GameTest 与当前实现全位置一致。秘密入口正确及错误钥匙各二百四十刻的方块和箱内物品数与官方一致。测试源码和原始结构固定在 tests/real_entity_circuits.rs；浏览器对应 tests/redstone-real-entity-circuits.test.mjs。
++
++## 八份真实机器的供料与功能回归
++
++新增原始结构和显式工作负载，不改引擎语义或自动修补原图。两台 pidibang 门分别验证四次完整 3×3、4×4 门洞开闭与方块复位；CK218 飞行器保留两辆原矿车并检查各自行进超过 145 格，未验证玩家骑乘。
++
++CC005 验证 28 刻周期与停机；CC006 的六个作者标记输出分别为 25、22、25、27、24、26 次，原 46 件物品守恒；CC002 从原标记音符盒输入十次，白色输出每五次切换，五件原物品守恒。
++
++ML009 原盒预装 1727 石头，再送入 64 石头，满盒输出至下方漏斗，九只备用盒变八只，新盒保存余下 63 石头。Accessible 原盒预装 1727 石头，三路输入各 64 石头；满盒 1728 石头以物品实体输出，128 只原备用盒变 127，新盒收 127 石头，另 64 留在第三路投掷器。统计所有松散及盒内嵌套货物守恒。两项均为单次装满出盒换盒验证，不断言长期标称吞吐量。
++
++原生测试位于 tests/imported_machines.rs，输入、来源和原文件在 tests/fixtures/imported-machines。网页运行环境另做逐刻方块及检查点库存对照，共 3798400 个位置状态一致。原文件逐字复制，仅在运行时施加单独记录的供电、供料及近满盒试验条件。

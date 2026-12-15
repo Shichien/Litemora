@@ -161,7 +161,7 @@ impl Core {
     fn from_bytes(bytes: &[u8], format: &str, strict: bool) -> Result<Self, String> {
         let format = parse_format(format)?;
         let mut resolver = RegistryResolver(Java26Registry::new());
-        let loaded = StructureLoader::load_bytes(
+        let mut loaded = StructureLoader::load_bytes(
             bytes,
             format,
             StructureTransform::default(),
@@ -172,9 +172,75 @@ impl Core {
             && version > JAVA_DATA_VERSION
             && compatible_source_release(version).is_none()
         {
-            return Err(format!(
-                "尚未支持此原理图的数据版本 {version}"
-            ));
+            return Err(format!("尚未支持此原理图的数据版本 {version}"));
+        }
+        // Vanilla stores moving block entities as minecraft:piston, with NBT state
+        // and progress. Convert these once, before Simulation indexes tickable entities.
+        let moving = loaded
+            .world
+            .block_entities()
+            .filter(|(_, data)| data.kind == "minecraft:piston")
+            .map(|(pos, data)| (*pos, data.clone()))
+            .collect::<Vec<_>>();
+        for (pos, data) in moving {
+            let nbt_state = data
+                .fields
+                .get("blockState")
+                .ok_or_else(|| "moving piston missing blockState".to_owned())?;
+            let name = nbt_state
+                .get("Name")
+                .and_then(Value::as_str)
+                .ok_or_else(|| "moving piston missing Name".to_owned())?;
+            let properties = nbt_state
+                .get("Properties")
+                .and_then(Value::as_object)
+                .map(|props| {
+                    props
+                        .iter()
+                        .map(|(k, v)| (k.clone(), v.as_str().unwrap_or("").to_owned()))
+                        .collect::<BTreeMap<_, _>>()
+                })
+                .unwrap_or_default();
+            let moved = resolver
+                .resolve_state(name, &properties)
+                .map_err(|e| e.to_string())?;
+            let facing = data
+                .fields
+                .get("facing")
+                .and_then(Value::as_u64)
+                .ok_or_else(|| "moving piston missing facing".to_owned())?;
+            let direction = ["down", "up", "north", "south", "west", "east"]
+                .get(facing as usize)
+                .ok_or_else(|| "invalid moving piston facing".to_owned())?;
+            let boolean = |key: &str| {
+                data.fields
+                    .get(key)
+                    .is_some_and(|v| v.as_bool() == Some(true) || v.as_i64() == Some(1))
+            };
+            let progress = data
+                .fields
+                .get("progress")
+                .and_then(Value::as_f64)
+                .unwrap_or(0.0)
+                .clamp(0.0, 1.0);
+            let remaining = ((1.0 - progress) * 2.0).ceil() as u64;
+            let fields = BTreeMap::from([
+                ("moved_state".into(), json!(moved.0)),
+                ("moved_state_name".into(), json!(name)),
+                ("moved_state_properties".into(), json!(properties)),
+                ("direction".into(), json!(direction)),
+                ("source".into(), json!(boolean("source"))),
+                ("extending".into(), json!(boolean("extending"))),
+                ("settle_tick".into(), json!(remaining + 1)),
+                ("loaded_progress".into(), json!(progress)),
+            ]);
+            loaded.world.set_block_entity(
+                pos,
+                BlockEntityData {
+                    kind: "minecraft:moving_piston".into(),
+                    fields,
+                },
+            );
         }
         Self::from_world(
             resolver.0,
@@ -249,6 +315,14 @@ impl Core {
 
     /// Persistent non-block state for wire-only warm-up comparisons. No absolute clock.
     fn auxiliary_fingerprint(&self) -> String {
+        self.auxiliary_signature(false)
+    }
+
+    fn activity_fingerprint(&self) -> String {
+        self.auxiliary_signature(true)
+    }
+
+    fn auxiliary_signature(&self, activity: bool) -> String {
         let rules = self.simulation.rules();
         let world = self.simulation.world();
         let is_comparator = |pos| {
@@ -283,7 +357,26 @@ impl Core {
         block_entities.sort_by_key(|(pos, _)| *pos);
         let mut entities = world
             .entities()
-            .map(|(id, data)| (*id, json!([id.0, data.kind, data.position, data.fields])))
+            .map(|(id, data)| {
+                let mut fields = data.fields.clone();
+                if activity && data.kind == "minecraft:item" {
+                    fields.remove("age");
+                    fields.remove("Age");
+                    fields.remove("pickup_delay");
+                    fields.remove("PickupDelay");
+                    // A grounded item's vertical velocity accumulates between its four-tick
+                    // movement checks. It cannot move through its supporting face.
+                    let grounded=fields.get("OnGround").is_some_and(|v|v.as_bool()==Some(true)||v.as_i64()==Some(1));
+                    if let Some(values)=fields.get("Motion").or_else(||fields.get("motion")).and_then(Value::as_array) {
+                        if values.len()==3 && values[0].as_f64().is_some_and(|x|x.abs()<=f64::EPSILON) && values[2].as_f64().is_some_and(|z|z.abs()<=f64::EPSILON)
+                            && values[1].as_f64().is_some_and(|y|y==0.0||(grounded&&y<0.0)) {
+                            fields.remove("Motion");fields.remove("motion");
+                        }
+                    }
+
+                }
+                (*id, json!([id.0, data.kind, data.position, fields]))
+            })
             .collect::<Vec<_>>();
         entities.sort_by_key(|(id, _)| *id);
         let mut comparators = world
@@ -324,12 +417,21 @@ impl Core {
     /// Explicit initialization preserves raw construction for diagnostics and consumes
     /// initialization trace at the current tick (zero when called before stepping).
     fn initialize(&mut self) -> Result<Vec<Value>, String> {
+        self.initialize_mode(false)
+    }
+    fn initialize_saved(&mut self) -> Result<Vec<Value>, String> {
+        self.initialize_mode(true)
+    }
+    fn initialize_mode(&mut self, saved: bool) -> Result<Vec<Value>, String> {
         if self.initialized {
             return Ok(Vec::new());
         }
-        self.simulation
-            .initialize()
-            .map_err(|error| error.to_string())?;
+        if saved {
+            self.simulation.initialize_loaded()
+        } else {
+            self.simulation.initialize()
+        }
+        .map_err(|e| e.to_string())?;
         self.initialized = true;
         Ok(vec![self.take_frame()])
     }
@@ -422,6 +524,9 @@ impl Core {
             "changes": changes,
             "unsupported": unsupported,
             "pendingScheduledTicks": self.simulation.pending_scheduled_ticks() + self.simulation.rules().pending_vibrations(),
+            "pendingBlockingTicks": self.simulation.pending_scheduled_tick_entries().iter()
+                .filter(|tick| !self.simulation.rules().is_stationary_detector_poll(self.simulation.world(),tick))
+                .count() + self.simulation.rules().pending_vibrations(),
         })
     }
 
@@ -508,6 +613,17 @@ impl RedstoneSim {
             .initialize()
             .map(|frames| Value::Array(frames).to_string())
             .map_err(|error| JsError::new(&error))
+    }
+
+    /// Resume saved circuitry without fabricating neighbor updates on every block.
+    pub fn initialize_saved(&mut self) -> Result<String, JsError> {
+        self.0
+            .initialize_saved()
+            .map(|frames| Value::Array(frames).to_string())
+            .map_err(|e| JsError::new(&e))
+    }
+    pub fn activity_fingerprint(&self) -> String {
+        self.0.activity_fingerprint()
     }
 
     pub fn tick(&self) -> f64 {

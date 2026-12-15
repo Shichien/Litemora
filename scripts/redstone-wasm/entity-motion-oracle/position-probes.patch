@@ -1,0 +1,14 @@
+diff --git a/tools/vanilla-oracle/src/redstone/oracle/ScenarioEntityStore.java b/tools/vanilla-oracle/src/redstone/oracle/ScenarioEntityStore.java
+--- a/tools/vanilla-oracle/src/redstone/oracle/ScenarioEntityStore.java
++++ b/tools/vanilla-oracle/src/redstone/oracle/ScenarioEntityStore.java
+@@ -187,6 +187,10 @@
+     }
+ 
+     private JsonElement liveField(TrackedEntity tracked, String field) {
++        if (field.equals("position") || field.equals("motion")) {
++            var p = field.equals("position") ? tracked.entity.position() : tracked.entity.getDeltaMovement();
++            JsonArray result = new JsonArray(); result.add(p.x); result.add(p.y); result.add(p.z); return result;
++        }
+         if (tracked.entity instanceof ItemEntity item) {
+             return switch (field) {
+                 case "item_id" -> new JsonPrimitive(itemId(item.getItem()));
