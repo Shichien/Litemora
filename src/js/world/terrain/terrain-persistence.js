@@ -90,6 +90,26 @@ function hasMeaningfulTerrainState(worldState = {}) {
   return false
 }
 
+export async function removeStoredTerrain(worldName) {
+  localStorage.removeItem(`terrain_mods_${worldName}`)
+  localStorage.removeItem(`terrain_state_${worldName}`)
+  const db = await openTerrainDb()
+  try {
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(TERRAIN_DB_STORE, 'readwrite')
+      const store = tx.objectStore(TERRAIN_DB_STORE)
+      store.delete(`terrain_snapshot_${worldName}`)
+      store.delete(`terrain_world_state_${worldName}`)
+      tx.oncomplete = resolve
+      tx.onerror = () => reject(tx.error)
+      tx.onabort = () => reject(tx.error)
+    })
+  }
+  finally {
+    db.close()
+  }
+}
+
 export default class TerrainPersistence {
   constructor(options = {}) {
     this.worldName = options.worldName || 'default'

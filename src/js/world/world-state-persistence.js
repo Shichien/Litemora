@@ -164,6 +164,23 @@ export async function persistWorldStateLocally(storageKey, payload) {
   }
 }
 
+export async function removeLocalWorldState(storageKey) {
+  localStorage.removeItem(storageKey)
+  const db = await openWorldStateDb()
+  try {
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(WORLD_STATE_DB_STORE, 'readwrite')
+      tx.objectStore(WORLD_STATE_DB_STORE).delete(storageKey)
+      tx.oncomplete = resolve
+      tx.onerror = () => reject(tx.error)
+      tx.onabort = () => reject(tx.error)
+    })
+  }
+  finally {
+    db.close()
+  }
+}
+
 export function hasSnapshotContent(snapshot = null) {
   // 旧体素地形的 snapshot.modifications 已不再渲染，只看原理图层是否真的有方块
   return hasSchematicBlockContent(snapshot)
@@ -258,6 +275,7 @@ export default class WorldStatePersistence {
    */
   constructor({ debug = () => {} } = {}) {
     this._debug = debug
+    this.scope = { spaceName: getActiveSpaceName(), projectionId: getActiveProjectionId() }
   }
 
   /**
@@ -265,8 +283,10 @@ export default class WorldStatePersistence {
    * @returns {Promise<object|null>} 解码后的世界状态快照；无空间且远端不可用时为 null。
    */
   async loadSharedWorldState() {
-    const activeSpace = getActiveSpaceName()
-    const activeProjectionId = getActiveProjectionId()
+    const token = String(loadAdminAuthSession()?.token || '').trim()
+    const headers = token ? { Authorization: `Bearer ${token}` } : {}
+    const activeSpace = this.scope.spaceName
+    const activeProjectionId = this.scope.projectionId
     const storageKey = buildSpaceScopedKey(WORLD_STATE_STORAGE_KEY, activeSpace, activeProjectionId)
     const localRecord = await loadLocalWorldStateRecord(storageKey)
     const localDecoded = localRecord?.payload
@@ -292,7 +312,7 @@ export default class WorldStatePersistence {
           url.searchParams.set('projection', activeProjectionId)
         }
         const requestUrl = `${url.pathname}${url.search}`
-        const response = await fetch(requestUrl, { cache: 'no-store' })
+        const response = await fetch(requestUrl, { cache: 'no-store', headers })
         if (response.ok) {
           const data = await response.json()
           if (data && typeof data === 'object') {
@@ -334,7 +354,7 @@ export default class WorldStatePersistence {
         url.searchParams.set('projection', activeProjectionId)
       }
       const requestUrl = `${url.pathname}${url.search}` || '/api/world-state'
-      const response = await fetch(requestUrl, { cache: 'no-store' })
+      const response = await fetch(requestUrl, { cache: 'no-store', headers })
       if (!response.ok) {
         return activeSpace
           ? { worldState: {}, modifications: {} }
@@ -378,8 +398,8 @@ export default class WorldStatePersistence {
     try {
       const payload = exportSnapshot()
       const compactPayload = encodeWorldStateSnapshot(payload, { chunkWidth })
-      const activeSpace = getActiveSpaceName()
-      const activeProjectionId = getActiveProjectionId()
+      const activeSpace = this.scope.spaceName
+      const activeProjectionId = this.scope.projectionId
       const storageKey = buildSpaceScopedKey(WORLD_STATE_STORAGE_KEY, activeSpace, activeProjectionId)
 
       try {

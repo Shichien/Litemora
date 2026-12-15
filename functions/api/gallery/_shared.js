@@ -140,12 +140,7 @@ export async function readGalleryJson(kv, key, fallbackValue = null) {
     return fallbackValue
   }
 
-  try {
-    return JSON.parse(raw)
-  }
-  catch {
-    return fallbackValue
-  }
+  return JSON.parse(raw)
 }
 
 export async function writeGalleryJson(kv, key, value) {

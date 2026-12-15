@@ -1,4 +1,3 @@
-import { readAccountSession } from './auth/_shared.js'
 import {
   getKv,
   getProjectionId,
@@ -6,6 +5,9 @@ import {
   readSpaceJson,
   sendError,
 } from './_space.js'
+import { readAccountSession } from './auth/_shared.js'
+import { findBuiltinEntry, loadBuiltinReadState } from './gallery/_builtin.js'
+import { canManageGallery, loadGalleryItemByIdentifier } from './gallery/_shared.js'
 
 function galleryProfileKey(spaceName = '') {
   return `gallery:space:${spaceName}:profile`
@@ -22,6 +24,11 @@ export async function requireSpaceWriteAccess(context) {
       response: sendError(400, 'invalid_space_name', 'A valid space is required for world writes'),
       spaceName: '',
     }
+  }
+
+  const projectionId = getProjectionId(context.request)
+  if (projectionId === null) {
+    return { response: sendError(400, 'invalid_projection_id') }
   }
 
   const kv = getKv(context.env)
@@ -64,8 +71,41 @@ export async function requireSpaceWriteAccess(context) {
     account,
     kv,
     profile,
-    projectionId: getProjectionId(context.request),
+    projectionId,
     response: null,
     spaceName,
   }
+}
+
+// Every world-data endpoint uses the same gallery visibility rules, including
+// ID/slug aliases and manifest-only legacy records.
+export async function requireWorldReadAccess(context) {
+  const spaceName = getSpaceName(context.request)
+  const projectionId = getProjectionId(context.request)
+  const kv = getKv(context.env)
+  const access = { spaceName, projectionId, kv, entry: null, item: null, response: null }
+  if (projectionId === null) {
+    return { ...access, response: sendError(400, 'invalid_projection_id') }
+  }
+  if (!projectionId) {
+    return access
+  }
+
+  const state = await loadBuiltinReadState(context)
+  if (state.response) {
+    return { ...access, response: state.response }
+  }
+  const stored = await loadGalleryItemByIdentifier(kv, spaceName, state.manifest, projectionId)
+  const item = stored.item || stored.summary
+  if (item?.visibility === 'private') {
+    const account = await readAccountSession(context.request, context.env)
+    if (!canManageGallery(account, state.profile)) {
+      return { ...access, response: sendError(404, 'gallery_item_not_found') }
+    }
+  }
+  const entry = item ? null : await findBuiltinEntry(context, state, projectionId)
+  if (!item && !entry) {
+    return { ...access, response: sendError(404, 'gallery_item_not_found') }
+  }
+  return { ...access, item: item || entry.item, entry }
 }

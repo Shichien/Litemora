@@ -29,8 +29,16 @@ import { registerGalleryMockApi } from './gallery.js'
 import { registerWorldMockApi } from './world.js'
 
 export function registerMockApi(middlewares, env) {
-  registerAuthMockApi(middlewares, env)
-  registerDiscoverMockApi(middlewares)
-  registerGalleryMockApi(middlewares)
-  registerWorldMockApi(middlewares)
+  // Connect does not forward rejected async handlers to its error middleware.
+  const routes = {
+    use(path, handler) {
+      middlewares.use(path, (req, res, next) => {
+        Promise.resolve().then(() => handler(req, res, next)).catch(next)
+      })
+    },
+  }
+  registerAuthMockApi(routes, env)
+  registerDiscoverMockApi(routes)
+  registerGalleryMockApi(routes)
+  registerWorldMockApi(routes)
 }

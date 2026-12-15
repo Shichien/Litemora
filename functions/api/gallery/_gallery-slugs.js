@@ -85,7 +85,7 @@ export function findGalleryManifestItemByIdentifier(manifest, identifier = '', o
       return false
     }
 
-    if (trimString(item?.id) === normalizedIdentifier) {
+    if (trimString(item?.id) === normalizedIdentifier || trimString(item?.routeId) === normalizedIdentifier) {
       return true
     }
 
@@ -99,4 +99,12 @@ export function findGalleryManifestItemByIdentifier(manifest, identifier = '', o
 
     return itemSlug === normalizedSlug
   }) || null
+}
+
+export function getGalleryProjectionIds(item, summary = null) {
+  return [...new Set([item, summary].flatMap(record => [
+    trimString(record?.id),
+    trimString(record?.routeId),
+    resolveProjectionSlug(record?.projectionSlug, record?.title),
+  ]).filter(Boolean))]
 }

@@ -1,5 +1,5 @@
 const SPACE_REGEX = /^[a-z0-9-]{3,63}$/
-const PROJECTION_REGEX = /^[a-z0-9-]{4,128}$/i
+const PROJECTION_REGEX = /^[a-z0-9-]{1,128}$/i
 
 export const DEFAULT_WORLD_CONFIG = {
   player: {
@@ -84,11 +84,15 @@ export function getSpaceName(request) {
   }
 }
 
+export function normalizeProjectionId(value = '') {
+  const candidate = String(value || '').trim()
+  return !candidate || PROJECTION_REGEX.test(candidate) ? candidate : null
+}
+
 export function getProjectionId(request) {
   try {
     const url = new URL(request.url)
-    const candidate = String(url.searchParams.get('projection') || '').trim()
-    return PROJECTION_REGEX.test(candidate) ? candidate : ''
+    return normalizeProjectionId(url.searchParams.get('projection'))
   }
   catch {
     return ''
@@ -154,12 +158,7 @@ export async function readSpaceJson(kv, key, fallbackValue) {
     return fallbackValue
   }
 
-  try {
-    return JSON.parse(raw)
-  }
-  catch {
-    return fallbackValue
-  }
+  return JSON.parse(raw)
 }
 
 export async function writeSpaceJson(kv, key, value) {

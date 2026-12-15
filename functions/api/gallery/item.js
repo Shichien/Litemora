@@ -1,5 +1,7 @@
-import { findBuiltinEntry, loadBuiltinReadState } from './_builtin.js'
+import { getScopedKey } from '../_space.js'
 import { readAccountSession } from '../auth/_shared.js'
+import { findBuiltinEntry, loadBuiltinReadState } from './_builtin.js'
+import { getGalleryProjectionIds } from './_gallery-slugs.js'
 import {
   canManageGallery,
   deleteGalleryKey,
@@ -8,8 +10,8 @@ import {
   galleryManifestKey,
   galleryProfileKey,
   gallerySourceKey,
-  loadGalleryState,
   loadGalleryItemByIdentifier,
+  loadGalleryState,
   normalizeSourceFileMetadata,
   publicGalleryItems,
   readGalleryJson,
@@ -90,7 +92,7 @@ export async function onRequestDelete(context) {
       return sendError(400, 'missing_item_id', 'A gallery item id is required')
     }
 
-    const { item, itemId: resolvedItemId } = await loadGalleryItemByIdentifier(
+    const { item, itemId: resolvedItemId, summary } = await loadGalleryItemByIdentifier(
       state.kv,
       state.spaceName,
       state.manifest,
@@ -120,6 +122,24 @@ export async function onRequestDelete(context) {
         }
       : null
 
+    // IDs and readable slugs have both been used as storage scopes. Remove all
+    // records in each scope, including sharded world-state chunks.
+    const deletedProjectionIds = getGalleryProjectionIds(item, summary)
+    for (const projectionId of deletedProjectionIds) {
+      const prefix = getScopedKey('', state.spaceName, projectionId)
+      let cursor
+      let complete = false
+      const keys = []
+      while (!complete) {
+        const page = await state.kv.list({ prefix, cursor, limit: 100 })
+        keys.push(...page.keys.map(key => key.name))
+        cursor = page.cursor
+        complete = page.list_complete
+      }
+      for (let offset = 0; offset < keys.length; offset += 100) {
+        await Promise.all(keys.slice(offset, offset + 100).map(key => state.kv.delete(key)))
+      }
+    }
     await deleteGalleryKey(state.kv, galleryItemKey(state.spaceName, resolvedItemId))
     await deleteGalleryKey(state.kv, gallerySourceKey(state.spaceName, resolvedItemId))
     await writeGalleryJson(state.kv, galleryManifestKey(state.spaceName), nextManifest)
@@ -141,6 +161,7 @@ export async function onRequestDelete(context) {
       ok: true,
       items: nextItems,
       profile: nextProfile,
+      deletedProjectionIds,
     })
   }
   catch (error) {

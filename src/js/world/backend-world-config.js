@@ -243,12 +243,13 @@ export function saveAdminWorldConfig(raw = {}, accountId = '', options = {}) {
   return normalized
 }
 
-function clearAdminWorldConfig(accountId = '', options = {}) {
+export function clearAdminWorldConfig(accountId = '', options = {}) {
   const scopedKey = buildAdminWorldConfigStorageKey(accountId, options)
   localStorage.removeItem(scopedKey)
 }
 
 export async function saveBackendWorldConfigRemote(raw = {}, accountId = '', options = {}) {
+  options = resolveScopedRouteOptions(options)
   const normalized = mergeBackendConfig(raw)
   const requestUrl = buildWorldConfigRequestUrl('/api/world-config', options)
   const token = getAdminAuthToken()
@@ -276,7 +277,8 @@ export async function saveBackendWorldConfigRemote(raw = {}, accountId = '', opt
 }
 
 export async function loadBackendWorldConfigRecord(accountId = '', options = {}) {
-  const { spaceName: activeSpace, projectionId: activeProjectionId } = resolveScopedRouteOptions(options)
+  options = resolveScopedRouteOptions(options)
+  const { spaceName: activeSpace, projectionId: activeProjectionId } = options
   let fallbackRecord = null
 
   for (const url of BACKEND_CONFIG_URLS) {
@@ -285,7 +287,11 @@ export async function loadBackendWorldConfigRecord(accountId = '', options = {})
         spaceName: activeSpace,
         projectionId: activeProjectionId,
       })
-      const res = await fetch(requestUrl, { cache: 'no-store' })
+      const token = getAdminAuthToken()
+      const res = await fetch(requestUrl, {
+        cache: 'no-store',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      })
       if (!res.ok) {
         continue
       }

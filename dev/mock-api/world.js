@@ -10,6 +10,8 @@
  */
 import fs from 'node:fs/promises'
 import path from 'node:path'
+import { DEFAULT_WORLD_CONFIG } from '../../functions/api/_space.js'
+import { findGalleryManifestItemByIdentifier, normalizeLegacyProjectionSlug } from '../../functions/api/gallery/_gallery-slugs.js'
 import {
   canManageMockGallery,
   getProjectionIdFromRequest,
@@ -18,6 +20,8 @@ import {
   readJsonFileOr,
   readMockAccount,
   readRequestBody,
+  resolveGalleryItemPath,
+  resolveGalleryManifestPath,
   resolveGalleryProfilePath,
   resolveScopedSpaceJsonPath,
   resolveSpaceJsonPath,
@@ -36,42 +40,45 @@ const DEFAULT_WORLD_STATE = {
   modifications: {},
 }
 
+async function canReadWorld(req, res, spaceName, projectionId) {
+  if (projectionId === null) {
+    sendError(res, 400, 'invalid_projection_id')
+    return false
+  }
+  if (!projectionId)
+    return true
+  const manifest = await readJsonFileOr(resolveGalleryManifestPath(spaceName), null)
+  const summary = findGalleryManifestItemByIdentifier(manifest, projectionId, {
+    normalize: normalizeLegacyProjectionSlug,
+    fallbackToTitle: false,
+  })
+  const item = await readJsonFileOr(resolveGalleryItemPath(spaceName, summary?.id || projectionId), summary)
+  const profile = await readJsonFileOr(resolveGalleryProfilePath(spaceName), null)
+  if (!item || (item.visibility === 'private' && !canManageMockGallery(readMockAccount(req), profile))) {
+    sendError(res, 404, 'gallery_item_not_found')
+    return false
+  }
+  return true
+}
+
 export function registerWorldMockApi(middlewares) {
   middlewares.use('/api/world-config', async (req, res) => {
     const spaceName = getSpaceNameFromRequest(req)
     const projectionId = getProjectionIdFromRequest(req)
+    if (!await canReadWorld(req, res, spaceName, projectionId))
+      return
     const jsonPath = resolveScopedSpaceJsonPath('world-config.json', spaceName, projectionId)
 
     if (req.method === 'GET') {
       try {
-        const content = await fs.readFile(jsonPath, 'utf-8')
-        const payload = JSON.parse(content)
-        res.setHeader('Content-Type', 'application/json; charset=utf-8')
-        res.end(JSON.stringify({
-          ...payload,
-          __meta: {
-            exists: true,
-            projection: projectionId || '',
-          },
-        }))
+        const stored = await readJsonFileOr(jsonPath, null)
+        sendJson(res, 200, {
+          ...(stored ?? DEFAULT_WORLD_CONFIG),
+          __meta: { exists: stored !== null, projection: projectionId || '' },
+        })
       }
       catch {
-        try {
-          const fallbackPath = resolveSpaceJsonPath('world-config.json')
-          const fallbackContent = await fs.readFile(fallbackPath, 'utf-8')
-          const payload = JSON.parse(fallbackContent)
-          res.setHeader('Content-Type', 'application/json; charset=utf-8')
-          res.end(JSON.stringify({
-            ...payload,
-            __meta: {
-              exists: false,
-              projection: projectionId || '',
-            },
-          }))
-        }
-        catch {
-          sendError(res, 500, 'failed_to_read_world_config')
-        }
+        sendError(res, 500, 'failed_to_read_world_config')
       }
       return
     }
@@ -116,16 +123,16 @@ export function registerWorldMockApi(middlewares) {
   middlewares.use('/api/world-state', async (req, res) => {
     const spaceName = getSpaceNameFromRequest(req)
     const projectionId = getProjectionIdFromRequest(req)
+    if (!await canReadWorld(req, res, spaceName, projectionId))
+      return
     const statePath = resolveScopedSpaceJsonPath('world-state.json', spaceName, projectionId)
 
     if (req.method === 'GET') {
       try {
-        const content = await fs.readFile(statePath, 'utf-8')
-        res.setHeader('Content-Type', 'application/json; charset=utf-8')
-        res.end(content)
+        sendJson(res, 200, await readJsonFileOr(statePath, DEFAULT_WORLD_STATE))
       }
       catch {
-        sendJson(res, 200, DEFAULT_WORLD_STATE)
+        sendError(res, 500, 'failed_to_read_world_state')
       }
       return
     }
@@ -208,8 +215,10 @@ export function registerWorldMockApi(middlewares) {
         found: true,
       })
     }
-    catch {
-      sendJson(res, 200, { ok: false, space: spaceName || 'default', found: false })
+    catch (error) {
+      if (error?.code === 'ENOENT')
+        sendJson(res, 200, { ok: false, space: spaceName || 'default', found: false })
+      else sendError(res, 500, 'failed_to_read_world_state')
     }
   })
 }

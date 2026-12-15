@@ -1,8 +1,7 @@
-import { fetchBuiltinAsset, findBuiltinEntry, loadBuiltinReadState } from './_builtin.js'
 import { readAccountSession } from '../auth/_shared.js'
+import { fetchBuiltinAsset, findBuiltinEntry, loadBuiltinReadState } from './_builtin.js'
 import {
   canManageGallery,
-  decodeBase64ToUint8Array,
   gallerySourceKey,
   loadGalleryItemByIdentifier,
   sendError,
@@ -86,11 +85,6 @@ export async function onRequestGet(context) {
     const sourceBuffer = await state.kv.get(gallerySourceKey(state.spaceName, resolvedItemId), 'arrayBuffer')
     if (sourceBuffer instanceof ArrayBuffer && sourceBuffer.byteLength > 0) {
       return buildSourceResponse(item, sourceBuffer)
-    }
-
-    if (item?.sourceFile?.fileBase64) {
-      const legacyBuffer = decodeBase64ToUint8Array(item.sourceFile.fileBase64).buffer
-      return buildSourceResponse(item, legacyBuffer)
     }
 
     return sendError(404, 'gallery_item_source_not_found')

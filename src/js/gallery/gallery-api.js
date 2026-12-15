@@ -76,20 +76,6 @@ function normalizeProjectionVisibility(value = '') {
   return String(value || '').trim().toLowerCase() === 'private' ? 'private' : 'public'
 }
 
-function getProjectionIdentity(item = null) {
-  const slug = normalizeProjectionIdentifier(item?.projectionSlug)
-  if (slug) {
-    return `slug:${slug}`
-  }
-
-  const id = normalizeProjectionIdentifier(item?.id)
-  if (id) {
-    return `id:${id}`
-  }
-
-  return ''
-}
-
 function buildProjectionPreview({
   item = null,
   preview = null,
@@ -225,99 +211,9 @@ function removeProjectionCache(spaceName = '', identifier = '') {
   for (const id of deduped) {
     for (const cacheKey of getProjectionCacheKeys(spaceName, id)) {
       localStorage.removeItem(cacheKey)
+      localStorage.removeItem(`${cacheKey}:id`)
     }
   }
-}
-
-function listAllProjectionCacheItems() {
-  if (typeof window === 'undefined') {
-    return []
-  }
-
-  const prefix = `${PROJECTION_CACHE_PREFIX}:space:`
-  const entries = []
-
-  for (let index = 0; index < localStorage.length; index += 1) {
-    const key = localStorage.key(index)
-    if (!key || !key.startsWith(prefix)) {
-      continue
-    }
-
-    try {
-      const parsed = JSON.parse(localStorage.getItem(key) || 'null')
-      if (!parsed?.item) {
-        continue
-      }
-      entries.push(parsed.item)
-    }
-    catch {
-      // ignore malformed cache entry
-    }
-  }
-
-  const deduped = []
-  const seen = new Set()
-  for (const entry of entries) {
-    const cacheKey = [
-      normalizeProjectionIdentifier(entry?.space),
-      getProjectionIdentity(entry),
-    ].filter(Boolean).join(':')
-
-    if (!cacheKey || seen.has(cacheKey)) {
-      continue
-    }
-
-    seen.add(cacheKey)
-    deduped.push(entry)
-  }
-
-  return deduped
-}
-
-function normalizeDiscoverProjectionItem(item = null) {
-  if (!item || typeof item !== 'object') {
-    return null
-  }
-
-  const visibility = normalizeProjectionVisibility(item?.visibility)
-  if (visibility !== 'public') {
-    return null
-  }
-
-  const projectionSlug = String(item?.projectionSlug || '').trim()
-  const projectionId = String(item?.id || '').trim()
-  const routeId = projectionSlug || projectionId
-  const spaceName = String(item?.space || '').trim()
-  if (!routeId || !spaceName) {
-    return null
-  }
-
-  const kind = item?.kind === 'replaymod' || /\.mcpr$/iu.test(String(item?.fileName || item?.sourceFile?.fileName || ''))
-    ? 'replaymod'
-    : 'schematic'
-  return {
-    id: projectionId,
-    kind,
-    ...(kind === 'replaymod' ? { replay: item?.replay || null } : {}),
-    projectionSlug,
-    routeId,
-    space: spaceName,
-    title: String(item?.title || item?.schematic?.name || item?.fileName || 'World').trim(),
-    ownerName: String(item?.owner?.name || item?.author?.name || spaceName).trim(),
-    ownerAvatar: String(item?.owner?.avatar || item?.author?.avatar || '').trim(),
-    thumbnailDataUrl: String(item?.thumbnailDataUrl || '').trim(),
-    thumbnailSky: normalizeThumbnailSky(item?.thumbnailSky),
-    updatedAt: Number(item?.updatedAt || item?.createdAt || 0),
-    preview: kind === 'replaymod' ? null : item?.preview || null,
-  }
-}
-
-function buildCachedDiscoverProjectionFeed(limit = 12) {
-  return listAllProjectionCacheItems()
-    .map(item => normalizeDiscoverProjectionItem(item))
-    .filter(Boolean)
-    .sort((left, right) => Number(right?.updatedAt || 0) - Number(left?.updatedAt || 0))
-    .slice(0, Math.max(1, Math.round(Number(limit) || 12)))
 }
 
 function buildProjectionCacheItem({
@@ -429,75 +325,39 @@ async function requestBinary(url, options = {}) {
   }
 }
 
-export async function fetchGallery(spaceName, session = null) {
+export async function fetchGallery(spaceName, session = null, { signal } = {}) {
   return requestJson(buildApiUrl('/api/gallery', { space: spaceName }), {
+    signal,
     headers: buildHeaders(session),
   })
 }
 
 export async function fetchDiscoverProjectionFeed(limit = 12) {
   const normalizedLimit = Math.min(24, Math.max(1, Math.round(Number(limit) || 12)))
-
-  try {
-    return await requestJson(buildApiUrl('/api/discover', {
-      limit: normalizedLimit,
-    }), {
-      headers: buildHeaders(),
-    })
-  }
-  catch {
-    return {
-      items: buildCachedDiscoverProjectionFeed(normalizedLimit),
-      cached: true,
-      localOnly: true,
-    }
-  }
+  return requestJson(buildApiUrl('/api/discover', { limit: normalizedLimit }), {
+    headers: buildHeaders(),
+  })
 }
 
 export async function checkSpaceNameAvailability(spaceName, session = null) {
   const normalizedSpaceName = String(spaceName || '').trim().toLowerCase()
-  if (!normalizedSpaceName) {
-    return {
-      available: false,
-      reason: 'invalid_space_name',
-    }
+  if (!normalizedSpaceName)
+    return { available: false, reason: 'invalid_space_name' }
+  const gallery = await fetchGallery(normalizedSpaceName, session)
+  const items = Array.isArray(gallery?.items) ? gallery.items : []
+  if (gallery?.profile || gallery?.spaceExists || items.length > 0) {
+    return { available: false, reason: gallery?.profile ? 'already_claimed' : 'legacy_space_exists' }
   }
-
-  try {
-    const galleryPayload = await fetchGallery(normalizedSpaceName, session)
-    const items = Array.isArray(galleryPayload?.items) ? galleryPayload.items : []
-    if (galleryPayload?.profile || galleryPayload?.spaceExists || items.length > 0) {
-      return {
-        available: false,
-        reason: galleryPayload?.profile ? 'already_claimed' : 'legacy_space_exists',
-      }
-    }
+  const response = await fetch(`/spaces/${encodeURIComponent(normalizedSpaceName)}/world-config.json`, {
+    method: 'GET',
+    cache: 'no-store',
+  })
+  if (!response.ok && response.status !== 404)
+    throw new Error('space_availability_check_failed')
+  if (response.ok && String(response.headers.get('content-type') || '').toLowerCase().includes('application/json')) {
+    return { available: false, reason: 'static_space_exists' }
   }
-  catch {
-    // ignore gallery lookup failures and continue with static asset check
-  }
-
-  try {
-    const staticResponse = await fetch(`/spaces/${encodeURIComponent(normalizedSpaceName)}/world-config.json`, {
-      method: 'GET',
-      cache: 'no-store',
-    })
-    const contentType = String(staticResponse.headers.get('content-type') || '').toLowerCase()
-    if (staticResponse.ok && contentType.includes('application/json')) {
-      return {
-        available: false,
-        reason: 'static_space_exists',
-      }
-    }
-  }
-  catch {
-    // ignore network failures and fall back to optimistic availability
-  }
-
-  return {
-    available: true,
-    reason: '',
-  }
+  return { available: true, reason: '' }
 }
 
 export async function claimGallerySpace(options = {}) {
@@ -532,31 +392,12 @@ export async function claimGallerySpace(options = {}) {
 
 export async function checkProjectionNameAvailability(spaceName, projectionName, session = null) {
   const candidateSlug = normalizeProjectionNameCandidate(projectionName)
-  if (!candidateSlug) {
-    return {
-      available: false,
-      reason: 'invalid_projection_name',
-    }
-  }
-
-  try {
-    const payload = await fetchGallery(spaceName, session)
-    const items = Array.isArray(payload?.items) ? payload.items : []
-    const duplicate = items.some((item) => {
-      const itemSlug = normalizeProjectionNameCandidate(item?.projectionSlug || item?.title || '')
-      return !!itemSlug && itemSlug === candidateSlug
-    })
-    return {
-      available: !duplicate,
-      reason: duplicate ? 'projection_name_exists' : '',
-    }
-  }
-  catch {
-    return {
-      available: true,
-      reason: '',
-    }
-  }
+  if (!candidateSlug)
+    return { available: false, reason: 'invalid_projection_name' }
+  const payload = await fetchGallery(spaceName, session)
+  const items = Array.isArray(payload?.items) ? payload.items : []
+  const duplicate = items.some(item => normalizeProjectionNameCandidate(item?.projectionSlug || item?.title || '') === candidateSlug)
+  return { available: !duplicate, reason: duplicate ? 'projection_name_exists' : '' }
 }
 
 export async function createGalleryItem({
@@ -631,6 +472,8 @@ export async function createGalleryItem({
       })
     })()
 
+  const { clearProjectionWorldCache } = await import('../world/projection-cache.js')
+  await clearProjectionWorldCache(spaceName, [projectionSlug, payload?.item?.id])
   saveProjectionCache(spaceName, buildProjectionCacheItem({
     spaceName,
     item: payload?.item || null,
@@ -656,12 +499,22 @@ export async function createGalleryItem({
 }
 
 export async function fetchGalleryItem(spaceName, itemId, session = null) {
-  return requestJson(buildApiUrl('/api/gallery/item', {
+  const payload = await requestJson(buildApiUrl('/api/gallery/item', {
     space: spaceName,
     item: itemId,
   }), {
     headers: buildHeaders(session),
   })
+  const cached = readProjectionCache(spaceName, itemId)
+  const identityKey = `${getProjectionCacheKeys(spaceName, itemId)[0]}:id`
+  const previousItemId = localStorage.getItem(identityKey) || cached?.id
+  if (previousItemId && payload.item?.id && previousItemId !== payload.item.id) {
+    const { clearProjectionWorldCache } = await import('../world/projection-cache.js')
+    await clearProjectionWorldCache(spaceName, [itemId, previousItemId, cached?.projectionSlug, payload.item.projectionSlug])
+  }
+  if (payload.item?.id)
+    localStorage.setItem(identityKey, payload.item.id)
+  return payload
 }
 
 export async function fetchGalleryItemSource(spaceName, itemId, session = null, sourceFile = null) {
@@ -693,6 +546,8 @@ export async function deleteGalleryItem(spaceName, identifier, session = null) {
     headers: buildHeaders(session),
   })
 
+  const { clearProjectionWorldCache } = await import('../world/projection-cache.js')
+  await clearProjectionWorldCache(spaceName, payload.deletedProjectionIds)
   emitGalleryChanged({
     type: 'delete',
     spaceName,

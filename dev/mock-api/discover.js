@@ -1,9 +1,8 @@
 /**
  * 本地 dev mock: 首页发现流(discover)。
  *
- * 线上实现 `functions/api/discover.js` 从 KV 里读 `gallery:discover:public`, 为空时
- * 回退到扫描所有 `gallery:space:*:manifest` 现算一份。本地 mock 没有 KV, 所以直接
- * 走"扫描清单现算"这条同样的分支, 只是数据源换成 `public/.dev-gallery/**\/manifest.json`。
+ * 线上读取由写入操作维护的 KV 发现索引。本地没有 KV，直接读取本地图库清单。
+ * 不将读取异常当作空列表。
  *
  * 条目结构复用 `functions/api/gallery/_shared.js` 里的 `buildDiscoverProjectionEntry`
  * 与 `upsertDiscoverProjectionEntry`, 保证和线上字段完全一致。
@@ -47,8 +46,10 @@ async function listGallerySpaceNames() {
       .filter(Boolean)
       .sort()
   }
-  catch {
-    return []
+  catch (error) {
+    if (error?.code === 'ENOENT')
+      return []
+    throw error
   }
 }
 

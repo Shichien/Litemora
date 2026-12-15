@@ -1,8 +1,6 @@
+import { requireWorldReadAccess } from '../_space-access.js'
 import {
-  getKv,
-  getProjectionId,
   getScopedKey,
-  getSpaceName,
   readSpaceJson,
   sendError,
   sendJson,
@@ -54,9 +52,10 @@ function summarizePayload(payload, key, spaceName, projectionId = '') {
 
 export async function onRequestGet(context) {
   try {
-    const spaceName = getSpaceName(context.request)
-    const projectionId = getProjectionId(context.request)
-    const kv = getKv(context.env)
+    const access = await requireWorldReadAccess(context)
+    if (access.response)
+      return access.response
+    const { spaceName, projectionId, kv } = access
     const key = getScopedKey('world-state', spaceName, projectionId)
 
     if (!kv) {

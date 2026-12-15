@@ -1,11 +1,8 @@
-import { readAccountSession } from '../auth/_shared.js'
 import {
-  canManageGallery,
   findGalleryManifestItemByIdentifier,
   galleryItemKey,
   loadGalleryState,
   readGalleryJson,
-  sendError,
 } from './_shared.js'
 
 const SPACE = 'redstonearchive'
@@ -75,25 +72,6 @@ export async function findBuiltinEntry(context, state, identifier) {
   if (!SLUGS.has(identifier))
     return null
   return (await availableBuiltinEntries(context, state)).find(entry => entry.item.id === identifier) || null
-}
-
-// World endpoints historically did not check gallery ACLs. For the reserved
-// builtin namespace, never expose a colliding private KV projection's config/state.
-export async function builtinWorldRead(context, spaceName, projectionId) {
-  if (spaceName !== SPACE || !SLUGS.has(projectionId))
-    return { entry: null, response: null }
-  const state = await loadBuiltinReadState(context)
-  if (state.response)
-    return { entry: null, response: state.response }
-  const summary = findGalleryManifestItemByIdentifier(state.manifest, projectionId)
-    || state.manifest?.items?.find(item => item?.routeId === projectionId)
-  const stored = await readGalleryJson(state.kv, galleryItemKey(SPACE, summary?.id || projectionId), null)
-  if ((stored || summary)?.visibility === 'private') {
-    const viewer = await readAccountSession(context.request, context.env)
-    if (!canManageGallery(viewer, state.profile))
-      return { entry: null, response: sendError(404, 'gallery_item_not_found') }
-  }
-  return { entry: await findBuiltinEntry(context, state, projectionId), response: null }
 }
 
 export function builtinWorldConfig(entry) {

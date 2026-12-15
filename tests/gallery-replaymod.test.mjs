@@ -195,3 +195,33 @@ test('ReplayMod uses the existing 15 MiB source limit and disallowed extensions 
   assert.equal(result.status, 415)
   assert.equal((await result.json()).error, 'invalid_source_file_type')
 })
+
+test('source download does not resurrect missing binary data from an obsolete inline copy', async () => {
+  const f = await fixture()
+  const response = await upload(f.context('gallery/items', { owner: true, json: true, body: jsonUpload() }))
+  assert.equal(response.status, 200)
+  const { item: summary } = await response.json()
+  const key = `gallery:space:replay-test:item:${summary.id}`
+  const record = JSON.parse(f.records.get(key))
+  record.sourceFile.fileBase64 = jsonUpload().fileBase64
+  f.records.set(key, JSON.stringify(record))
+  for (const [name, value] of f.records) {
+    if (value instanceof ArrayBuffer)
+      f.records.delete(name)
+  }
+  const result = await source(f.context('gallery/source', { owner: true, identifier: summary.id }))
+  assert.equal(result.status, 404)
+  assert.equal((await result.json()).error, 'gallery_item_source_not_found')
+})
+
+test('malformed multipart metadata is rejected instead of silently replaced by null', async () => {
+  const f = await fixture()
+  const form = new FormData()
+  form.set('projectionName', 'brokenmetadata')
+  form.set('schematic', '{broken')
+  form.set('file', new Blob([bytes]), 'door.litematic')
+  const response = await upload(f.context('gallery/items', { owner: true, body: form }))
+  assert.equal(response.status, 400)
+  assert.equal((await response.json()).error, 'invalid_json_field')
+  assert.equal(f.records.size, 0)
+})

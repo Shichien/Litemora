@@ -35,7 +35,7 @@ function parseJsonField(value, fallbackValue = null) {
     return JSON.parse(value)
   }
   catch {
-    return fallbackValue
+    throw new Error('invalid_json_field')
   }
 }
 
@@ -188,6 +188,9 @@ export async function onRequestPost(context) {
     })
   }
   catch (error) {
+    if (error?.message === 'invalid_json_field') {
+      return sendError(400, 'invalid_json_field', 'Upload metadata must contain valid JSON')
+    }
     if (error?.message === 'projection_name_exists') {
       return sendError(409, 'projection_name_exists', 'A projection with the same name already exists in this space')
     }

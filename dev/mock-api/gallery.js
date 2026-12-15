@@ -17,6 +17,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import {
   findGalleryManifestItemByIdentifier,
+  getGalleryProjectionIds,
   hasLegacyGalleryContent,
   normalizeLegacyProjectionSlug,
 } from '../../functions/api/gallery/_gallery-slugs.js'
@@ -45,6 +46,7 @@ import {
   resolveGalleryManifestPath,
   resolveGalleryProfilePath,
   resolveGallerySourcePath,
+  resolveScopedSpaceJsonPath,
   sanitizeProjectionName,
   sendError,
   sendJson,
@@ -135,6 +137,11 @@ export function registerGalleryMockApi(middlewares) {
           }
         : null
 
+      const deletedProjectionIds = getGalleryProjectionIds(item, deleteSummary)
+      for (const projectionId of deletedProjectionIds) {
+        await deleteFileIfExists(resolveScopedSpaceJsonPath('world-state.json', spaceName, projectionId))
+        await deleteFileIfExists(resolveScopedSpaceJsonPath('world-config.json', spaceName, projectionId))
+      }
       await deleteFileIfExists(resolveGalleryItemPath(spaceName, deleteItemId))
       await deleteFileIfExists(resolveGallerySourcePath(spaceName, deleteItemId))
       await writeJsonFile(resolveGalleryManifestPath(spaceName), nextManifest)
@@ -146,6 +153,7 @@ export function registerGalleryMockApi(middlewares) {
         ok: true,
         items: filterVisibleGalleryItems(nextItems, viewer, nextProfile),
         profile: nextProfile,
+        deletedProjectionIds,
       })
       return
     }
@@ -192,18 +200,8 @@ export function registerGalleryMockApi(middlewares) {
       res.setHeader('Content-Length', String(sourceBuffer.byteLength))
       res.end(sourceBuffer)
     }
-    catch {
-      const inlineBase64 = String(item?.sourceFile?.fileBase64 || '').trim()
-      if (!inlineBase64) {
-        sendError(res, 404, 'gallery_item_source_not_found')
-        return
-      }
-
-      const sourceBuffer = Buffer.from(inlineBase64, 'base64')
-      res.statusCode = 200
-      res.setHeader('Content-Type', 'application/octet-stream')
-      res.setHeader('Content-Length', String(sourceBuffer.byteLength))
-      res.end(sourceBuffer)
+    catch (error) {
+      sendError(res, error?.code === 'ENOENT' ? 404 : 500, error?.code === 'ENOENT' ? 'gallery_item_source_not_found' : 'gallery_item_source_read_failed')
     }
   })
 

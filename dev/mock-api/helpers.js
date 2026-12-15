@@ -9,6 +9,7 @@
 import { Buffer } from 'node:buffer'
 import fs from 'node:fs/promises'
 import path from 'node:path'
+import { normalizeProjectionId } from '../../functions/api/_space.js'
 import { normalizeLegacyProjectionSlug } from '../../functions/api/gallery/_gallery-slugs.js'
 
 const PROJECT_ROOT = path.resolve(__dirname, '..', '..')
@@ -57,11 +58,6 @@ export function readRequestBody(req) {
   })
 }
 
-export async function readJsonBody(req) {
-  const rawBody = await readRequestBody(req)
-  return rawBody ? JSON.parse(rawBody) : {}
-}
-
 export function getSpaceNameFromRequest(req) {
   try {
     const requestUrl = new URL(req.url || '/', 'http://localhost')
@@ -75,7 +71,7 @@ export function getSpaceNameFromRequest(req) {
 export function getProjectionIdFromRequest(req) {
   try {
     const requestUrl = new URL(req.url || '/', 'http://localhost')
-    return String(requestUrl.searchParams.get('projection') || '').trim()
+    return normalizeProjectionId(requestUrl.searchParams.get('projection'))
   }
   catch {
     return ''
@@ -237,8 +233,10 @@ export async function readJsonFileOr(filePath, fallbackValue) {
     const content = await fs.readFile(filePath, 'utf-8')
     return JSON.parse(content)
   }
-  catch {
-    return fallbackValue
+  catch (error) {
+    if (error?.code === 'ENOENT')
+      return fallbackValue
+    throw error
   }
 }
 
@@ -251,8 +249,9 @@ export async function deleteFileIfExists(filePath) {
   try {
     await fs.unlink(filePath)
   }
-  catch {
-    // ignore missing file in local mock mode
+  catch (error) {
+    if (error?.code !== 'ENOENT')
+      throw error
   }
 }
 
