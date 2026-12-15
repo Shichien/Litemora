@@ -5,12 +5,23 @@ import Experience from '../../experience.js'
 import emitter from '../event/event-bus.js'
 import { resolvePublicAssetPath } from '../public-asset-url.js'
 
+function disposeResource(item) {
+  item?.dispose?.()
+  item?.scene?.traverse?.((child) => {
+    child.geometry?.dispose()
+    const materials = Array.isArray(child.material) ? child.material : [child.material]
+    materials.forEach(material => material?.dispose())
+  })
+}
+
 export default class Resources {
   constructor(sources, options = {}) {
     this.experience = new Experience()
     this.renderer = this.experience.renderer
     this.sources = sources
 
+    this._destroyed = false
+    this._loadingScreenTimer = null
     this.items = {}
     this.loadingPromises = new Map()
     this._readyEmitted = false
@@ -55,7 +66,7 @@ export default class Resources {
   }
 
   loadSource(source, options = {}) {
-    if (!source?.name) {
+    if (this._destroyed || !source?.name) {
       return Promise.resolve(null)
     }
 
@@ -95,7 +106,8 @@ export default class Resources {
           clearTimeout(timeoutId)
           timeoutId = null
         }
-        console.error(`[Resources] Failed to load source: ${source.name} (${source.path})`, error)
+        if (!this._destroyed)
+          console.error(`[Resources] Failed to load source: ${source.name} (${source.path})`, error)
         this.sourceFailed(source, error, { countInProgress })
         resolve(null)
       }
@@ -131,6 +143,10 @@ export default class Resources {
   }
 
   sourceLoaded(source, file, options = {}) {
+    if (this._destroyed) {
+      disposeResource(file)
+      return
+    }
     const { countInProgress = false } = options
     this.items[source.name] = file
 
@@ -146,6 +162,8 @@ export default class Resources {
   }
 
   sourceFailed(source, error, options = {}) {
+    if (this._destroyed)
+      return
     const { countInProgress = false } = options
 
     if (countInProgress) {
@@ -189,7 +207,7 @@ export default class Resources {
   }
 
   _emitReadyOnce() {
-    if (this._readyEmitted) {
+    if (this._destroyed || this._readyEmitted) {
       return
     }
     this._readyEmitted = true
@@ -197,7 +215,7 @@ export default class Resources {
     if (this.loadingScreen) {
       this.loadingScreen.style.transition = 'opacity 0.5s ease-out'
       this.loadingScreen.style.opacity = '0'
-      setTimeout(() => {
+      this._loadingScreenTimer = setTimeout(() => {
         this.loadingScreen.style.display = 'none'
       }, 500)
     }
@@ -217,26 +235,12 @@ export default class Resources {
   }
 
   destroy() {
-    // Dispose all loaded textures
+    if (this._destroyed)
+      return
+    this._destroyed = true
+    clearTimeout(this._loadingScreenTimer)
     for (const item of Object.values(this.items)) {
-      if (item?.dispose) {
-        item.dispose()
-      }
-      // For GLTF models, traverse and dispose
-      if (item?.scene?.traverse) {
-        item.scene.traverse((child) => {
-          if (child.geometry)
-            child.geometry.dispose()
-          if (child.material) {
-            if (Array.isArray(child.material)) {
-              child.material.forEach(m => m.dispose())
-            }
-            else {
-              child.material.dispose()
-            }
-          }
-        })
-      }
+      disposeResource(item)
     }
 
     // Clear items

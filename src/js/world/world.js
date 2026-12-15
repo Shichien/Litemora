@@ -204,6 +204,7 @@ function hasProjectionContentSource(projectionContext = null, sharedWorldState =
  */
 export default class World {
   constructor() {
+    this._lifecycle = new AbortController()
     this.experience = new Experience()
     this.scene = this.experience.scene
     this.resources = this.experience.resources
@@ -235,7 +236,10 @@ export default class World {
     // 场景数据不依赖贴图/模型，构造时就并行发起，和 Resources 的加载重叠
     this._bootstrap = this._startBootstrapPrefetch()
 
-    emitter.on('core:ready', async () => {
+    this._onResourcesReady = async () => {
+      emitter.off('core:ready', this._onResourcesReady)
+      if (this._lifecycle.signal.aborted)
+        return
       const initStartedAt = performance.now()
 
       try {
@@ -244,12 +248,15 @@ export default class World {
           this._bootstrap.backendConfigRecord,
           this._bootstrap.sharedWorldState,
         ])
+        this._assertActive()
         this.activeProjectionContext = projectionContext
         this.backendConfigRecord = backendConfigRecord
         this.backendConfig = this.backendConfigRecord.config
 
         await this._initTerrain(this.backendConfig, sharedWorldState)
+        this._assertActive()
         this.backendConfig = await this._ensureProjectionWorldInitialized(sharedWorldState, this.backendConfig)
+        this._assertActive()
 
         this._initPlayerAndCamera()
         this._initEnvironment()
@@ -257,9 +264,11 @@ export default class World {
         this._initEffects()
         this._setupSettingsListeners()
         await this._applyBackendRuntimeConfig(this.backendConfig, { movePlayer: true })
+        this._assertActive()
         this._applySharedPosition()
         this.redstoneReplayController = new RedstoneReplayController({ world: this })
         await this.redstoneReplayController.initialize()
+        this._assertActive()
 
         this.isSceneReady = true
         emitter.emit('world:scene-ready', {
@@ -279,6 +288,8 @@ export default class World {
         })
       }
       catch (error) {
+        if (this._lifecycle.signal.aborted)
+          return
         console.error('[World] Failed to initialize scene:', error)
         emitter.emit('projection:bootstrap-error', {
           spaceName: this.activeProjectionContext?.spaceName || getActiveSpaceName(),
@@ -286,19 +297,30 @@ export default class World {
           error: error?.message || 'world_scene_init_failed',
         })
       }
-    })
+    }
+    emitter.on('core:ready', this._onResourcesReady)
 
     emitter.on('backend:config-updated', async (config) => {
-      this.backendConfig = config
-      await this._applyBackendRuntimeConfig(config, { movePlayer: false })
+      try {
+        this.backendConfig = config
+        await this._applyBackendRuntimeConfig(config, { movePlayer: false })
+        this._assertActive()
+      }
+      catch (error) {
+        if (!this._lifecycle.signal.aborted)
+          throw error
+      }
     })
 
     emitter.on('schematic:apply-request', async (payload = {}) => {
       try {
         const result = await this._applySchematicPayload(payload)
+        this._assertActive()
         emitter.emit('schematic:apply-result', { ok: true, result })
       }
       catch (error) {
+        if (this._lifecycle.signal.aborted)
+          return
         emitter.emit('schematic:apply-result', {
           ok: false,
           error: error?.message || 'Unknown schematic apply error',
@@ -310,11 +332,17 @@ export default class World {
       try {
         this.minecraftSchematicRenderLayer?.invalidateResourcePack?.()
         await this._syncMinecraftSchematicRenderLayer()
+        this._assertActive()
       }
       catch (error) {
-        console.warn('[World] Failed to refresh Minecraft resource pack:', error)
+        if (!this._lifecycle.signal.aborted)
+          console.warn('[World] Failed to refresh Minecraft resource pack:', error)
       }
     })
+  }
+
+  _assertActive() {
+    this._lifecycle.signal.throwIfAborted()
   }
 
   /**
@@ -327,16 +355,18 @@ export default class World {
     // 预取 promise 先挂一个 catch，避免未处理拒绝；真正的消费方仍会 await 并处理错误
     const silence = (promise, label = 'prefetch') => {
       promise.catch((error) => {
-        console.warn(`[World] Bootstrap ${label} failed:`, error)
+        if (!this._lifecycle.signal.aborted)
+          console.warn(`[World] Bootstrap ${label} failed:`, error)
       })
       return promise
     }
 
     const projectionContext = silence(this._loadActiveProjectionContext(), 'projection context')
-    const backendConfigRecord = silence(loadBackendWorldConfigRecord(), 'world config')
+    const backendConfigRecord = silence(loadBackendWorldConfigRecord('', this._worldStatePersistence.scope), 'world config')
     const sharedWorldState = silence(this._loadSharedWorldState(), 'world state')
 
     const sourcePayload = silence(projectionContext.then((context) => {
+      this._assertActive()
       if (!context?.projectionId || !context?.item?.sourceFile) {
         return null
       }
@@ -345,6 +375,7 @@ export default class World {
     }), 'projection source')
 
     const replay = silence(Promise.all([projectionContext, backendConfigRecord]).then(([context, record]) => {
+      this._assertActive()
       const item = context?.item || null
       if (item?.redstoneReplay && typeof item.redstoneReplay === 'object') {
         return null
@@ -360,6 +391,7 @@ export default class World {
     // 没有预计算回放、但上传者标记了开关：用原理图源文件在 worker 里现场模拟。
     // 源文件稍后要交给渲染器，这里拷贝一份再转移给 worker。
     const switchSimulation = silence(Promise.all([projectionContext, backendConfigRecord]).then(([context, record]) => {
+      this._assertActive()
       const item = context?.item || null
       const switchConfig = normalizeRedstoneSwitch(item?.redstoneSwitch)
       const hasReplay = (item?.redstoneReplay && typeof item.redstoneReplay === 'object')
@@ -368,12 +400,15 @@ export default class World {
         return null
       }
       return {
-        data: silence(sourcePayload.then(payload => simulateSwitchReplay({
-          buffer: payload?.buffer instanceof ArrayBuffer ? payload.buffer.slice(0) : null,
-          fileName: payload?.fileName || item?.fileName || '',
-          ...switchConfig,
-          title: item?.title || '',
-        })), 'redstone switch simulation'),
+        data: silence(sourcePayload.then((payload) => {
+          this._assertActive()
+          return simulateSwitchReplay({
+            buffer: payload?.buffer instanceof ArrayBuffer ? payload.buffer.slice(0) : null,
+            fileName: payload?.fileName || item?.fileName || '',
+            ...switchConfig,
+            title: item?.title || '',
+          })
+        }), 'redstone switch simulation'),
       }
     }), 'redstone switch simulation')
 
@@ -390,9 +425,13 @@ export default class World {
 
   _prewarmMinecraftSchematicRuntime() {
     void this._ensureMinecraftSchematicRenderLayer()
-      .then(renderLayer => renderLayer.prewarmRuntime?.())
+      .then((renderLayer) => {
+        this._assertActive()
+        return renderLayer.prewarmRuntime?.()
+      })
       .catch((error) => {
-        console.warn('[World] Failed to prewarm schematic renderer:', error)
+        if (!this._lifecycle.signal.aborted)
+          console.warn('[World] Failed to prewarm schematic renderer:', error)
       })
   }
 
@@ -402,9 +441,11 @@ export default class World {
     if (bootstrap?.sourcePayload) {
       const prefetchedPromise = bootstrap.sourcePayload
       const prefetchedContext = await bootstrap.sourceProjectionContext
+      this._assertActive()
       bootstrap.sourcePayload = null
       if (prefetchedContext === projectionContext) {
         const prefetched = await prefetchedPromise.catch(() => null)
+        this._assertActive()
         if (prefetched) {
           return prefetched
         }
@@ -454,6 +495,7 @@ export default class World {
       // Guests don't need a session for public projections
       const session = loadAdminAuthSession()
       const payload = await fetchGalleryItem(spaceName, projectionId, session)
+      this._assertActive()
       return {
         spaceName,
         projectionId,
@@ -461,6 +503,8 @@ export default class World {
       }
     }
     catch (error) {
+      if (this._lifecycle.signal.aborted)
+        return null
       debugWorld('[World] Failed to load projection metadata:', error)
       emitter.emit('projection:bootstrap-error', {
         spaceName,
@@ -510,6 +554,7 @@ export default class World {
   async _prepareProjectionRuntimeRenderSource(projectionContext = this.activeProjectionContext) {
     try {
       const sourcePayload = await this._takeProjectionSourcePayload(projectionContext)
+      this._assertActive()
       const sourceName = sourcePayload?.fileName || projectionContext?.item?.fileName || 'projection.schematic'
       const preview = getProjectionPreviewMetadata(projectionContext?.item)
       const runtimeSource = attachRuntimePreviewStats(
@@ -529,6 +574,7 @@ export default class World {
       return runtimeSource
     }
     catch (error) {
+      this._assertActive()
       console.warn('[World] Failed to prepare projection runtime schematic renderer source:', error)
       return null
     }
@@ -560,6 +606,7 @@ export default class World {
     if (hasValidSchematicContent) {
       debugWorld('[World Debug] Early return: has valid schematic block content')
       await this._prepareProjectionRuntimeRenderSource(projectionContext)
+      this._assertActive()
       return backendConfig
     }
 
@@ -577,6 +624,7 @@ export default class World {
     debugWorld('[World Debug] Parsed projection context item:', projectionContext.item)
     try {
       const sourcePayload = await this._takeProjectionSourcePayload(projectionContext)
+      this._assertActive()
       const buffer = sourcePayload?.buffer || null
 
       if (!(buffer instanceof ArrayBuffer) || buffer.byteLength <= 0) {
@@ -625,8 +673,10 @@ export default class World {
               spaceName: projectionContext.spaceName,
               projectionId: projectionContext.projectionId,
             })
+            this._assertActive()
           }
           catch (error) {
+            this._assertActive()
             console.warn('[World] Failed to save derived spawn point remotely, falling back to local admin cache:', error)
             saveAdminWorldConfig(nextConfig, '', {
               spaceName: projectionContext.spaceName,
@@ -648,11 +698,13 @@ export default class World {
           persistModifications: true,
         },
       })
+      this._assertActive()
       this._projectionBootstrapApplied = true
 
       return nextConfig
     }
     catch (error) {
+      this._assertActive()
       debugWorld('[World] Failed to initialize projection world:', error)
       emitter.emit('projection:bootstrap-error', {
         spaceName: projectionContext.spaceName,
@@ -664,6 +716,7 @@ export default class World {
   }
 
   async _applySchematicPayload(payload = {}) {
+    this._assertActive()
     const offset = payload.offset || { x: 0, y: 0, z: 0 }
     const spawnPoint = payload.spawnPoint
       && Number.isFinite(Number(payload.spawnPoint.x))
@@ -738,6 +791,7 @@ export default class World {
     }
     else {
       result = await schematicService.applyToWorld(this.chunkManager, offset, options)
+      this._assertActive()
     }
 
     if (awaitRenderOverlay) {
@@ -757,9 +811,11 @@ export default class World {
             })
           },
         })
+        this._assertActive()
         result.renderOverlay = renderOverlay
       }
       catch (renderError) {
+        this._assertActive()
         console.warn('[World] Failed to rebuild Minecraft schematic render layer:', renderError)
         result.renderOverlayError = renderError?.message || 'minecraft_render_overlay_failed'
       }
@@ -775,15 +831,19 @@ export default class World {
     }
 
     const persistenceSaved = await this._saveSharedWorldState()
+    this._assertActive()
     result.persistenceSaved = persistenceSaved
     return result
   }
 
   async _applyBackendRuntimeConfig(runtimeConfig = null, options = {}) {
+    this._assertActive()
     const { movePlayer = false } = options
     const config = runtimeConfig || await loadBackendWorldConfig()
+    this._assertActive()
     this._applyBackendUi(config.ui)
     await this._applyBackendSettings(config.settings)
+    this._assertActive()
     this._applyPortalLinks(config.settings?.portalLinks)
     this._applyBackendSpawn(config.player, { movePlayer })
   }
@@ -806,6 +866,7 @@ export default class World {
     const chunk = settingsConfig.chunk || {}
     if (chunk.height !== undefined && this.chunkManager && chunk.height !== this.chunkManager.chunkHeight) {
       await this._rebuildTerrainWithChunkHeight(chunk.height)
+      this._assertActive()
     }
     if (chunk.viewDistance !== undefined)
       settings.setChunkViewDistance(chunk.viewDistance)
@@ -828,6 +889,7 @@ export default class World {
   }
 
   async _rebuildTerrainWithChunkHeight(nextChunkHeight) {
+    this._assertActive()
     if (!this.chunkManager) {
       return
     }
@@ -853,9 +915,15 @@ export default class World {
       useIndexedDB: previousManager.persistence?.useIndexedDB,
     })
     await nextManager.waitForPersistenceReady?.()
+    if (this._lifecycle.signal.aborted)
+      nextManager.destroy()
+    this._assertActive()
 
     if (snapshot && nextManager.persistence?.applySnapshot) {
       await nextManager.persistence.applySnapshot(snapshot, { persist: true })
+      if (this._lifecycle.signal.aborted)
+        nextManager.destroy()
+      this._assertActive()
       nextManager.restoreRuntimeStateFromPersistence?.()
     }
 
@@ -865,7 +933,7 @@ export default class World {
     this.experience.terrainDataManager = nextManager
     if (this.minecraftSchematicRenderLayer) {
       this.minecraftSchematicRenderLayer.chunkManager = nextManager
-      void this._syncMinecraftSchematicRenderLayer()
+      void this._restoreMinecraftSchematicRenderLayer()
     }
 
     if (this.blockRaycaster) {
@@ -934,6 +1002,7 @@ export default class World {
   }
 
   async _ensureMinecraftSchematicRenderLayer() {
+    this._assertActive()
     if (!this.minecraftSchematicRenderLayer) {
       this.minecraftSchematicRenderLayer = new MinecraftSchematicRenderLayer({
         chunkManager: this.chunkManager,
@@ -945,6 +1014,7 @@ export default class World {
   }
 
   async _syncMinecraftSchematicRenderLayer(options = {}) {
+    this._assertActive()
     const schematicLayer = this.chunkManager?.getImportedMinecraftBlockLayer?.()
     const stats = schematicLayer?.getStats?.() || { blockCount: 0 }
     const runtimeSource = options.runtimeSource || this._minecraftSchematicRuntimeSource || null
@@ -967,6 +1037,7 @@ export default class World {
     }
 
     const renderLayer = await this._ensureMinecraftSchematicRenderLayer()
+    this._assertActive()
     if (runtimeSource?.buffer instanceof ArrayBuffer) {
       renderLayer.setRuntimeSource(runtimeSource)
     }
@@ -986,6 +1057,7 @@ export default class World {
       ...options,
       runtimeSource,
     })
+    this._assertActive()
     this.chunkManager?.setMinecraftRenderOverlayActive?.(true)
     this._needsMinecraftSchematicRenderLayerRestore = false
 
@@ -1006,6 +1078,7 @@ export default class World {
     const startedAt = performance.now()
     try {
       const result = await this._syncMinecraftSchematicRenderLayer(options)
+      this._assertActive()
       debugWorld('[World] Restored Minecraft schematic render layer', {
         progressive: options.progressive !== false,
         builtMeshes: result?.builtMeshes ?? 0,
@@ -1014,7 +1087,8 @@ export default class World {
       })
     }
     catch (error) {
-      console.warn('[World] Failed to restore Minecraft schematic render layer:', error)
+      if (!this._lifecycle.signal.aborted)
+        console.warn('[World] Failed to restore Minecraft schematic render layer:', error)
     }
   }
 
@@ -1056,6 +1130,7 @@ export default class World {
   }
 
   async _syncMinecraftSchematicRenderLayerBlockStates(blockStates = [], options = {}) {
+    this._assertActive()
     const normalizedBlockStates = [...new Set(
       (Array.isArray(blockStates) ? blockStates : [])
         .map(blockState => String(blockState || '').trim())
@@ -1074,6 +1149,7 @@ export default class World {
     }
 
     const renderLayer = await this._ensureMinecraftSchematicRenderLayer()
+    this._assertActive()
     const runtimeActive = renderLayer?.isRuntimeRendererActive?.()
 
     if (
@@ -1088,6 +1164,7 @@ export default class World {
     }
 
     const result = await renderLayer.syncBlockStatesFromLayer(schematicLayer, normalizedBlockStates, options)
+    this._assertActive()
     if (!runtimeActive) {
       this.chunkManager?.setMinecraftRenderOverlayActive?.(true)
     }
@@ -1104,7 +1181,10 @@ export default class World {
 
     if (payload?.source === 'minecraft-schematic' && affectedBlockStates.length) {
       this._cancelMinecraftSchematicRenderLayerSync()
-      void this._syncMinecraftSchematicRenderLayerBlockStates(affectedBlockStates)
+      void this._syncMinecraftSchematicRenderLayerBlockStates(affectedBlockStates).catch((error) => {
+        if (!this._lifecycle.signal.aborted)
+          console.error('[World] Failed to sync changed block states:', error)
+      })
       return
     }
 
@@ -1128,7 +1208,10 @@ export default class World {
 
     if (payload?.source === 'minecraft-schematic' && affectedBlockStates.length) {
       this._cancelMinecraftSchematicRenderLayerSync()
-      void this._syncMinecraftSchematicRenderLayerBlockStates(affectedBlockStates)
+      void this._syncMinecraftSchematicRenderLayerBlockStates(affectedBlockStates).catch((error) => {
+        if (!this._lifecycle.signal.aborted)
+          console.error('[World] Failed to sync changed block states:', error)
+      })
       return
     }
 
@@ -1155,8 +1238,8 @@ export default class World {
 
   /** 地形：ChunkManager（Minecraft 方块数据层）+ 暴露 terrainDataManager */
   async _initTerrain(config = null, sharedWorldState = null) {
-    const activeSpace = getActiveSpaceName()
-    const activeProjectionId = getActiveProjectionId()
+    this._assertActive()
+    const { spaceName: activeSpace, projectionId: activeProjectionId } = this._worldStatePersistence.scope
     const scopedWorldName = buildSpaceScopedKey('terrain-persistence', activeSpace, activeProjectionId)
     const backendChunk = config?.settings?.chunk || {}
     const chunkHeight = backendChunk.height ?? CHUNK_BASIC_CONFIG.chunkHeight
@@ -1171,9 +1254,11 @@ export default class World {
       worldName: scopedWorldName || 'default',
     })
     await this.chunkManager.waitForPersistenceReady?.()
+    this._assertActive()
 
     if (sharedWorldState && this.chunkManager?.persistence?.applySnapshot) {
       await this.chunkManager.persistence.applySnapshot(sharedWorldState, { persist: true })
+      this._assertActive()
       this.chunkManager.restoreRuntimeStateFromPersistence?.()
     }
 
@@ -1280,6 +1365,10 @@ export default class World {
   }
 
   destroy() {
+    if (this._lifecycle.signal.aborted)
+      return
+    this._lifecycle.abort()
+    emitter.off('core:ready', this._onResourcesReady)
     this._cancelMinecraftSchematicRenderLayerSync()
     this._cancelInitialMinecraftSchematicRenderLayerRestore()
     this.isSceneReady = false

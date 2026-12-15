@@ -23,6 +23,7 @@ export default class Experience {
       return instance
     }
 
+    this._destroyed = false
     instance = this
 
     // Global access
@@ -73,9 +74,8 @@ export default class Experience {
       this.isPaused = paused
     })
 
-    window.addEventListener('beforeunload', () => {
-      this.destroy()
-    })
+    this._onBeforeUnload = () => this.destroy()
+    window.addEventListener('beforeunload', this._onBeforeUnload)
   }
 
   resize() {
@@ -153,6 +153,10 @@ export default class Experience {
   }
 
   destroy() {
+    if (this._destroyed)
+      return
+    this._destroyed = true
+    window.removeEventListener('beforeunload', this._onBeforeUnload)
     // 1. Stop update loop first
     this.time?.destroy()
 
