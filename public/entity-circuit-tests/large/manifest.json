@@ -1,0 +1,256 @@
+[
+  {
+    "id": "large8v1",
+    "title": "8×4 门 V1",
+    "blocks": 514,
+    "size": [
+      22,
+      11,
+      10
+    ],
+    "recordable": true,
+    "repeat20": true,
+    "input": {
+      "x": 8,
+      "y": 2,
+      "z": 8,
+      "state": "minecraft:oak_button[face=floor,facing=north,powered=false]",
+      "type": "button"
+    },
+    "gate": {
+      "normal": "z",
+      "depth": [
+        1,
+        2,
+        3
+      ],
+      "a": [
+        9,
+        12
+      ],
+      "b": [
+        1,
+        8
+      ]
+    },
+    "aperture": {
+      "minBlocked": 0,
+      "maxBlocked": 32,
+      "total": 32
+    },
+    "status": "完整门洞与20次往返通过",
+    "slug": "largelarge8v1",
+    "route": "/entitycircuits/worlds/largelarge8v1",
+    "description": "原按钮触发，32格门洞完整开闭，连续20次操作稳定往返。支持网页现场模拟。",
+    "replayTicks": 120,
+    "sourceUrl": "https://market.phantom-node.com/post/puerta-de-8x4-x7qwfloo",
+    "author": "Unknown",
+    "file": "large8v1.litematic"
+  },
+  {
+    "id": "large8v2",
+    "title": "8×4 门 V2",
+    "blocks": 798,
+    "size": [
+      10,
+      12,
+      21
+    ],
+    "recordable": true,
+    "repeat20": true,
+    "input": {
+      "x": 9,
+      "y": 2,
+      "z": 14,
+      "state": "minecraft:stone_button[face=floor,facing=west,powered=false]",
+      "type": "button"
+    },
+    "gate": {
+      "normal": "x",
+      "depth": [
+        3,
+        4,
+        5
+      ],
+      "a": [
+        1,
+        8
+      ],
+      "b": [
+        9,
+        12
+      ]
+    },
+    "aperture": {
+      "minBlocked": 0,
+      "maxBlocked": 32,
+      "total": 32
+    },
+    "status": "完整门洞与20次往返通过",
+    "slug": "largelarge8v2",
+    "route": "/entitycircuits/worlds/largelarge8v2",
+    "description": "原按钮触发，32格门洞完整开闭，连续20次操作稳定往返。支持网页现场模拟。",
+    "replayTicks": 116,
+    "sourceUrl": "https://market.phantom-node.com/post/puerta-de-8x4-v-3luxsj7d",
+    "author": "Unknown",
+    "file": "large8v2.litematic"
+  },
+  {
+    "id": "double7x8",
+    "title": "双联 7×8 红石门",
+    "blocks": 927,
+    "size": [
+      47,
+      22,
+      11
+    ],
+    "status": "入口试验未通过",
+    "reason": "not_reversible",
+    "input": {
+      "x": 3,
+      "y": 11,
+      "z": 2,
+      "state": "minecraft:spruce_pressure_plate[powered=false]",
+      "type": "pressure_plate"
+    },
+    "changes": 34245,
+    "slug": "largedouble7x8",
+    "route": "/entitycircuits/worlds/largedouble7x8",
+    "description": "",
+    "replayTicks": 680,
+    "sourceUrl": "https://market.phantom-node.com/post/double-7x8-reds-bo932jgi",
+    "author": "EmikitoCraft",
+    "file": "double7x8.litematic"
+  },
+  {
+    "id": "algi-fast6",
+    "title": "Algi / Yendari 0.75 秒 6×6",
+    "blocks": 7083,
+    "size": [
+      28,
+      27,
+      19
+    ],
+    "status": "入口试验未通过",
+    "reason": "not_settled",
+    "input": {
+      "x": 1,
+      "y": 1,
+      "z": 4,
+      "type": "target"
+    },
+    "changes": 89114,
+    "slug": "largealgifast6",
+    "route": "/entitycircuits/worlds/largealgifast6",
+    "description": "",
+    "replayTicks": 678,
+    "sourceUrl": "https://www.youtube.com/watch?v=rUT7qwURCNI",
+    "author": "Alugia7",
+    "file": "algi-fast6.litematic"
+  },
+  {
+    "id": "avogaado-ten-1",
+    "title": "avogaado 大型瞬时门 · 原世界坐标",
+    "blocks": 2254,
+    "size": [
+      13,
+      17,
+      24
+    ],
+    "recordable": true,
+    "repeat20": true,
+    "input": {
+      "x": 5,
+      "y": 22,
+      "z": 32,
+      "type": "lever"
+    },
+    "status": "20次往返通过，主门洞尚未核验",
+    "slug": "largeavogaadoten1",
+    "route": "/entitycircuits/worlds/largeavogaadoten1",
+    "description": "",
+    "replayTicks": 50,
+    "sourceUrl": "https://www.youtube.com/watch?v=79Lte8YUPcU",
+    "author": "avogaado",
+    "file": "avogaado-ten-1.litematic"
+  },
+  {
+    "id": "large-digital-clock",
+    "title": "大型六位数字钟",
+    "blocks": 2723,
+    "size": [
+      29,
+      10,
+      17
+    ],
+    "status": "指定显示与库存检查通过",
+    "officialChecks": 11,
+    "changes": 33359,
+    "slug": "largelargedigitalclock",
+    "route": "/entitycircuits/worlds/largelargedigitalclock",
+    "description": "2723方块六位数字钟，原拉杆启动，1200刻运算；仓库场景指定的显示和库存11项断言通过。",
+    "replayTicks": 1200,
+    "sourceUrl": "https://github.com/azazo1/redstone-rs/blob/v0.2.0/assets/scenarios/digital-clock.toml",
+    "author": "azazo1",
+    "file": "large-digital-clock.litematic"
+  },
+  {
+    "id": "large-flying-machine",
+    "title": "大型组合飞行机构",
+    "blocks": 4599,
+    "size": [
+      38,
+      31,
+      45
+    ],
+    "status": "持续运动通过，整体功能未完全确认",
+    "changes": 251266,
+    "firstActivity": 20,
+    "lastActivity": 800,
+    "slimeMovement": {
+      "before": 1031,
+      "after": 1031,
+      "matchAt14": 649,
+      "matchAt15": 576
+    },
+    "slug": "largelargeflyingmachine",
+    "route": "/entitycircuits/worlds/largelargeflyingmachine",
+    "description": "",
+    "replayTicks": 801,
+    "sourceUrl": "https://github.com/azazo1/redstone-rs/blob/v0.2.0/assets/scenarios/flying-machine.toml",
+    "author": "azazo1",
+    "file": "large-flying-machine.litematic"
+  },
+  {
+    "id": "large-cpu8bit",
+    "title": "八位红石计算机 · DVD 程序",
+    "blocks": 479721,
+    "size": [
+      223,
+      134,
+      179
+    ],
+    "status": "程序载入与持续信号通过，画面输出未认证",
+    "ticks": 600,
+    "program": {
+      "file": "dvdprogram.schem",
+      "sourceUrl": "https://github.com/mattbatwings/BatPU-2",
+      "origin": [
+        222,
+        58,
+        110
+      ],
+      "ignoreAir": true,
+      "update": true
+    },
+    "changes": 167110,
+    "lampChanges": 0,
+    "slug": "largelargecpu8bit",
+    "route": "/entitycircuits/worlds/largelargecpu8bit",
+    "description": "479721方块八位红石计算机，223×134×179。按仓库场景装入DVD程序，启动并运算600刻，167110次状态变化。",
+    "replayTicks": 600,
+    "sourceUrl": "https://github.com/azazo1/redstone-rs/blob/v0.2.0/assets/scenarios/cpu-8bit-dvd.toml",
+    "author": "azazo1",
+    "file": "large-cpu8bit.litematic"
+  }
+]

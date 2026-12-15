@@ -1,0 +1,71 @@
+[
+  {
+    "id": "large8v1",
+    "input": {
+      "x": 8,
+      "y": 2,
+      "z": 8,
+      "state": "minecraft:oak_button[face=floor,facing=north,powered=false]",
+      "type": "button"
+    },
+    "aperture": {
+      "normal": "z",
+      "depth": [
+        1,
+        2,
+        3
+      ],
+      "a": [
+        9,
+        12
+      ],
+      "b": [
+        1,
+        8
+      ]
+    },
+    "sourceUrl": "https://market.phantom-node.com/post/puerta-de-8x4-x7qwfloo",
+    "initialState": "closed"
+  },
+  {
+    "id": "large8v2",
+    "input": {
+      "x": 9,
+      "y": 2,
+      "z": 14,
+      "state": "minecraft:stone_button[face=floor,facing=west,powered=false]",
+      "type": "button"
+    },
+    "aperture": {
+      "normal": "x",
+      "depth": [
+        3,
+        4,
+        5
+      ],
+      "a": [
+        1,
+        8
+      ],
+      "b": [
+        9,
+        12
+      ]
+    },
+    "sourceUrl": "https://market.phantom-node.com/post/puerta-de-8x4-v-3luxsj7d"
+  },
+  {
+    "id": "avogaado-ten-1",
+    "input": {
+      "x": 5,
+      "y": 22,
+      "z": 32,
+      "type": "lever"
+    },
+    "sourceUrl": "https://www.youtube.com/watch?v=79Lte8YUPcU"
+  },
+  {
+    "id": "large-digital-clock",
+    "sourceUrl": "https://github.com/azazo1/redstone-rs/blob/v0.2.0/assets/scenarios/digital-clock.toml"
+  }
+]

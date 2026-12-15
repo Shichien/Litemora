@@ -1,0 +1,1083 @@
+[
+  {
+    "id": "reden-33pidibang-1",
+    "title": "pidibang 3×3 活塞门",
+    "ticks": 800,
+    "sourceUrl": "https://redenmc.com/litematica/33pidibang",
+    "actions": [
+      {
+        "tick": 20,
+        "type": "lever",
+        "pos": [
+          5,
+          1,
+          5
+        ]
+      },
+      {
+        "tick": 220,
+        "type": "lever",
+        "pos": [
+          5,
+          1,
+          5
+        ]
+      },
+      {
+        "tick": 420,
+        "type": "lever",
+        "pos": [
+          5,
+          1,
+          5
+        ]
+      },
+      {
+        "tick": 620,
+        "type": "lever",
+        "pos": [
+          5,
+          1,
+          5
+        ]
+      }
+    ],
+    "doorway": {
+      "min": [
+        3,
+        3,
+        4
+      ],
+      "max": [
+        3,
+        5,
+        6
+      ]
+    },
+    "description": "原拉杆连续四次操作，9格门洞完整开闭并复位。"
+  },
+  {
+    "id": "reden-44pdb-1",
+    "title": "pidibang 4×4 蜂蜜活塞门",
+    "ticks": 800,
+    "sourceUrl": "https://redenmc.com/litematica/44pdb",
+    "actions": [
+      {
+        "tick": 20,
+        "type": "lever",
+        "pos": [
+          2,
+          1,
+          6
+        ]
+      },
+      {
+        "tick": 220,
+        "type": "lever",
+        "pos": [
+          2,
+          1,
+          6
+        ]
+      },
+      {
+        "tick": 420,
+        "type": "lever",
+        "pos": [
+          2,
+          1,
+          6
+        ]
+      },
+      {
+        "tick": 620,
+        "type": "lever",
+        "pos": [
+          2,
+          1,
+          6
+        ]
+      }
+    ],
+    "doorway": {
+      "min": [
+        2,
+        6,
+        3
+      ],
+      "max": [
+        2,
+        9,
+        6
+      ]
+    },
+    "description": "原拉杆连续四次操作，16格门洞完整开闭并复位。"
+  },
+  {
+    "id": "reden-ck218-f-01-02-1",
+    "title": "CK218 单向矿车飞行器",
+    "ticks": 600,
+    "sourceUrl": "https://redenmc.com/litematica/ck218-f-01-02",
+    "actions": [
+      {
+        "tick": 20,
+        "type": "button",
+        "pos": [
+          2,
+          1,
+          6
+        ]
+      }
+    ],
+    "description": "按原按钮启动，机身持续前进，两辆原始矿车随装置位移超过149格。未验证玩家乘坐。"
+  },
+  {
+    "id": "storagecatalog-cc005",
+    "title": "可调周期脉冲时钟",
+    "ticks": 600,
+    "sourceUrl": "https://storagecatalog.org/archives/CC005-Unbreakable-custom-duration-pulsed-clock/",
+    "actions": [
+      {
+        "tick": 20,
+        "type": "lever",
+        "pos": [
+          2,
+          2,
+          8
+        ]
+      },
+      {
+        "tick": 420,
+        "type": "lever",
+        "pos": [
+          2,
+          2,
+          8
+        ]
+      }
+    ],
+    "description": "原拉杆启动后每28刻输出一次脉冲，关闭后停机并复位。"
+  },
+  {
+    "id": "storagecatalog-cc006",
+    "title": "定量脉冲时钟组",
+    "ticks": 600,
+    "sourceUrl": "https://storagecatalog.org/archives/CC006-Small-1wt-N-pulse-Clocks/",
+    "actions": [
+      {
+        "tick": 20,
+        "type": "place",
+        "pos": [
+          0,
+          4,
+          0
+        ],
+        "name": "minecraft:redstone_block"
+      },
+      {
+        "tick": 24,
+        "type": "remove",
+        "pos": [
+          0,
+          4,
+          0
+        ]
+      },
+      {
+        "tick": 20,
+        "type": "place",
+        "pos": [
+          4,
+          4,
+          0
+        ],
+        "name": "minecraft:redstone_block"
+      },
+      {
+        "tick": 24,
+        "type": "remove",
+        "pos": [
+          4,
+          4,
+          0
+        ]
+      },
+      {
+        "tick": 20,
+        "type": "place",
+        "pos": [
+          8,
+          0,
+          0
+        ],
+        "name": "minecraft:redstone_block"
+      },
+      {
+        "tick": 24,
+        "type": "remove",
+        "pos": [
+          8,
+          0,
+          0
+        ]
+      },
+      {
+        "tick": 20,
+        "type": "place",
+        "pos": [
+          11,
+          2,
+          0
+        ],
+        "name": "minecraft:redstone_block"
+      },
+      {
+        "tick": 24,
+        "type": "remove",
+        "pos": [
+          11,
+          2,
+          0
+        ]
+      }
+    ],
+    "description": "四个原版变体的六个标记输出分别产生25、22、25、27、24、26次脉冲，符合原图公式；46件计时物品守恒。"
+  },
+  {
+    "id": "storagecatalog-cc002",
+    "title": "五进一物品计数器",
+    "ticks": 600,
+    "sourceUrl": "https://storagecatalog.org/archives/CC002-1wt-Divide-by-N-Counter/",
+    "actions": [
+      {
+        "tick": 41,
+        "type": "use",
+        "pos": [
+          7,
+          5,
+          0
+        ]
+      },
+      {
+        "tick": 81,
+        "type": "use",
+        "pos": [
+          7,
+          5,
+          0
+        ]
+      },
+      {
+        "tick": 121,
+        "type": "use",
+        "pos": [
+          7,
+          5,
+          0
+        ]
+      },
+      {
+        "tick": 161,
+        "type": "use",
+        "pos": [
+          7,
+          5,
+          0
+        ]
+      },
+      {
+        "tick": 201,
+        "type": "use",
+        "pos": [
+          7,
+          5,
+          0
+        ]
+      },
+      {
+        "tick": 241,
+        "type": "use",
+        "pos": [
+          7,
+          5,
+          0
+        ]
+      },
+      {
+        "tick": 281,
+        "type": "use",
+        "pos": [
+          7,
+          5,
+          0
+        ]
+      },
+      {
+        "tick": 321,
+        "type": "use",
+        "pos": [
+          7,
+          5,
+          0
+        ]
+      },
+      {
+        "tick": 361,
+        "type": "use",
+        "pos": [
+          7,
+          5,
+          0
+        ]
+      },
+      {
+        "tick": 401,
+        "type": "use",
+        "pos": [
+          7,
+          5,
+          0
+        ]
+      }
+    ],
+    "description": "从原图标记的音符盒输入10次，每5次输出切换一次；原5件计数物品守恒。"
+  },
+  {
+    "id": "storagecatalog-ml009",
+    "title": "八倍速混合装盒机",
+    "ticks": 1600,
+    "sourceUrl": "https://storagecatalog.org/archives/ML009-3wt-8x-Mixed-Box-Loader/",
+    "actions": [
+      {
+        "tick": 20,
+        "type": "set_block_entity",
+        "pos": [
+          3,
+          3,
+          1
+        ],
+        "data": {
+          "kind": "minecraft:shulker_box",
+          "fields": {
+            "Items": [
+              {
+                "Slot": 0,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 1,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 2,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 3,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 4,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 5,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 6,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 7,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 8,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 9,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 10,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 11,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 12,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 13,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 14,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 15,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 16,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 17,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 18,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 19,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 20,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 21,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 22,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 23,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 24,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 25,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 26,
+                "id": "minecraft:stone",
+                "count": 63
+              }
+            ],
+            "inventory": [
+              {
+                "slot": 0,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 1,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 2,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 3,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 4,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 5,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 6,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 7,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 8,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 9,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 10,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 11,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 12,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 13,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 14,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 15,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 16,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 17,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 18,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 19,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 20,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 21,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 22,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 23,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 24,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 25,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 26,
+                "item_id": "minecraft:stone",
+                "count": 63
+              }
+            ],
+            "item_count": 1727,
+            "item_id": "minecraft:stone",
+            "slot_count": 27,
+            "capacity": 1728
+          }
+        }
+      },
+      {
+        "tick": 40,
+        "type": "set_block_entity",
+        "pos": [
+          2,
+          5,
+          0
+        ],
+        "data": {
+          "kind": "minecraft:hopper",
+          "fields": {
+            "TransferCooldown": 0,
+            "Items": [
+              {
+                "Slot": 0,
+                "id": "minecraft:stone",
+                "count": 64
+              }
+            ],
+            "inventory": [
+              {
+                "slot": 0,
+                "item_id": "minecraft:stone",
+                "count": 64
+              }
+            ],
+            "item_count": 64,
+            "item_id": "minecraft:stone",
+            "slot_count": 5,
+            "capacity": 320,
+            "cooldown": 0
+          }
+        }
+      }
+    ],
+    "description": "受控供料：原空盒预装1727石头，再向输入漏斗送64石头。满盒带1728石头输出至漏斗，备用盒9→8，新盒收下剩余63石头。"
+  },
+  {
+    "id": "reden-accessible-loader-v2",
+    "title": "六倍速可访问装盒机",
+    "ticks": 2000,
+    "sourceUrl": "https://redenmc.com/litematica/90779715-66d9-412f-9ab7-445df3ebe9b6",
+    "actions": [
+      {
+        "tick": 20,
+        "type": "set_block_entity",
+        "pos": [
+          2,
+          5,
+          2
+        ],
+        "data": {
+          "kind": "minecraft:shulker_box",
+          "fields": {
+            "Items": [
+              {
+                "Slot": 0,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 1,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 2,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 3,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 4,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 5,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 6,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 7,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 8,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 9,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 10,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 11,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 12,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 13,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 14,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 15,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 16,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 17,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 18,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 19,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 20,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 21,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 22,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 23,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 24,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 25,
+                "id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "Slot": 26,
+                "id": "minecraft:stone",
+                "count": 63
+              }
+            ],
+            "inventory": [
+              {
+                "slot": 0,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 1,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 2,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 3,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 4,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 5,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 6,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 7,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 8,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 9,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 10,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 11,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 12,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 13,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 14,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 15,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 16,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 17,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 18,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 19,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 20,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 21,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 22,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 23,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 24,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 25,
+                "item_id": "minecraft:stone",
+                "count": 64
+              },
+              {
+                "slot": 26,
+                "item_id": "minecraft:stone",
+                "count": 63
+              }
+            ],
+            "item_count": 1727,
+            "item_id": "minecraft:stone",
+            "slot_count": 27,
+            "capacity": 1728
+          }
+        }
+      },
+      {
+        "tick": 40,
+        "type": "set_block_entity",
+        "pos": [
+          1,
+          10,
+          1
+        ],
+        "data": {
+          "kind": "minecraft:hopper",
+          "fields": {
+            "TransferCooldown": 0,
+            "Items": [
+              {
+                "Slot": 0,
+                "id": "minecraft:stone",
+                "count": 64
+              }
+            ],
+            "inventory": [
+              {
+                "slot": 0,
+                "item_id": "minecraft:stone",
+                "count": 64
+              }
+            ],
+            "item_count": 64,
+            "item_id": "minecraft:stone",
+            "slot_count": 5,
+            "capacity": 320,
+            "cooldown": 0
+          }
+        }
+      },
+      {
+        "tick": 40,
+        "type": "set_block_entity",
+        "pos": [
+          2,
+          10,
+          1
+        ],
+        "data": {
+          "kind": "minecraft:hopper",
+          "fields": {
+            "TransferCooldown": 0,
+            "Items": [
+              {
+                "Slot": 0,
+                "id": "minecraft:stone",
+                "count": 64
+              }
+            ],
+            "inventory": [
+              {
+                "slot": 0,
+                "item_id": "minecraft:stone",
+                "count": 64
+              }
+            ],
+            "item_count": 64,
+            "item_id": "minecraft:stone",
+            "slot_count": 5,
+            "capacity": 320,
+            "cooldown": 0
+          }
+        }
+      },
+      {
+        "tick": 40,
+        "type": "set_block_entity",
+        "pos": [
+          3,
+          10,
+          1
+        ],
+        "data": {
+          "kind": "minecraft:hopper",
+          "fields": {
+            "TransferCooldown": 0,
+            "Items": [
+              {
+                "Slot": 0,
+                "id": "minecraft:stone",
+                "count": 64
+              }
+            ],
+            "inventory": [
+              {
+                "slot": 0,
+                "item_id": "minecraft:stone",
+                "count": 64
+              }
+            ],
+            "item_count": 64,
+            "item_id": "minecraft:stone",
+            "slot_count": 5,
+            "capacity": 320,
+            "cooldown": 0
+          }
+        }
+      }
+    ],
+    "description": "受控供料：原空盒预装1727石头，同时向上方三路各送64石头。满盒保留1728石头并输出，备用盒128→127；新盒收到127石头，另64石头暂存在投掷器。未验证长期吞吐量。"
+  }
+]

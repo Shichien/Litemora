@@ -1,0 +1,57 @@
+[
+  {
+    "tick": 1,
+    "probe": "clock_enabled",
+    "expected": "false"
+  },
+  {
+    "tick": 27,
+    "probe": "seconds_dropper_count",
+    "expected": 575
+  },
+  {
+    "tick": 27,
+    "probe": "seconds_hopper_count",
+    "expected": 1
+  },
+  {
+    "tick": 29,
+    "probe": "seconds_counter_wire",
+    "expected": "14"
+  },
+  {
+    "tick": 51,
+    "probe": "seconds_ones_a",
+    "expected": "false"
+  },
+  {
+    "tick": 51,
+    "probe": "seconds_ones_b",
+    "expected": "true"
+  },
+  {
+    "tick": 51,
+    "probe": "seconds_ones_c",
+    "expected": "true"
+  },
+  {
+    "tick": 51,
+    "probe": "seconds_ones_d",
+    "expected": "false"
+  },
+  {
+    "tick": 51,
+    "probe": "seconds_ones_e",
+    "expected": "false"
+  },
+  {
+    "tick": 51,
+    "probe": "seconds_ones_f",
+    "expected": "false"
+  },
+  {
+    "tick": 51,
+    "probe": "seconds_ones_g",
+    "expected": "false"
+  }
+]
