@@ -5,6 +5,7 @@
 // Lookup order for a card image: admin-uploaded thumbnailDataUrl → static capture → generated SVG.
 import { resolvePublicAssetUrl } from '@/js/utils/public-asset-url.js'
 
+// Share concurrent loads, but revalidate on the next visit or gallery refresh.
 let manifestPromise = null
 
 export function loadThumbnailManifest() {
@@ -13,6 +14,7 @@ export function loadThumbnailManifest() {
       .then(res => (res.ok ? res.json() : {}))
       .catch(() => ({}))
       .then(json => (json && typeof json === 'object' ? json : {}))
+      .finally(() => { manifestPromise = null })
   }
   return manifestPromise
 }

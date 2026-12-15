@@ -1,4 +1,5 @@
 <script setup>
+import { getStaticThumbnailUrl, loadThumbnailManifest } from '@/js/gallery/world-thumbnails.js'
 import { isLocalDevAuthSession } from '@three/auth/admin-auth.js'
 import {
   claimGallerySpace,
@@ -7,17 +8,16 @@ import {
 } from '@three/gallery/gallery-api.js'
 import { navigateToUrl } from '@three/utils/navigation.js'
 import { buildSpaceProjectionUrl, buildSpaceWorldsAdminUrl, buildSpaceWorldsUrl } from '@three/utils/space-context.js'
-import { getStaticThumbnailUrl, loadThumbnailManifest } from '@/js/gallery/world-thumbnails.js'
 import ProviderIcon from '@ui-components/auth/ProviderIcon.vue'
-import IsoScene from '@ui-components/redstone/IsoScene.vue'
 import { redstoneCircuitScene } from '@ui-components/redstone/iso-presets.js'
+import IsoScene from '@ui-components/redstone/IsoScene.vue'
 import RedstoneCredits from '@ui-components/redstone/RedstoneCredits.vue'
 import SpaceBreadcrumbs from '@ui-components/space/SpaceBreadcrumbs.vue'
 import SpaceNotFoundPage from '@ui-components/space/SpaceNotFoundPage.vue'
 import SpaceProfileSettingsPage from '@ui-components/space/SpaceProfileSettingsPage.vue'
 import SpaceWorldCard from '@ui-components/space/SpaceWorldCard.vue'
 import { useGalleryAuth } from '@ui/composables/useGalleryAuth.js'
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 const props = defineProps({
@@ -28,6 +28,8 @@ const props = defineProps({
 })
 
 const LITEMORA_REPOSITORY_URL = 'https://github.com/Shichien/Litemora'
+const PistonDoorPreview = defineAsyncComponent(() => import('@ui-components/landing/PistonDoorPreview.vue'))
+const mechanismOpen = ref(false)
 const PROFILE_SETTINGS_HASH = '#profile-settings'
 
 const {
@@ -50,6 +52,7 @@ const galleryViewer = ref({
   canManage: false,
 })
 
+let worldsRequest = null
 const isLoading = ref(false)
 const loadError = ref('')
 const actionMessage = ref('')
@@ -101,6 +104,7 @@ function handleAuthSessionChanged() {
   authMenuOpen.value = false
   syncCurrentView()
   void loadWorlds()
+  void loadThumbnails()
 }
 
 const isLocalDevSession = computed(() => isLocalDevAuthSession(authSession.value))
@@ -392,7 +396,14 @@ function handleRouteChanged() {
   authMenuOpen.value = false
 }
 
+async function loadThumbnails() {
+  thumbnailManifest.value = await loadThumbnailManifest()
+}
+
 async function loadWorlds() {
+  worldsRequest?.abort()
+  const request = new AbortController()
+  worldsRequest = request
   if (!props.spaceName) {
     return
   }
@@ -401,7 +412,9 @@ async function loadWorlds() {
   loadError.value = ''
 
   try {
-    const payload = await fetchGallery(props.spaceName, authSession.value)
+    const payload = await fetchGallery(props.spaceName, authSession.value, { signal: request.signal })
+    if (request.signal.aborted)
+      return
     const safePayload = payload && typeof payload === 'object' ? payload : {}
     galleryProfile.value = safePayload.profile || null
     galleryItems.value = Array.isArray(safePayload.items) ? safePayload.items : []
@@ -412,10 +425,12 @@ async function loadWorlds() {
     }
   }
   catch (error) {
-    loadError.value = error?.message || '读取投影列表失败'
+    if (!request.signal.aborted)
+      loadError.value = error?.message || '读取投影列表失败'
   }
   finally {
-    isLoading.value = false
+    if (!request.signal.aborted)
+      isLoading.value = false
   }
 }
 
@@ -481,6 +496,7 @@ function handleGalleryChanged(event) {
   }
 
   void loadWorlds()
+  void loadThumbnails()
 }
 
 onMounted(() => {
@@ -490,12 +506,11 @@ onMounted(() => {
   document.addEventListener('click', handleDocumentClick)
   syncCurrentView()
   void loadWorlds()
-  void loadThumbnailManifest().then((manifest) => {
-    thumbnailManifest.value = manifest
-  })
+  void loadThumbnails()
 })
 
 onBeforeUnmount(() => {
+  worldsRequest?.abort()
   window.removeEventListener('gallery:changed', handleGalleryChanged)
   window.removeEventListener('popstate', handleRouteChanged)
   window.removeEventListener('hashchange', handleRouteChanged)
@@ -506,8 +521,10 @@ onBeforeUnmount(() => {
 watch(
   () => props.spaceName,
   () => {
+    mechanismOpen.value = false
     syncCurrentView()
     void loadWorlds()
+    void loadThumbnails()
   },
 )
 </script>
@@ -707,14 +724,18 @@ watch(
                 <dt>{{ t('space.hero.worlds') }}</dt>
                 <dd class="rs-pixel stat-number">
                   <span v-if="isLoading" class="stat-pending">···</span>
-                  <template v-else>{{ formatNumber(galleryItems.length) }}</template>
+                  <template v-else>
+                    {{ formatNumber(galleryItems.length) }}
+                  </template>
                 </dd>
               </div>
               <div class="hero-stat">
                 <dt>{{ t('space.hero.blocks') }}</dt>
                 <dd class="rs-pixel stat-number">
                   <span v-if="isLoading" class="stat-pending">···</span>
-                  <template v-else>{{ formatNumber(totalBlockCount) }}</template>
+                  <template v-else>
+                    {{ formatNumber(totalBlockCount) }}
+                  </template>
                 </dd>
               </div>
               <div class="hero-stat">
@@ -746,8 +767,20 @@ watch(
             </div>
           </div>
 
-          <div v-if="isLoading || galleryItems.length" class="hero-art" aria-hidden="true">
-            <IsoScene :blocks="heroScene" :unit="30" :powered="isArchivePowered" />
+          <div v-if="!isLoading" class="hero-art" role="group" aria-label="互动活塞机关">
+            <PistonDoorPreview :key="spaceName" :open="mechanismOpen" transparent @toggle="mechanismOpen = !mechanismOpen" />
+            <button
+              type="button"
+              class="mechanism-switch"
+              :class="{ 'is-on': mechanismOpen }"
+              :aria-pressed="mechanismOpen"
+              :aria-label="mechanismOpen ? '收起主页活塞机关' : '展开主页活塞机关'"
+              @click="mechanismOpen = !mechanismOpen"
+            >
+              <span class="mechanism-switch-track" aria-hidden="true"><span /></span>
+              {{ mechanismOpen ? '关门' : '开门' }}
+            </button>
+            <span class="mechanism-hint">拖动旋转 · 点击开关</span>
           </div>
         </section>
 
@@ -1230,26 +1263,34 @@ watch(
 
 .hero-art {
   position: relative;
-  display: grid;
-  place-items: center;
-  width: 400px;
-  height: 260px;
-  margin: -12px -8px -12px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 248px;
+  margin: -14px 0;
+  --piston-preview-height: 202px;
 }
-
-.hero-art::before {
-  content: '';
-  position: absolute;
-  inset: 10% 6%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 60, 30, 0.14), transparent);
-  opacity: 0;
-  transition: opacity 0.6s;
+.mechanism-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  padding: 5px 14px;
+  border: 1px solid var(--rs-line-strong);
+  border-radius: 5px;
+  background: rgba(8, 9, 11, .45);
+  color: var(--rs-text);
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color .2s, background .2s;
 }
-
-.worlds-hero.is-powered .hero-art::before {
-  opacity: 1;
-}
+.mechanism-switch:hover { border-color: var(--rs-red-hot); }
+.mechanism-switch:focus-visible { outline: 2px solid var(--rs-red-hot); outline-offset: 4px; }
+.mechanism-switch.is-on { background: var(--rs-red-soft); border-color: var(--rs-red); }
+.mechanism-switch-track { display: block; width: 28px; height: 14px; padding: 2px; border-radius: 3px; background: #34383d; }
+.mechanism-switch-track span { display: block; height: 10px; width: 10px; border-radius: 2px; background: #aca79f; transition: transform .2s, background .2s; }
+.is-on .mechanism-switch-track span { transform: translateX(14px); background: var(--rs-red-hot); }
+.mechanism-hint { margin-top: 8px; color: var(--rs-text-3); font-size: 11px; }
 
 /* --------------------------------------------------------------- gallery */
 
@@ -1368,23 +1409,12 @@ watch(
 /* ------------------------------------------------------------ responsive */
 
 @media (max-width: 1080px) {
-  .hero-art {
-    width: 300px;
-    height: 220px;
-    transform: scale(0.8);
-    transform-origin: center right;
-  }
+  .hero-art { width: 208px; --piston-preview-height: 180px; }
 }
 
 @media (max-width: 860px) {
-  .worlds-hero {
-    grid-template-columns: minmax(0, 1fr);
-    min-height: 0;
-  }
-
-  .hero-art {
-    display: none;
-  }
+  .worlds-hero { grid-template-columns: minmax(0, 1fr) 180px; gap: 18px; min-height: 0; padding: 28px; }
+  .hero-art { width: 180px; --piston-preview-height: 165px; }
 }
 
 @media (max-width: 640px) {
@@ -1409,7 +1439,9 @@ watch(
 
   .worlds-hero {
     padding: 26px 20px 24px;
+    grid-template-columns: minmax(0, 1fr);
   }
+  .hero-art { width: 200px; margin: 0 auto; --piston-preview-height: 170px; }
 
   .hero-copy {
     gap: 18px;
@@ -1470,7 +1502,7 @@ watch(
     animation: none;
   }
 
-  .hero-art::before {
+  .mechanism-switch-track span {
     transition: none;
   }
 }

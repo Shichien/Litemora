@@ -1,7 +1,7 @@
 <script setup>
+import { resolvePublicAssetUrl } from '@/js/utils/public-asset-url.js'
 import { thumbnailSkyImage } from '@three/gallery/thumbnail-skies.js'
 import { buildSpaceProjectionUrl } from '@three/utils/space-context.js'
-import { resolvePublicAssetUrl } from '@/js/utils/public-asset-url.js'
 import SpaceWorldThumb from '@ui-components/space/SpaceWorldThumb.vue'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'

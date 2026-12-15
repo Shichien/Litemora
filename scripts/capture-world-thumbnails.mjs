@@ -20,6 +20,8 @@
 //                       no webp and no manifest change.
 //   --keep-png          Keep the raw 1280x800 capture next to the webp in output/thumbnails-raw/.
 //   --headed            Show the browser window.
+//   --browser <path>    Use an installed Chromium executable.
+//   --missing           Capture only worlds without an uploaded or existing static image.
 //
 // With no world list, the script captures every public world listed by /api/discover and
 // /api/gallery?space=<space> for the spaces it finds plus the local public/spaces/* folders.
@@ -77,6 +79,8 @@ function parseArgs(argv) {
     includeTest: false,
     keepPng: false,
     headed: false,
+    browser: '',
+    missing: false,
     view: null,
     outSuffix: '',
     worlds: [],
@@ -103,6 +107,12 @@ function parseArgs(argv) {
     }
     else if (arg === '--keep-png') {
       options.keepPng = true
+    }
+    else if (arg === '--browser') {
+      options.browser = path.resolve(argv[++i])
+    }
+    else if (arg === '--missing') {
+      options.missing = true
     }
     else if (arg === '--headed') {
       options.headed = true
@@ -295,7 +305,14 @@ function pagePrepare({ timeOfDay, sourceBounds }) {
 
 function pageStreamStats() {
   const text = JSON.parse(window.render_game_to_text())
-  return text.schematic
+  if (!text.schematic)
+    return null
+  // Replays move every changing block out of static chunks into their own
+  // render layers. A small machine can therefore have zero static meshes.
+  const replay = window.Experience.world.redstoneReplayController
+  const dynamic = replay?.ready ? replay.getStats() : null
+  const replayMeshes = (dynamic?.dynamic?.drawCalls || 0) + (dynamic?.motion?.drawCalls || 0)
+  return { ...text.schematic, meshes: (text.schematic.meshes || 0) + replayMeshes, replayMeshes }
 }
 
 function pageFitCamera({ box, view, aspect }) {
@@ -610,15 +627,28 @@ async function captureWorld(browser, options, world, view) {
 async function main() {
   const options = parseArgs(process.argv.slice(2))
   const views = await readJsonFile(options.views, {})
-  const worlds = await discoverWorlds(options)
+  let worlds = await discoverWorlds(options)
+  if (options.missing) {
+    const manifest = await readJsonFile(MANIFEST_PATH, {})
+    const missing = []
+    for (const world of worlds) {
+      if (world.item?.thumbnailDataUrl)
+        continue
+      const file = manifest[world.key]?.file
+      const exists = file && await fs.stat(path.join(THUMB_DIR, file)).then(stat => stat.size > 0, () => false)
+      if (!exists)
+        missing.push(world)
+    }
+    worlds = missing
+  }
   if (!worlds.length) {
-    console.log('No public worlds found.')
+    console.log(options.missing ? 'No missing thumbnails.' : 'No public worlds found.')
     return
   }
   console.log(`Capturing ${worlds.length} world(s) from ${options.base}`)
 
   const browser = await chromium.launch({
-    channel: 'msedge',
+    ...(options.browser ? { executablePath: options.browser } : { channel: 'msedge' }),
     headless: !options.headed,
     args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'],
   })
