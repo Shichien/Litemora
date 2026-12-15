@@ -127,7 +127,9 @@ pnpm redstone:replay -- `
 - 灵魂沙和岩浆块能在连续水源中形成气泡柱，盔甲架会随柱上升或下沉。水平水流传播、生物生成和作物生长尚未模拟。红石矿石支持亮起后由随机刻熄灭。
 - 上传试运行会列出模拟器报告的未知行为。回放只呈现方块和活塞变化，依赖实体画面的机构可用探测铁轨、压力板或红石灯观察输出。
 - 原理图中的容器物品会导入并参与模拟；没有保存物品的文件无法恢复原作者的库存。库存检查使用模拟器规范化后的有效字段，不能只看载入时保留的原始 `Items`。
-- 初始刷新可能修正文件中已经失效的红石状态，甚至使活塞先移动；初始门状态仍需上传者实看确认。Litematic 的 `PendingBlockTicks` / `PendingFluidTicks` 未恢复，不能精确续接运行中保存的世界。
+- 门模式使用保存状态续接，恢复文件中的移动活塞，避免全量刷新提前触发零刻电路；机器演示仍使用主动初始化。Litematic 的 `PendingBlockTicks` / `PendingFluidTicks` 未恢复，不能声称完全续接任意运行中保存的世界。
+- 红石线供电按当前邻居连接实时判断；移动活塞的动态支撑供火把、铁轨和脚手架共用。树叶距离、楼梯转角、墙高、钟挂接及音符盒音色随邻居变化更新。投掷器使用与漏斗相同的容器查找，堆肥桶等虚拟容器拒收时保留物品。
+- 停稳检查忽略静止掉落物的年龄和拾取延时变化，但完整循环比较仍保留实体、库存和比较器状态，不能以此掩盖真实消耗。
 - 往返指纹包含方块、容器、实体与比较器输出，不包含全部私有调度状态或随机数状态，不能当作原版 Minecraft 全状态等价证明。
 - 连续飞行器适合运行机器模式。选择真实启动开关，或从文件保存的状态启动。到达所选时长时，已开始的活塞运动会继续到落位。
 - 模拟的是原理图源文件；访客之后在世界里改动的方块不参与模拟。
@@ -144,8 +146,8 @@ $engine = (Resolve-Path ../redstone-rs).Path
 $client = (Resolve-Path ../client-26.1.2.jar).Path
 $patches = (Resolve-Path scripts/redstone-wasm).Path
 $data = Join-Path $engine 'crates/redstone-java-26/data/26.1.2'
-foreach ($patch in @('redstone-rs-v0.2.0-wasm.patch', 'shulker-lifecycle.patch', 'rail-scheduled-updates.patch', 'redstone-components.patch', 'redstone-entity-devices.patch', 'browser-actions-tests.patch', 'falling-blocks.patch')) {
-    git -C $engine apply --whitespace=nowarn (Join-Path $patches $patch)
+foreach ($patch in @('redstone-rs-v0.2.0-wasm.patch', 'shulker-lifecycle.patch', 'rail-scheduled-updates.patch', 'redstone-components.patch', 'redstone-entity-devices.patch', 'browser-actions-tests.patch', 'falling-blocks.patch', 'zero-tick-compatibility.patch', 'neighbor-updates.patch', 'entity-motion.patch', 'entity-circuit-compatibility.patch', 'imported-machine-tests.patch', 'unsupported-active-blocks.patch')) {
+    git -C $engine apply --ignore-space-change --whitespace=nowarn (Join-Path $patches $patch)
     if ($LASTEXITCODE -ne 0) { throw "git apply failed for $patch" }
 }
 Copy-Item -Recurse -LiteralPath "$patches/crate" -Destination "$engine/crates/redstone-wasm"
@@ -160,6 +162,16 @@ $java = 'D:\path\to\java.exe'
 $runtimeLibraries = 'D:\path\to\26.1.2-libraries'
 & $java --class-path "$client;$runtimeLibraries/*" scripts/redstone-wasm/FallingBlockData.java "$data/falling.json"
 if ($LASTEXITCODE -ne 0) { throw 'falling block data generation failed' }
+# StateUpdateData 使用同目录的 FallingBlockData 读取官方标签。
+$generatorClasses = Join-Path $engine 'target/data-generators'
+New-Item -Force -ItemType Directory $generatorClasses | Out-Null
+$javac = Join-Path (Split-Path $java) 'javac.exe'
+& $javac --release 25 -encoding UTF-8 -cp "$client;$runtimeLibraries/*" -d $generatorClasses scripts/redstone-wasm/FallingBlockData.java scripts/redstone-wasm/StateUpdateData.java scripts/redstone-wasm/RedstoneStateData.java
+if ($LASTEXITCODE -ne 0) { throw 'state update generator compilation failed' }
+& $java --class-path "$generatorClasses;$client;$runtimeLibraries/*" StateUpdateData "$data/state_updates.json"
+if ($LASTEXITCODE -ne 0) { throw 'state update data generation failed' }
+& $java --class-path "$generatorClasses;$client;$runtimeLibraries/*" RedstoneStateData "$data/redstone_state_traits.json"
+if ($LASTEXITCODE -ne 0) { throw 'redstone state trait generation failed' }
 cargo build --manifest-path "$engine/Cargo.toml" -p redstone-wasm --release --target wasm32-unknown-unknown
 wasm-bindgen "$engine/target/wasm32-unknown-unknown/release/redstone_wasm.wasm" --target web --no-typescript --out-dir src/js/world/redstone-sim/pkg
 ```
@@ -186,3 +198,65 @@ pnpm redstone:doors:install   # 装进站点
 这些旧门示例由场景脚本按时间操作多个拉杆，演示完整开合序列，并不是玩家只拨一次总开关就能驱动的单开关电路。右键任一登记拉杆重播整段脚本，不等于独立控制该活塞。
 
 旧地面闸门示例的门板只上下移动一格，所以该结构的净通道高度为 1 格；这不是“活塞只能带动一格”的通用规则。红石粉和中继器可以为活塞供电，是否触发取决于供电方向、连接、方块更新与具体布局；此前“红石粉指向活塞或中继器对准活塞都不会供电”的说法错误。旧生成器采用拉杆直接供电，是该示例的布局选择，不能据此断言其他供电方式无效。
+
+## 邻居更新回归验证
+
+`neighbor-updates.patch` 修正活板门通知、红石线的相邻及间接形状传播、悬空电路元件检查，并使用 `RedstoneStateData.java` 从官方客户端导出全部方块状态的活塞反应与信号源类别。旧炼药锅迁移按 Mojang 数据版本 2679 处理，不对现代非法状态做容错。
+
+`node --test tests/redstone-neighbor-updates.test.mjs` 对十五份结构的 160 刻原版记录逐位置比较，另测旧炼药锅导入和现代非法状态拒绝。样本来源保存在 `tests/fixtures/redstone-neighbor-updates/sources.json`。原版期望轨迹不由待测模拟器生成；Sponge 对照保留容器库存和比较器输出。
+
+`mcbuild-595` 的原版记录在第 55 刻把一格泥土随机变成草方块，当前红石模拟器不运行草地随机生长；该样本的电路与门板状态一致，不将它记为全方块逐刻通过。
+
+## 音符盒作为门输入
+
+右键音符盒会改变音高。门录制只允许选中音符盒的 note 属性在一轮操作后不同，仍要求其他全部方块属性、库存、实体和比较器输出恢复。音高真实变化保留在回放里，不重置音符盒，也不改写模拟器的完整状态指纹。输入无辅助状态指纹时仍执行原有严格比较。
+
+`tests/redstone-note-door.test.mjs` 用两份真实结构验证 50 次物理操作后完整状态复位，并检查 Minim 5×5 无痕活板门的 25 格门洞完整关闭再打开。任意其他音符盒、输入音色或库存变化仍会拒绝录制。
+
+## 实体运动模拟
+
+在 `neighbor-updates.patch` 后应用 `entity-motion.patch`。它补齐离轨矿车、掉落物运动与合并、移动活塞实体推动、黏液弹射、蜂蜜携带以及动态碰撞查询。浏览器包需按前述步骤重新编译，不能只改 JavaScript 胶水。
+
+准备好的引擎运行 `cargo test -p redstone-java-26 --test suite entity_motion`，会对九个官方 26.1.2 小场景比较二十刻的位置、适用阶段的速度和探测铁轨状态。期望数据来自官方 GameTest，不由待测 Rust 引擎生成。原掉落物悬空测试改为使用实际接住被推落物品的漏斗布局。
+
+`scripts/redstone-wasm/entity-motion-oracle/prepare.mjs` 生成原版场景。配套 `position-probes.patch` 给 vanilla-oracle 增加实际实体位置和速度探针；应用后重建 oracle，逐个运行生成的 TOML。`entity_motion_audit.rs` 可读取相同 JSON 与 NBT，输出 Rust 轨迹供对照。物品休眠相位依赖原版实际实体编号，因此落地后仍比较位置，但不强求内部竖直速度的休眠相位相同。
+
+模拟计算现已处理上述实体运动；回放画面仍主要绘制方块和活塞，尚未增加矿车与掉落物的逐帧显示。完整船运动、水平水流、载人和物品受困脱困规则不在本轮范围。
+
+## 真实实体机关验证
+
+最后应用 `entity-circuit-compatibility.patch`，修复探测铁轨落位的即时检测，并区分探测铁轨的静止周期检查和未完成电路延时。完整计划任务队列继续执行，没有清空任务来制造停稳。
+
+运行 `cargo test -p redstone-java-26 --test suite real_entity_circuits` 验证两个真实文件。BlackM 的副本保留原实体，在结构外加单拉杆控制器，二十次门洞完整开闭；秘密入口按投放黄绿色羊毛的真实物品分拣方式验证十次，错误钥匙不触发。BlackM 的官方对照包含六个实体；秘密入口对照保留漏斗矿车与库存。
+
+BlackM 内部铜灯的完整状态周期为四次开关，且掉落物年龄随时间增长。因此提供的是连续实测回放，不强行接入只接受一至两次完整复位的门录制器。源文件与二十次回放位于 `public/entity-circuit-tests`；独立本地测试空间为 `entitycircuits`，未替换旧图库失败记录。
+
+## 扩展机器投影
+
+`imported-machine-tests.patch` 只补充真实机器的功能回归与样本，不增加模拟兜底。准备好引擎后运行 `cargo test -p redstone-java-26 --test suite eight_real_imported`。浏览器对应 `node --test tests/redstone-imported-machines.test.mjs`。
+
+当前 `entitycircuits` 本地空间包含十份投影，新八份的原始来源和运行条件见 `public/entity-circuit-tests/batch2/README.md`，工作负载固定在 `tests/fixtures/imported-machines/workloads.json`。装盒测试向原图提供近满盒和明确数量的输入货物；只向一个输入漏斗塞一件货物不等于模拟完整连续供料。
+
+## 大型投影试验
+
+`entitycircuits` 本地空间新增两份8×4门、复杂瞬时门、两份未通过的诊断门、六位数字钟、组合飞行机构和479721方块的八位计算机。完整来源、运行条件与有限结论在 `public/entity-circuit-tests/large/README.md`。源CPU与程序原件分别保存，不重写CPU版本或内部接线。
+
+`tests/redstone-large-machines.test.mjs` 回归验证三份门的20次往返、两份8×4全厚度32列门洞及上游数字钟显示/库存断言。大型CPU的稀疏诊断示例是 `scripts/redstone-wasm/crate/examples/large_machine_probe.rs`；它按上游 cpu-8bit-dvd 场景加载程序并驱动600刻，只能证明启动和传播，尚未认证DVD画面。双联7×8和Algi6×6当前操作试验仍未通过，卡片明确保留原因。
+
+## 百门兼容性矩阵
+
+新增 `unsupported-active-blocks.patch` 将命令方块、连锁命令方块和循环命令方块明确标记为尚未实现的主动方块。严格引擎载入拒绝这些结构；非严格诊断载入会列出缺失行为，门录制拒绝将其静态演示认证为成功。仍可读取保存的 SuccessCount 作比较器读数测试，不等于支持执行命令。
+
+本地 `doorlab100` 空间保留109份去重门结构，来源、原始文件、入口试探、20次往返结果和特性缺口在 `public/door-benchmark-100`。结构含水/岩浆不自动判引擎错误，需核对是否依赖未实现的流体传播。四种水平方向和平移等价的结构去重；完整门洞另行检查，往返通过不等于门洞通过。
+
+原始下载中另有旧 chain、旧墙体布尔连接、grass 等状态不兼容。这些被独立列为导入错误，不修改版本号或用空气替换后混入成功数。Algi6×6与双联7×8当前输入的200刻对照共940800个位置，与官方26.1.2一致，尚不能归因为缺失元件行为；入口和旧版本机制仍需独立核验。
+
+## 活塞门的一次开关验收
+
+门的本次验收标准改为一次完整开门、一次完整关门，不再要求连续二十次操作。`public/piston-door-once/manifest.json` 记录筛选后的101份独立活塞门结构，其中35份已确认声明门洞打开为空、关闭封满，并在浏览器逐份点击两个方向完成验证；66份仍待核对，未登记成功。
+
+门模式面板仅显示开门和关门按钮，已处于目标状态的按钮禁用。已验证预计算门段的按钮、压力板和音符盒输入，需要在载入时再次从真实时间线核对声明门洞的开闭端点，不能仅凭元数据布尔标记放行。没有命令/流体模拟兜底，也没有回放倒放。
+
+双联7×8在本轮完整厚度 x=20..26、y=11..18、z=2..8 的56列检查中能打开再关闭，尽管其完整内部状态不满足旧循环判据。这里展示的是一次开、关的正向模拟片段。其他仅找到局部活动矩形、无法确认它是主门洞的结构仍为待验证。
+
+门集合、来源与排除项位于 `public/piston-door-once`；旧 `public/door-benchmark-100` 保留历史诊断数据，不能继续把其中的循环统计当成当前门洞成功数。

@@ -1,0 +1,53 @@
+[
+  {
+    "id": "mcbuild-1797",
+    "title": "Door 3x3",
+    "reason": "same_redstone_mechanism"
+  },
+  {
+    "id": "mcbuild-9238",
+    "title": "Automated doors",
+    "reason": "command_driven_device"
+  },
+  {
+    "id": "mcbuild-13957",
+    "title": "Automatic Doors revisited for MC1.14.4",
+    "reason": "same_redstone_mechanism"
+  },
+  {
+    "id": "mcbuild-3058",
+    "title": "commandblock based redstone door (5 by 3 pistons)",
+    "reason": "command_driven_device"
+  },
+  {
+    "id": "mcbuild-3820",
+    "title": "Automatic Door",
+    "reason": "same_redstone_mechanism"
+  },
+  {
+    "id": "mcbuild-2892",
+    "title": "Stargate Ring Transporter",
+    "reason": "command_driven_device"
+  },
+  {
+    "id": "mcbuild-3121",
+    "title": "Redstone torch key 4 door system revamped",
+    "reason": "same_redstone_mechanism"
+  },
+  {
+    "id": "mcbuild-5167",
+    "title": "Grinning Devil Gate",
+    "reason": "decorative_gate_not_verified_piston_door"
+  },
+  {
+    "id": "existing-avogaado-fast5x3",
+    "title": "avogaado 5×3 瞬时门",
+    "reason": "same_redstone_mechanism"
+  },
+  {
+    "id": "mcbuild-4914",
+    "title": "Hidden Fireplace Door",
+    "reason": "unreadable_original_state",
+    "error": "方块状态解析失败: 26.1.2 不存在方块状态: minecraft:cobblestone_wall {\"east\": \"false\", \"north\": \"false\", \"south\": \"false\", \"up\": \"false\", \"waterlogged\": \"false\", \"west\": \"false\"}"
+  }
+]

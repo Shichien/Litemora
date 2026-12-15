@@ -111,7 +111,8 @@ function externalizeInlineWasm() {
 // Vite 的 `prepareOutDir` / `copyDir` 会在 `rollup.write()` **之前**把 publicDir 整个
 // 拷进 dist, 所以这里用 `closeBundle`(write 之后)删除才有效; `writeBundle` 也可以,
 // 但它和后续的静态资源写入顺序耦合, `closeBundle` 更稳妥。
-const BUILD_ONLY_EXCLUDED_PATHS = ['.dev-gallery', 'world-state.json']
+// Benchmark reports are local diagnostics, not runtime assets (and can exceed Pages' file limit).
+const BUILD_ONLY_EXCLUDED_PATHS = ['.dev-gallery', 'world-state.json', 'door-benchmark-100/results.json']
 
 // `public/spaces/<space>/projections/**` 只被 `scripts/build-kv-seed.mjs` 和
 // `install-redstone-doors.mjs` 当作 KV 种子源读取, 前端从不请求这些静态路径

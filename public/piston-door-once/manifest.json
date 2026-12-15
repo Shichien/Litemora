@@ -1,0 +1,2968 @@
+[
+  {
+    "id": "mcbuild-12379",
+    "title": "3x3 Piston Door FAST!!!!!",
+    "source": "https://mcbuild.org/schematics/12379:3x3-piston-door-fast!!!!!",
+    "slug": "mcbuild12379",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-12379.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-13796",
+    "title": "6x6 Piston door",
+    "source": "https://mcbuild.org/schematics/13796:6x6-piston-door",
+    "slug": "mcbuild13796",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-13796.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-8993",
+    "title": "spiral door",
+    "source": "https://mcbuild.org/schematics/8993:spiral-door",
+    "slug": "mcbuild8993",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-8993.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-12435",
+    "title": "3x3 piston door",
+    "source": "https://mcbuild.org/schematics/12435:3x3-piston-door",
+    "slug": "mcbuild12435",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-12435.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-9229",
+    "title": "Door 4x5 v1.2",
+    "source": "https://mcbuild.org/schematics/9229:door-4x5-v1.2",
+    "slug": "mcbuild9229",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-9229.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-4744",
+    "title": "Castle Gate",
+    "source": "https://mcbuild.org/schematics/4744:castle-gate",
+    "slug": "mcbuild4744",
+    "status": "open_close_once_verified",
+    "gate": {
+      "normal": "z",
+      "depth": [
+        5
+      ],
+      "a": [
+        1,
+        5
+      ],
+      "b": [
+        4,
+        5
+      ],
+      "inferredFrom": "maximal_moving_rectangular_panel"
+    },
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-4744.litematic",
+    "excludedFromSuccess": false,
+    "control": {
+      "type": "door",
+      "mode": "toggle",
+      "initialState": "closed",
+      "switchPosition": {
+        "x": 5,
+        "y": 6,
+        "z": 3
+      },
+      "segments": {
+        "open": {
+          "fromTick": 0,
+          "toTick": 26
+        },
+        "close": {
+          "fromTick": 26,
+          "toTick": 60
+        }
+      },
+      "aperture": {
+        "normal": "z",
+        "depth": [
+          5
+        ],
+        "a": [
+          1,
+          5
+        ],
+        "b": [
+          4,
+          5
+        ],
+        "inferredFrom": "maximal_moving_rectangular_panel"
+      }
+    },
+    "total": 10
+  },
+  {
+    "id": "mcbuild-1826",
+    "title": "FAST 4x4 Vault Door",
+    "source": "https://mcbuild.org/schematics/1826:fast-4x4-vault-door",
+    "slug": "mcbuild1826",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-1826.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-595",
+    "title": "Compact Easy Piston Door",
+    "source": "https://mcbuild.org/schematics/595:compact-easy-piston-door",
+    "slug": "mcbuild595",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-595.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-1395",
+    "title": "3x3 completely hidden piston door",
+    "source": "https://mcbuild.org/schematics/1395:3x3-completely-hidden-piston-door",
+    "slug": "mcbuild1395",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-1395.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-9335",
+    "title": "Door 4x5 v2.0 (Decorated)",
+    "source": "https://mcbuild.org/schematics/9335:door-4x5-v2.0-(decorated)",
+    "slug": "mcbuild9335",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-9335.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-11845",
+    "title": "3 x 3 combo lock with door",
+    "source": "https://mcbuild.org/schematics/11845:3-x-3-combo-lock-with-door",
+    "slug": "mcbuild11845",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-11845.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-15276",
+    "title": "2x1 redstone door",
+    "source": "https://mcbuild.org/schematics/15276:2x1-redstone-door",
+    "slug": "mcbuild15276",
+    "status": "open_close_once_verified",
+    "gate": {
+      "normal": "x",
+      "depth": [
+        3
+      ],
+      "a": [
+        5,
+        6
+      ],
+      "b": [
+        0,
+        0
+      ],
+      "inferredFrom": "title_dimensions_and_moved_panel"
+    },
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-15276.litematic",
+    "excludedFromSuccess": false,
+    "control": {
+      "type": "door",
+      "mode": "toggle",
+      "initialState": "open",
+      "switchPosition": {
+        "x": 7,
+        "y": 4,
+        "z": 0
+      },
+      "segments": {
+        "close": {
+          "fromTick": 0,
+          "toTick": 11
+        },
+        "open": {
+          "fromTick": 11,
+          "toTick": 92
+        }
+      },
+      "aperture": {
+        "normal": "x",
+        "depth": [
+          3
+        ],
+        "a": [
+          5,
+          6
+        ],
+        "b": [
+          0,
+          0
+        ],
+        "inferredFrom": "title_dimensions_and_moved_panel"
+      }
+    },
+    "total": 2
+  },
+  {
+    "id": "mcbuild-9334",
+    "title": "Door 4x5 v2.0 (Redstone only)",
+    "source": "https://mcbuild.org/schematics/9334:door-4x5-v2.0-(redstone-only)",
+    "slug": "mcbuild9334",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-9334.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-16347",
+    "title": "3x3 Door",
+    "source": "https://mcbuild.org/schematics/16347:3x3-door",
+    "slug": "mcbuild16347",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-16347.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-3891",
+    "title": "Automated Gate - Day/Night, Castle/Wall",
+    "source": "https://mcbuild.org/schematics/3891:automated-gate---day/night,-castle/wall",
+    "slug": "mcbuild3891",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-3891.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-13056",
+    "title": "Piston Door 2x3",
+    "source": "https://mcbuild.org/schematics/13056:piston-door-2x3",
+    "slug": "mcbuild13056",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-13056.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-12940",
+    "title": "laser door",
+    "source": "https://mcbuild.org/schematics/12940:laser-door",
+    "slug": "mcbuild12940",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-12940.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-9371",
+    "title": "3by3 vault door",
+    "source": "https://mcbuild.org/schematics/9371:3by3-vault-door",
+    "slug": "mcbuild9371",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-9371.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-657",
+    "title": "System redstone door (5 by 3 pistons)",
+    "source": "https://mcbuild.org/schematics/657:system-redstone-door-(5-by-3-pistons)",
+    "slug": "mcbuild657",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-657.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-9370",
+    "title": "3by3 spiral piston door",
+    "source": "https://mcbuild.org/schematics/9370:3by3-spiral-piston-door",
+    "slug": "mcbuild9370",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-9370.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-17355",
+    "title": "3x3piston door",
+    "source": "https://mcbuild.org/schematics/17355:3x3piston-door",
+    "slug": "mcbuild17355",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-17355.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-1669",
+    "title": "Door 4x4 + 2x2",
+    "source": "https://mcbuild.org/schematics/1669:door-4x4---2x2",
+    "slug": "mcbuild1669",
+    "status": "open_close_once_verified",
+    "gate": {
+      "normal": "z",
+      "depth": [
+        2
+      ],
+      "a": [
+        4,
+        7
+      ],
+      "b": [
+        3,
+        6
+      ],
+      "inferredFrom": "title_dimensions_and_moved_panel"
+    },
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-1669.litematic",
+    "excludedFromSuccess": false,
+    "control": {
+      "type": "door",
+      "mode": "toggle",
+      "initialState": "open",
+      "switchPosition": {
+        "x": 9,
+        "y": 8,
+        "z": 0
+      },
+      "segments": {
+        "close": {
+          "fromTick": 0,
+          "toTick": 20
+        },
+        "open": {
+          "fromTick": 20,
+          "toTick": 49
+        }
+      },
+      "aperture": {
+        "normal": "z",
+        "depth": [
+          2
+        ],
+        "a": [
+          4,
+          7
+        ],
+        "b": [
+          3,
+          6
+        ],
+        "inferredFrom": "title_dimensions_and_moved_panel"
+      }
+    },
+    "total": 16
+  },
+  {
+    "id": "mcbuild-10642",
+    "title": "Staircase Vault",
+    "source": "https://mcbuild.org/schematics/10642:staircase-vault",
+    "slug": "mcbuild10642",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-10642.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-8073",
+    "title": "4x4 seamless glass door",
+    "source": "https://mcbuild.org/schematics/8073:4x4-seamless-glass-door",
+    "slug": "mcbuild8073",
+    "status": "open_close_once_verified",
+    "gate": {
+      "normal": "z",
+      "depth": [
+        8
+      ],
+      "a": [
+        19,
+        22
+      ],
+      "b": [
+        10,
+        13
+      ],
+      "inferredFrom": "title_dimensions_and_moved_panel"
+    },
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-8073.litematic",
+    "excludedFromSuccess": false,
+    "control": {
+      "type": "door",
+      "mode": "toggle",
+      "initialState": "open",
+      "switchPosition": {
+        "x": 19,
+        "y": 11,
+        "z": 16
+      },
+      "segments": {
+        "close": {
+          "fromTick": 0,
+          "toTick": 77
+        },
+        "open": {
+          "fromTick": 77,
+          "toTick": 210
+        }
+      },
+      "aperture": {
+        "normal": "z",
+        "depth": [
+          8
+        ],
+        "a": [
+          19,
+          22
+        ],
+        "b": [
+          10,
+          13
+        ],
+        "inferredFrom": "title_dimensions_and_moved_panel"
+      }
+    },
+    "total": 16
+  },
+  {
+    "id": "mcbuild-4222",
+    "title": "3x3 Redstone Door",
+    "source": "https://mcbuild.org/schematics/4222:3x3-redstone-door",
+    "slug": "mcbuild4222",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-4222.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-1571",
+    "title": "Double 2 Ground Piston Door",
+    "source": "https://mcbuild.org/schematics/1571:double-2-ground-piston-door",
+    "slug": "mcbuild1571",
+    "status": "open_close_once_verified",
+    "gate": {
+      "normal": "y",
+      "depth": [
+        4
+      ],
+      "a": [
+        5,
+        6
+      ],
+      "b": [
+        6,
+        7
+      ]
+    },
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-1571.litematic",
+    "excludedFromSuccess": false,
+    "control": {
+      "type": "door",
+      "mode": "toggle",
+      "initialState": "closed",
+      "switchPosition": {
+        "x": 5,
+        "y": 5,
+        "z": 2
+      },
+      "segments": {
+        "open": {
+          "fromTick": 0,
+          "toTick": 9
+        },
+        "close": {
+          "fromTick": 9,
+          "toTick": 45
+        }
+      },
+      "aperture": {
+        "normal": "y",
+        "depth": [
+          4
+        ],
+        "a": [
+          5,
+          6
+        ],
+        "b": [
+          6,
+          7
+        ]
+      }
+    },
+    "total": 4
+  },
+  {
+    "id": "mcbuild-8989",
+    "title": "secret door",
+    "source": "https://mcbuild.org/schematics/8989:secret-door",
+    "slug": "mcbuild8989",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-8989.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-9372",
+    "title": "2by2 flush trapdoor",
+    "source": "https://mcbuild.org/schematics/9372:2by2-flush-trapdoor",
+    "slug": "mcbuild9372",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-9372.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-8642",
+    "title": "8x5 Piston Gate",
+    "source": "https://mcbuild.org/schematics/8642:8x5-piston-gate",
+    "slug": "mcbuild8642",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-8642.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-1671",
+    "title": "Secret Door 2x2",
+    "source": "https://mcbuild.org/schematics/1671:secret-door-2x2",
+    "slug": "mcbuild1671",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-1671.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-630",
+    "title": "Secret Base entrance",
+    "source": "https://mcbuild.org/schematics/630:secret-base-entrance",
+    "slug": "mcbuild630",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-630.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-4597",
+    "title": "Concealing 2x2 Door",
+    "source": "https://mcbuild.org/schematics/4597:concealing-2x2-door",
+    "slug": "mcbuild4597",
+    "status": "open_close_once_verified",
+    "gate": {
+      "normal": "z",
+      "depth": [
+        4
+      ],
+      "a": [
+        6,
+        7
+      ],
+      "b": [
+        4,
+        5
+      ],
+      "inferredFrom": "title_dimensions_and_moved_panel"
+    },
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-4597.litematic",
+    "excludedFromSuccess": false,
+    "control": {
+      "type": "door",
+      "mode": "toggle",
+      "initialState": "open",
+      "switchPosition": {
+        "x": 8,
+        "y": 4,
+        "z": 6
+      },
+      "segments": {
+        "close": {
+          "fromTick": 0,
+          "toTick": 11
+        },
+        "open": {
+          "fromTick": 11,
+          "toTick": 37
+        }
+      },
+      "aperture": {
+        "normal": "z",
+        "depth": [
+          4
+        ],
+        "a": [
+          6,
+          7
+        ],
+        "b": [
+          4,
+          5
+        ],
+        "inferredFrom": "title_dimensions_and_moved_panel"
+      }
+    },
+    "total": 4
+  },
+  {
+    "id": "mcbuild-9065",
+    "title": "Piston Door",
+    "source": "https://mcbuild.org/schematics/9065:piston-door",
+    "slug": "mcbuild9065",
+    "status": "open_close_once_verified",
+    "gate": {
+      "normal": "z",
+      "depth": [
+        6,
+        7
+      ],
+      "a": [
+        9,
+        10
+      ],
+      "b": [
+        2,
+        3
+      ]
+    },
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-9065.litematic",
+    "excludedFromSuccess": false,
+    "control": {
+      "type": "door",
+      "mode": "toggle",
+      "initialState": "open",
+      "switchPosition": {
+        "x": 4,
+        "y": 1,
+        "z": 7
+      },
+      "segments": {
+        "close": {
+          "fromTick": 0,
+          "toTick": 10
+        },
+        "open": {
+          "fromTick": 10,
+          "toTick": 29
+        }
+      },
+      "aperture": {
+        "normal": "z",
+        "depth": [
+          6,
+          7
+        ],
+        "a": [
+          9,
+          10
+        ],
+        "b": [
+          2,
+          3
+        ]
+      }
+    },
+    "total": 4
+  },
+  {
+    "id": "mcbuild-308",
+    "title": "simple piston door",
+    "source": "https://mcbuild.org/schematics/308:simple-piston-door",
+    "slug": "mcbuild308",
+    "status": "open_close_once_verified",
+    "gate": {
+      "normal": "z",
+      "depth": [
+        3
+      ],
+      "a": [
+        4,
+        5
+      ],
+      "b": [
+        1,
+        2
+      ]
+    },
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-308.litematic",
+    "excludedFromSuccess": false,
+    "control": {
+      "type": "door",
+      "mode": "toggle",
+      "initialState": "open",
+      "switchPosition": {
+        "x": 4,
+        "y": 1,
+        "z": 0
+      },
+      "segments": {
+        "close": {
+          "fromTick": 0,
+          "toTick": 3
+        },
+        "open": {
+          "fromTick": 3,
+          "toTick": 18
+        }
+      },
+      "aperture": {
+        "normal": "z",
+        "depth": [
+          3
+        ],
+        "a": [
+          4,
+          5
+        ],
+        "b": [
+          1,
+          2
+        ]
+      }
+    },
+    "total": 4
+  },
+  {
+    "id": "mcbuild-1596",
+    "title": "Automatic Piston Gate",
+    "source": "https://mcbuild.org/schematics/1596:automatic-piston-gate",
+    "slug": "mcbuild1596",
+    "status": "open_close_once_verified",
+    "gate": {
+      "normal": "z",
+      "depth": [
+        2
+      ],
+      "a": [
+        5,
+        6
+      ],
+      "b": [
+        3,
+        4
+      ],
+      "inferredFrom": "maximal_moving_rectangular_panel"
+    },
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-1596.litematic",
+    "excludedFromSuccess": false,
+    "control": {
+      "type": "door",
+      "mode": "toggle",
+      "initialState": "closed",
+      "switchPosition": {
+        "x": 5,
+        "y": 3,
+        "z": 0
+      },
+      "segments": {
+        "open": {
+          "fromTick": 0,
+          "toTick": 5
+        },
+        "close": {
+          "fromTick": 5,
+          "toTick": 45
+        }
+      },
+      "aperture": {
+        "normal": "z",
+        "depth": [
+          2
+        ],
+        "a": [
+          5,
+          6
+        ],
+        "b": [
+          3,
+          4
+        ],
+        "inferredFrom": "maximal_moving_rectangular_panel"
+      }
+    },
+    "total": 4
+  },
+  {
+    "id": "mcbuild-3012",
+    "title": "Redstone torch key 4 door system",
+    "source": "https://mcbuild.org/schematics/3012:redstone-torch-key-4-door-system",
+    "slug": "mcbuild3012",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-3012.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-1062",
+    "title": "completely hidden redstone door",
+    "source": "https://mcbuild.org/schematics/1062:completely-hidden-redstone-door",
+    "slug": "mcbuild1062",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-1062.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-4786",
+    "title": "triple piston door for hidden room",
+    "source": "https://mcbuild.org/schematics/4786:triple-piston-door-for-hidden-room",
+    "slug": "mcbuild4786",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-4786.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-1017",
+    "title": "redstone hidden double doors",
+    "source": "https://mcbuild.org/schematics/1017:redstone-hidden-double-doors",
+    "slug": "mcbuild1017",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-1017.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-687",
+    "title": "Simple Piston Door",
+    "source": "https://mcbuild.org/schematics/687:simple-piston-door",
+    "slug": "mcbuild687",
+    "status": "open_close_once_verified",
+    "gate": {
+      "normal": "x",
+      "depth": [
+        2
+      ],
+      "a": [
+        4,
+        5
+      ],
+      "b": [
+        4,
+        4
+      ]
+    },
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-687.litematic",
+    "excludedFromSuccess": false,
+    "control": {
+      "type": "door",
+      "mode": "toggle",
+      "initialState": "closed",
+      "switchPosition": {
+        "x": 1,
+        "y": 5,
+        "z": 5
+      },
+      "segments": {
+        "open": {
+          "fromTick": 0,
+          "toTick": 3
+        },
+        "close": {
+          "fromTick": 3,
+          "toTick": 26
+        }
+      },
+      "aperture": {
+        "normal": "x",
+        "depth": [
+          2
+        ],
+        "a": [
+          4,
+          5
+        ],
+        "b": [
+          4,
+          4
+        ]
+      }
+    },
+    "total": 2
+  },
+  {
+    "id": "mcbuild-13116",
+    "title": "Smallest Hipster Door",
+    "source": "https://mcbuild.org/schematics/13116:smallest-hipster-door",
+    "slug": "mcbuild13116",
+    "status": "open_close_once_verified",
+    "gate": {
+      "normal": "z",
+      "depth": [
+        3
+      ],
+      "a": [
+        2,
+        3
+      ],
+      "b": [
+        4,
+        5
+      ],
+      "inferredFrom": "maximal_moving_rectangular_panel"
+    },
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-13116.litematic",
+    "excludedFromSuccess": false,
+    "control": {
+      "type": "door",
+      "mode": "toggle",
+      "initialState": "closed",
+      "switchPosition": {
+        "x": 2,
+        "y": 0,
+        "z": 1
+      },
+      "segments": {
+        "open": {
+          "fromTick": 0,
+          "toTick": 29
+        },
+        "close": {
+          "fromTick": 29,
+          "toTick": 56
+        }
+      },
+      "aperture": {
+        "normal": "z",
+        "depth": [
+          3
+        ],
+        "a": [
+          2,
+          3
+        ],
+        "b": [
+          4,
+          5
+        ],
+        "inferredFrom": "maximal_moving_rectangular_panel"
+      }
+    },
+    "total": 4
+  },
+  {
+    "id": "mcbuild-1401",
+    "title": "Door 2X2 futurist",
+    "source": "https://mcbuild.org/schematics/1401:door-2x2-futurist",
+    "slug": "mcbuild1401",
+    "status": "open_close_once_verified",
+    "gate": {
+      "normal": "x",
+      "depth": [
+        0
+      ],
+      "a": [
+        2,
+        3
+      ],
+      "b": [
+        3,
+        4
+      ],
+      "inferredFrom": "title_dimensions_and_moved_panel"
+    },
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-1401.litematic",
+    "excludedFromSuccess": false,
+    "control": {
+      "type": "door",
+      "mode": "toggle",
+      "initialState": "closed",
+      "switchPosition": {
+        "x": 0,
+        "y": 5,
+        "z": 5
+      },
+      "segments": {
+        "open": {
+          "fromTick": 0,
+          "toTick": 7
+        },
+        "close": {
+          "fromTick": 7,
+          "toTick": 35
+        }
+      },
+      "aperture": {
+        "normal": "x",
+        "depth": [
+          0
+        ],
+        "a": [
+          2,
+          3
+        ],
+        "b": [
+          3,
+          4
+        ],
+        "inferredFrom": "title_dimensions_and_moved_panel"
+      }
+    },
+    "total": 4
+  },
+  {
+    "id": "mcbuild-1298",
+    "title": "Futuristic Redstone Gate",
+    "source": "https://mcbuild.org/schematics/1298:futuristic-redstone-gate",
+    "slug": "mcbuild1298",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-1298.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-6355",
+    "title": "Redstone Hidden Door",
+    "source": "https://mcbuild.org/schematics/6355:redstone-hidden-door",
+    "slug": "mcbuild6355",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-6355.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-5683",
+    "title": "3H Gate Redstone Mockup (h-2.1x)",
+    "source": "https://mcbuild.org/schematics/5683:3h-gate-redstone-mockup-(h-2.1x)",
+    "slug": "mcbuild5683",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-5683.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-1404",
+    "title": "hidden door",
+    "source": "https://mcbuild.org/schematics/1404:hidden-door",
+    "slug": "mcbuild1404",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-1404.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-2762",
+    "title": "Redstone Door",
+    "source": "https://mcbuild.org/schematics/2762:redstone-door",
+    "slug": "mcbuild2762",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-2762.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-13055",
+    "title": "Barn Door",
+    "source": "https://mcbuild.org/schematics/13055:barn-door",
+    "slug": "mcbuild13055",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-13055.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-7864",
+    "title": "2x2 seamless flush piston door [updated in description]",
+    "source": "https://mcbuild.org/schematics/7864:2x2-seamless-flush-piston-door-[updated-in-description]",
+    "slug": "mcbuild7864",
+    "status": "open_close_once_verified",
+    "gate": {
+      "normal": "x",
+      "depth": [
+        10
+      ],
+      "a": [
+        5,
+        6
+      ],
+      "b": [
+        9,
+        10
+      ]
+    },
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-7864.litematic",
+    "excludedFromSuccess": false,
+    "control": {
+      "type": "door",
+      "mode": "toggle",
+      "initialState": "open",
+      "switchPosition": {
+        "x": 2,
+        "y": 6,
+        "z": 10
+      },
+      "segments": {
+        "close": {
+          "fromTick": 0,
+          "toTick": 46
+        },
+        "open": {
+          "fromTick": 46,
+          "toTick": 118
+        }
+      },
+      "aperture": {
+        "normal": "x",
+        "depth": [
+          10
+        ],
+        "a": [
+          5,
+          6
+        ],
+        "b": [
+          9,
+          10
+        ]
+      }
+    },
+    "total": 4
+  },
+  {
+    "id": "mcbuild-1779",
+    "title": "Horse Door",
+    "source": "https://mcbuild.org/schematics/1779:horse-door",
+    "slug": "mcbuild1779",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-1779.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-1305",
+    "title": "UndercoverDoor",
+    "source": "https://mcbuild.org/schematics/1305:undercoverdoor",
+    "slug": "mcbuild1305",
+    "status": "open_close_once_verified",
+    "gate": {
+      "normal": "z",
+      "depth": [
+        7
+      ],
+      "a": [
+        6,
+        7
+      ],
+      "b": [
+        3,
+        4
+      ],
+      "inferredFrom": "maximal_moving_rectangular_panel"
+    },
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-1305.litematic",
+    "excludedFromSuccess": false,
+    "control": {
+      "type": "door",
+      "mode": "toggle",
+      "initialState": "closed",
+      "switchPosition": {
+        "x": 6,
+        "y": 3,
+        "z": 3
+      },
+      "segments": {
+        "open": {
+          "fromTick": 0,
+          "toTick": 5
+        },
+        "close": {
+          "fromTick": 5,
+          "toTick": 56
+        }
+      },
+      "aperture": {
+        "normal": "z",
+        "depth": [
+          7
+        ],
+        "a": [
+          6,
+          7
+        ],
+        "b": [
+          3,
+          4
+        ],
+        "inferredFrom": "maximal_moving_rectangular_panel"
+      }
+    },
+    "total": 4
+  },
+  {
+    "id": "mcbuild-658",
+    "title": "Skin System redstone door (5 by 3 pistons)",
+    "source": "https://mcbuild.org/schematics/658:skin-system-redstone-door-(5-by-3-pistons)",
+    "slug": "mcbuild658",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-658.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-1827",
+    "title": "Lava door",
+    "source": "https://mcbuild.org/schematics/1827:lava-door",
+    "slug": "mcbuild1827",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-1827.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-10016",
+    "title": "Iron Piston Doors",
+    "source": "https://mcbuild.org/schematics/10016:iron-piston-doors",
+    "slug": "mcbuild10016",
+    "status": "open_close_once_verified",
+    "gate": {
+      "normal": "z",
+      "depth": [
+        7
+      ],
+      "a": [
+        7,
+        8
+      ],
+      "b": [
+        4,
+        5
+      ],
+      "inferredFrom": "maximal_moving_rectangular_panel"
+    },
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-10016.litematic",
+    "excludedFromSuccess": false,
+    "control": {
+      "type": "door",
+      "mode": "toggle",
+      "initialState": "closed",
+      "switchPosition": {
+        "x": 7,
+        "y": 4,
+        "z": 5
+      },
+      "segments": {
+        "open": {
+          "fromTick": 0,
+          "toTick": 15
+        },
+        "close": {
+          "fromTick": 15,
+          "toTick": 55
+        }
+      },
+      "aperture": {
+        "normal": "z",
+        "depth": [
+          7
+        ],
+        "a": [
+          7,
+          8
+        ],
+        "b": [
+          4,
+          5
+        ],
+        "inferredFrom": "maximal_moving_rectangular_panel"
+      }
+    },
+    "total": 4
+  },
+  {
+    "id": "mcbuild-3120",
+    "title": "Button 4 Door System Revamped",
+    "source": "https://mcbuild.org/schematics/3120:button-4-door-system-revamped",
+    "slug": "mcbuild3120",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-3120.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-8674",
+    "title": "(not the real) JEB Door",
+    "source": "https://mcbuild.org/schematics/8674:(not-the-real)-jeb-door",
+    "slug": "mcbuild8674",
+    "status": "open_close_once_verified",
+    "gate": {
+      "normal": "z",
+      "depth": [
+        2
+      ],
+      "a": [
+        3,
+        4
+      ],
+      "b": [
+        1,
+        2
+      ],
+      "inferredFrom": "maximal_moving_rectangular_panel"
+    },
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-8674.litematic",
+    "excludedFromSuccess": false,
+    "control": {
+      "type": "door",
+      "mode": "toggle",
+      "initialState": "open",
+      "switchPosition": {
+        "x": 3,
+        "y": 3,
+        "z": 4
+      },
+      "segments": {
+        "close": {
+          "fromTick": 0,
+          "toTick": 7
+        },
+        "open": {
+          "fromTick": 7,
+          "toTick": 29
+        }
+      },
+      "aperture": {
+        "normal": "z",
+        "depth": [
+          2
+        ],
+        "a": [
+          3,
+          4
+        ],
+        "b": [
+          1,
+          2
+        ],
+        "inferredFrom": "maximal_moving_rectangular_panel"
+      }
+    },
+    "total": 4
+  },
+  {
+    "id": "mcbuild-8990",
+    "title": "Emergency door",
+    "source": "https://mcbuild.org/schematics/8990:emergency-door",
+    "slug": "mcbuild8990",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-8990.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-3809",
+    "title": "Slide Door",
+    "source": "https://mcbuild.org/schematics/3809:slide-door",
+    "slug": "mcbuild3809",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-3809.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-9389",
+    "title": "1 Wide Super Small 2x2 Spiral Door",
+    "source": "https://mcbuild.org/schematics/9389:1-wide-super-small-2x2-spiral-door",
+    "slug": "mcbuild9389",
+    "status": "open_close_once_verified",
+    "gate": {
+      "normal": "z",
+      "depth": [
+        1
+      ],
+      "a": [
+        2,
+        3
+      ],
+      "b": [
+        3,
+        4
+      ],
+      "inferredFrom": "title_dimensions_and_moved_panel"
+    },
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-9389.litematic",
+    "excludedFromSuccess": false,
+    "control": {
+      "type": "door",
+      "mode": "toggle",
+      "initialState": "open",
+      "switchPosition": {
+        "x": 0,
+        "y": 5,
+        "z": 0
+      },
+      "segments": {
+        "close": {
+          "fromTick": 0,
+          "toTick": 21
+        },
+        "open": {
+          "fromTick": 21,
+          "toTick": 54
+        }
+      },
+      "aperture": {
+        "normal": "z",
+        "depth": [
+          1
+        ],
+        "a": [
+          2,
+          3
+        ],
+        "b": [
+          3,
+          4
+        ],
+        "inferredFrom": "title_dimensions_and_moved_panel"
+      }
+    },
+    "total": 4
+  },
+  {
+    "id": "mcbuild-1244",
+    "title": "2W 3H Piston Gravel Door",
+    "source": "https://mcbuild.org/schematics/1244:2w-3h-piston-gravel-door",
+    "slug": "mcbuild1244",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-1244.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-5540",
+    "title": "Bank Vault 2",
+    "source": "https://mcbuild.org/schematics/5540:bank-vault-2",
+    "slug": "mcbuild5540",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-5540.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "mcbuild-5539",
+    "title": "Bank Vault 1",
+    "source": "https://mcbuild.org/schematics/5539:bank-vault-1",
+    "slug": "mcbuild5539",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-5539.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "phantom-hidden-door-0k14jqdv",
+    "title": "Hidden door",
+    "source": "https://market.phantom-node.com/post/hidden-door-0k14jqdv",
+    "slug": "phantomhiddendoor0k14jqdv",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "phantom-hidden-door-0k14jqdv.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "phantom-double-7x8-reds-bo932jgi",
+    "title": "Double 7x8 Redstone Door",
+    "source": "https://market.phantom-node.com/post/double-7x8-reds-bo932jgi",
+    "slug": "phantomdouble7x8redsbo932jgi",
+    "status": "open_close_once_verified",
+    "gate": {
+      "normal": "x",
+      "depth": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26
+      ],
+      "a": [
+        11,
+        18
+      ],
+      "b": [
+        2,
+        8
+      ]
+    },
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "phantom-double-7x8-reds-bo932jgi.litematic",
+    "excludedFromSuccess": false,
+    "control": {
+      "type": "door",
+      "mode": "toggle",
+      "initialState": "closed",
+      "switchPosition": {
+        "x": 3,
+        "y": 11,
+        "z": 2
+      },
+      "segments": {
+        "open": {
+          "fromTick": 0,
+          "toTick": 97
+        },
+        "close": {
+          "fromTick": 97,
+          "toTick": 237
+        }
+      },
+      "aperture": {
+        "normal": "x",
+        "depth": [
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26
+        ],
+        "a": [
+          11,
+          18
+        ],
+        "b": [
+          2,
+          8
+        ]
+      }
+    },
+    "total": 56
+  },
+  {
+    "id": "phantom-puerta-automtic-p4bbqbvh",
+    "title": "2x2 Automatic Door",
+    "source": "https://market.phantom-node.com/post/puerta-automtic-p4bbqbvh",
+    "slug": "phantompuertaautomticp4bbqbvh",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "phantom-puerta-automtic-p4bbqbvh.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "phantom-puerta-4x4-muy-478k0jzd",
+    "title": "4x4 Very Compact Door",
+    "source": "https://market.phantom-node.com/post/puerta-4x4-muy-478k0jzd",
+    "slug": "phantompuerta4x4muy478k0jzd",
+    "status": "open_close_once_verified",
+    "gate": {
+      "normal": "x",
+      "depth": [
+        4
+      ],
+      "a": [
+        3,
+        6
+      ],
+      "b": [
+        5,
+        8
+      ],
+      "inferredFrom": "title_dimensions_and_moved_panel"
+    },
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "phantom-puerta-4x4-muy-478k0jzd.litematic",
+    "excludedFromSuccess": false,
+    "control": {
+      "type": "door",
+      "mode": "toggle",
+      "initialState": "open",
+      "switchPosition": {
+        "x": 0,
+        "y": 2,
+        "z": 4
+      },
+      "segments": {
+        "close": {
+          "fromTick": 0,
+          "toTick": 29
+        },
+        "open": {
+          "fromTick": 29,
+          "toTick": 90
+        }
+      },
+      "aperture": {
+        "normal": "x",
+        "depth": [
+          4
+        ],
+        "a": [
+          3,
+          6
+        ],
+        "b": [
+          5,
+          8
+        ],
+        "inferredFrom": "title_dimensions_and_moved_panel"
+      }
+    },
+    "total": 16
+  },
+  {
+    "id": "phantom-portal-con-puer-nj75sgrc",
+    "title": "Redstone Door Portal: Viking Model",
+    "source": "https://market.phantom-node.com/post/portal-con-puer-nj75sgrc",
+    "slug": "phantomportalconpuernj75sgrc",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "phantom-portal-con-puer-nj75sgrc.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "phantom-la-puerta-3x3-m-2mxtun5j",
+    "title": "The Most Compact 3x3 Door",
+    "source": "https://market.phantom-node.com/post/la-puerta-3x3-m-2mxtun5j",
+    "slug": "phantomlapuerta3x3m2mxtun5j",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "phantom-la-puerta-3x3-m-2mxtun5j.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "phantom-puerta-de-8x4-v-3luxsj7d",
+    "title": "8x4 Door V2",
+    "source": "https://market.phantom-node.com/post/puerta-de-8x4-v-3luxsj7d",
+    "slug": "phantompuertade8x4v3luxsj7d",
+    "status": "open_close_once_verified",
+    "gate": {
+      "normal": "x",
+      "depth": [
+        3,
+        4,
+        5
+      ],
+      "a": [
+        1,
+        8
+      ],
+      "b": [
+        9,
+        12
+      ]
+    },
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "phantom-puerta-de-8x4-v-3luxsj7d.litematic",
+    "excludedFromSuccess": false,
+    "control": {
+      "type": "door",
+      "mode": "toggle",
+      "initialState": "open",
+      "switchPosition": {
+        "x": 9,
+        "y": 2,
+        "z": 14
+      },
+      "segments": {
+        "close": {
+          "fromTick": 0,
+          "toTick": 23
+        },
+        "open": {
+          "fromTick": 23,
+          "toTick": 102
+        }
+      },
+      "aperture": {
+        "normal": "x",
+        "depth": [
+          3,
+          4,
+          5
+        ],
+        "a": [
+          1,
+          8
+        ],
+        "b": [
+          9,
+          12
+        ]
+      }
+    },
+    "total": 32
+  },
+  {
+    "id": "phantom-puerta-de-8x4-x7qwfloo",
+    "title": "8x4 Piston Door",
+    "source": "https://market.phantom-node.com/post/puerta-de-8x4-x7qwfloo",
+    "slug": "phantompuertade8x4x7qwfloo",
+    "status": "open_close_once_verified",
+    "gate": {
+      "normal": "z",
+      "depth": [
+        1,
+        2,
+        3
+      ],
+      "a": [
+        9,
+        12
+      ],
+      "b": [
+        1,
+        8
+      ]
+    },
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "phantom-puerta-de-8x4-x7qwfloo.litematic",
+    "excludedFromSuccess": false,
+    "control": {
+      "type": "door",
+      "mode": "toggle",
+      "initialState": "closed",
+      "switchPosition": {
+        "x": 8,
+        "y": 2,
+        "z": 8
+      },
+      "segments": {
+        "open": {
+          "fromTick": 0,
+          "toTick": 47
+        },
+        "close": {
+          "fromTick": 47,
+          "toTick": 76
+        }
+      },
+      "aperture": {
+        "normal": "z",
+        "depth": [
+          1,
+          2,
+          3
+        ],
+        "a": [
+          9,
+          12
+        ],
+        "b": [
+          1,
+          8
+        ]
+      }
+    },
+    "total": 32
+  },
+  {
+    "id": "phantom-2x1-puerta-secr-3nkmh06a",
+    "title": "2x1 Hidden Door in Stairs COMPACT",
+    "source": "https://market.phantom-node.com/post/2x1-puerta-secr-3nkmh06a",
+    "slug": "phantom2x1puertasecr3nkmh06a",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "phantom-2x1-puerta-secr-3nkmh06a.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "phantom-puerta-3x3-hech-awdbwhny",
+    "title": "3x3 Door made by Rubik",
+    "source": "https://market.phantom-node.com/post/puerta-3x3-hech-awdbwhny",
+    "slug": "phantompuerta3x3hechawdbwhny",
+    "status": "open_close_once_verified",
+    "gate": {
+      "normal": "z",
+      "depth": [
+        0
+      ],
+      "a": [
+        3,
+        5
+      ],
+      "b": [
+        5,
+        7
+      ],
+      "inferredFrom": "title_dimensions_and_moved_panel"
+    },
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "phantom-puerta-3x3-hech-awdbwhny.litematic",
+    "excludedFromSuccess": false,
+    "control": {
+      "type": "door",
+      "mode": "toggle",
+      "initialState": "open",
+      "switchPosition": {
+        "x": 3,
+        "y": 1,
+        "z": 0
+      },
+      "segments": {
+        "close": {
+          "fromTick": 0,
+          "toTick": 15
+        },
+        "open": {
+          "fromTick": 15,
+          "toTick": 66
+        }
+      },
+      "aperture": {
+        "normal": "z",
+        "depth": [
+          0
+        ],
+        "a": [
+          3,
+          5
+        ],
+        "b": [
+          5,
+          7
+        ],
+        "inferredFrom": "title_dimensions_and_moved_panel"
+      }
+    },
+    "total": 9
+  },
+  {
+    "id": "phantom-puerta-3x3-reds-4nmg61ty",
+    "title": "3x3 Redstone Door",
+    "source": "https://market.phantom-node.com/post/puerta-3x3-reds-4nmg61ty",
+    "slug": "phantompuerta3x3reds4nmg61ty",
+    "status": "open_close_once_verified",
+    "gate": {
+      "normal": "z",
+      "depth": [
+        0
+      ],
+      "a": [
+        2,
+        4
+      ],
+      "b": [
+        3,
+        5
+      ],
+      "inferredFrom": "title_dimensions_and_moved_panel"
+    },
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "phantom-puerta-3x3-reds-4nmg61ty.litematic",
+    "excludedFromSuccess": false,
+    "control": {
+      "type": "door",
+      "mode": "toggle",
+      "initialState": "closed",
+      "switchPosition": {
+        "x": 6,
+        "y": 8,
+        "z": 1
+      },
+      "segments": {
+        "open": {
+          "fromTick": 0,
+          "toTick": 17
+        },
+        "close": {
+          "fromTick": 17,
+          "toTick": 46
+        }
+      },
+      "aperture": {
+        "normal": "z",
+        "depth": [
+          0
+        ],
+        "a": [
+          2,
+          4
+        ],
+        "b": [
+          3,
+          5
+        ],
+        "inferredFrom": "title_dimensions_and_moved_panel"
+      }
+    },
+    "total": 9
+  },
+  {
+    "id": "phantom-puerta-automtic-ygt74756",
+    "title": "3x4 PISTON DOOR",
+    "source": "https://market.phantom-node.com/post/puerta-automtic-ygt74756",
+    "slug": "phantompuertaautomticygt74756",
+    "status": "open_close_once_verified",
+    "gate": {
+      "normal": "z",
+      "depth": [
+        0
+      ],
+      "a": [
+        -1,
+        1
+      ],
+      "b": [
+        0,
+        3
+      ],
+      "inferredFrom": "title_dimensions_and_moved_panel"
+    },
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "phantom-puerta-automtic-ygt74756.litematic",
+    "excludedFromSuccess": false,
+    "control": {
+      "type": "door",
+      "mode": "toggle",
+      "initialState": "open",
+      "switchPosition": {
+        "x": 1,
+        "y": -4,
+        "z": 0
+      },
+      "segments": {
+        "close": {
+          "fromTick": 0,
+          "toTick": 29
+        },
+        "open": {
+          "fromTick": 29,
+          "toTick": 98
+        }
+      },
+      "aperture": {
+        "normal": "z",
+        "depth": [
+          0
+        ],
+        "a": [
+          -1,
+          1
+        ],
+        "b": [
+          0,
+          3
+        ],
+        "inferredFrom": "title_dimensions_and_moved_panel"
+      }
+    },
+    "total": 12
+  },
+  {
+    "id": "phantom-puerta-3x3-dobl-r7kwkbxh",
+    "title": "3x3 Double Opening Door",
+    "source": "https://market.phantom-node.com/post/puerta-3x3-dobl-r7kwkbxh",
+    "slug": "phantompuerta3x3doblr7kwkbxh",
+    "status": "open_close_once_verified",
+    "gate": {
+      "normal": "x",
+      "depth": [
+        3
+      ],
+      "a": [
+        3,
+        5
+      ],
+      "b": [
+        2,
+        4
+      ],
+      "inferredFrom": "title_dimensions_and_moved_panel"
+    },
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "phantom-puerta-3x3-dobl-r7kwkbxh.litematic",
+    "excludedFromSuccess": false,
+    "control": {
+      "type": "door",
+      "mode": "toggle",
+      "initialState": "open",
+      "switchPosition": {
+        "x": 0,
+        "y": 4,
+        "z": 4
+      },
+      "segments": {
+        "close": {
+          "fromTick": 0,
+          "toTick": 21
+        },
+        "open": {
+          "fromTick": 21,
+          "toTick": 66
+        }
+      },
+      "aperture": {
+        "normal": "x",
+        "depth": [
+          3
+        ],
+        "a": [
+          3,
+          5
+        ],
+        "b": [
+          2,
+          4
+        ],
+        "inferredFrom": "title_dimensions_and_moved_panel"
+      }
+    },
+    "total": 9
+  },
+  {
+    "id": "phantom-puerta-voladora-vjk8itz4",
+    "title": "Flying Machines Gate",
+    "source": "https://market.phantom-node.com/post/puerta-voladora-vjk8itz4",
+    "slug": "phantompuertavoladoravjk8itz4",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "phantom-puerta-voladora-vjk8itz4.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "existing-mines4x5",
+    "title": "4×5 活塞门",
+    "source": "https://mineschematic.com/s/4x5-piston-door-7e614d80",
+    "slug": "existingmines4x5",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "existing-mines4x5.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "existing-redcill6",
+    "title": "redcill 紧凑活塞门",
+    "source": "https://mineschematic.com/s/compact-piston-door-redcill-81c7a878",
+    "slug": "existingredcill6",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "existing-redcill6.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "existing-minimtrap5",
+    "title": "5×5 无痕活板门",
+    "source": "https://mineschematic.com/s/smallest-5x5-flush-piston-trapdoor-060badba",
+    "slug": "existingminimtrap5",
+    "status": "open_close_once_verified",
+    "gate": {
+      "normal": "y",
+      "depth": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "a": [
+        1,
+        5
+      ],
+      "b": [
+        1,
+        5
+      ]
+    },
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "existing-minimtrap5.litematic",
+    "excludedFromSuccess": false,
+    "control": {
+      "type": "door",
+      "mode": "toggle",
+      "initialState": "open",
+      "switchPosition": {
+        "x": 6,
+        "y": 3,
+        "z": 6
+      },
+      "segments": {
+        "close": {
+          "fromTick": 0,
+          "toTick": 61
+        },
+        "open": {
+          "fromTick": 61,
+          "toTick": 160
+        }
+      },
+      "aperture": {
+        "normal": "y",
+        "depth": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "a": [
+          1,
+          5
+        ],
+        "b": [
+          1,
+          5
+        ]
+      }
+    },
+    "total": 25
+  },
+  {
+    "id": "existing-secretentrance",
+    "title": "秘密入口",
+    "source": "https://mineschematic.com/s/secret-entrance-f528d50a",
+    "slug": "existingsecretentrance",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "existing-secretentrance.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "existing-trap2a",
+    "title": "2×2 活板门 A",
+    "source": "https://mineschematic.com/s/2x2-piston-trap-door-8b5a7347",
+    "slug": "existingtrap2a",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "existing-trap2a.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "existing-trap2b",
+    "title": "2×2 活板门 B",
+    "source": "https://mineschematic.com/s/2x2-piston-trap-door-43a5430c",
+    "slug": "existingtrap2b",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "existing-trap2b.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "existing-stairsecret",
+    "title": "楼梯秘密入口",
+    "source": "https://market.phantom-node.com/post/entrada-secreta-pbay2dqk",
+    "slug": "existingstairsecret",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "existing-stairsecret.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "existing-floorstairs",
+    "title": "地板隐藏楼梯",
+    "source": "https://market.phantom-node.com/post/escalera-oculta-p29zv5aa",
+    "slug": "existingfloorstairs",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "existing-floorstairs.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "existing-blackm-fast4",
+    "title": "BlackM 0.25 秒 4×4",
+    "source": "https://www.reddit.com/r/redstone/comments/1jruxv2/",
+    "slug": "existingblackmfast4",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "existing-blackm-fast4.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "existing-space-fast4",
+    "title": "SpaceWalker / G4me4u 瞬时 4×4",
+    "source": "https://www.reddit.com/r/redstone/comments/eb9a0j/",
+    "slug": "existingspacefast4",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "existing-space-fast4.schem",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "existing-algi-fast6",
+    "title": "Algi / Yendari 0.75 秒 6×6",
+    "source": "https://www.youtube.com/watch?v=rUT7qwURCNI",
+    "slug": "existingalgifast6",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "existing-algi-fast6.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "existing-avogaado-ten-1",
+    "title": "avogaado-ten-1",
+    "source": "https://www.youtube.com/watch?v=79Lte8YUPcU",
+    "slug": "existingavogaadoten1",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "existing-avogaado-ten-1.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "existing-avogaado-ten-2",
+    "title": "5×3 瞬时门（合集）",
+    "source": "https://www.youtube.com/watch?v=79Lte8YUPcU",
+    "slug": "existingavogaadoten2",
+    "status": "open_close_once_verified",
+    "gate": {
+      "normal": "x",
+      "depth": [
+        -1
+      ],
+      "a": [
+        28,
+        30
+      ],
+      "b": [
+        57,
+        61
+      ]
+    },
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "existing-avogaado-ten-2.litematic",
+    "excludedFromSuccess": false,
+    "control": {
+      "type": "door",
+      "mode": "toggle",
+      "initialState": "open",
+      "switchPosition": {
+        "x": 6,
+        "y": 25,
+        "z": 59
+      },
+      "segments": {
+        "close": {
+          "fromTick": 0,
+          "toTick": 15
+        },
+        "open": {
+          "fromTick": 15,
+          "toTick": 46
+        }
+      },
+      "aperture": {
+        "normal": "x",
+        "depth": [
+          -1
+        ],
+        "a": [
+          28,
+          30
+        ],
+        "b": [
+          57,
+          61
+        ]
+      }
+    },
+    "total": 15
+  },
+  {
+    "id": "existing-avogaado-ten-3",
+    "title": "5×5 瞬时门（合集）",
+    "source": "https://www.youtube.com/watch?v=79Lte8YUPcU",
+    "slug": "existingavogaadoten3",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "existing-avogaado-ten-3.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "existing-avogaado-ten-4",
+    "title": "3×3 瞬时门（合集）",
+    "source": "https://www.youtube.com/watch?v=79Lte8YUPcU",
+    "slug": "existingavogaadoten4",
+    "status": "open_close_once_verified",
+    "gate": {
+      "normal": "x",
+      "depth": [
+        2
+      ],
+      "a": [
+        28,
+        30
+      ],
+      "b": [
+        92,
+        94
+      ],
+      "inferredFrom": "title_dimensions_and_moved_panel"
+    },
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "existing-avogaado-ten-4.litematic",
+    "excludedFromSuccess": false,
+    "control": {
+      "type": "door",
+      "mode": "toggle",
+      "initialState": "open",
+      "switchPosition": {
+        "x": 6,
+        "y": 32,
+        "z": 90
+      },
+      "segments": {
+        "close": {
+          "fromTick": 0,
+          "toTick": 3
+        },
+        "open": {
+          "fromTick": 3,
+          "toTick": 29
+        }
+      },
+      "aperture": {
+        "normal": "x",
+        "depth": [
+          2
+        ],
+        "a": [
+          28,
+          30
+        ],
+        "b": [
+          92,
+          94
+        ],
+        "inferredFrom": "title_dimensions_and_moved_panel"
+      }
+    },
+    "total": 9
+  },
+  {
+    "id": "existing-avogaado-ten-5",
+    "title": "avogaado-ten-5",
+    "source": "https://www.youtube.com/watch?v=79Lte8YUPcU",
+    "slug": "existingavogaadoten5",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "existing-avogaado-ten-5.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "existing-avogaado-ten-6",
+    "title": "3×3 十字瞬时门（合集）",
+    "source": "https://www.youtube.com/watch?v=79Lte8YUPcU",
+    "slug": "existingavogaadoten6",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "existing-avogaado-ten-6.litematic",
+    "excludedFromSuccess": true
+  },
+  {
+    "id": "existing-avogaado-ten-7",
+    "title": "2×2 无痕瞬时门（合集）",
+    "source": "https://www.youtube.com/watch?v=79Lte8YUPcU",
+    "slug": "existingavogaadoten7",
+    "status": "open_close_once_verified",
+    "gate": {
+      "normal": "x",
+      "depth": [
+        4
+      ],
+      "a": [
+        28,
+        29
+      ],
+      "b": [
+        144,
+        145
+      ],
+      "inferredFrom": "title_dimensions_and_moved_panel"
+    },
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "existing-avogaado-ten-7.litematic",
+    "excludedFromSuccess": false,
+    "control": {
+      "type": "door",
+      "mode": "toggle",
+      "initialState": "open",
+      "switchPosition": {
+        "x": 3,
+        "y": 34,
+        "z": 140
+      },
+      "segments": {
+        "close": {
+          "fromTick": 0,
+          "toTick": 9
+        },
+        "open": {
+          "fromTick": 9,
+          "toTick": 40
+        }
+      },
+      "aperture": {
+        "normal": "x",
+        "depth": [
+          4
+        ],
+        "a": [
+          28,
+          29
+        ],
+        "b": [
+          144,
+          145
+        ],
+        "inferredFrom": "title_dimensions_and_moved_panel"
+      }
+    },
+    "total": 4
+  },
+  {
+    "id": "existing-avogaado-ten-8",
+    "title": "2×2 瞬时门（合集）",
+    "source": "https://www.youtube.com/watch?v=79Lte8YUPcU",
+    "slug": "existingavogaadoten8",
+    "status": "open_close_once_verified",
+    "gate": {
+      "normal": "x",
+      "depth": [
+        5
+      ],
+      "a": [
+        27,
+        28
+      ],
+      "b": [
+        157,
+        158
+      ],
+      "inferredFrom": "title_dimensions_and_moved_panel"
+    },
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "existing-avogaado-ten-8.litematic",
+    "excludedFromSuccess": false,
+    "control": {
+      "type": "door",
+      "mode": "toggle",
+      "initialState": "open",
+      "switchPosition": {
+        "x": 6,
+        "y": 27,
+        "z": 152
+      },
+      "segments": {
+        "close": {
+          "fromTick": 0,
+          "toTick": 11
+        },
+        "open": {
+          "fromTick": 11,
+          "toTick": 34
+        }
+      },
+      "aperture": {
+        "normal": "x",
+        "depth": [
+          5
+        ],
+        "a": [
+          27,
+          28
+        ],
+        "b": [
+          157,
+          158
+        ],
+        "inferredFrom": "title_dimensions_and_moved_panel"
+      }
+    },
+    "total": 4
+  },
+  {
+    "id": "existing-avogaado-ten-9",
+    "title": "1×1 瞬时门（合集）",
+    "source": "https://www.youtube.com/watch?v=79Lte8YUPcU",
+    "slug": "existingavogaadoten9",
+    "status": "open_close_once_verified",
+    "gate": {
+      "normal": "x",
+      "depth": [
+        5
+      ],
+      "a": [
+        28,
+        28
+      ],
+      "b": [
+        167,
+        167
+      ],
+      "inferredFrom": "title_dimensions_and_moved_panel"
+    },
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "existing-avogaado-ten-9.litematic",
+    "excludedFromSuccess": false,
+    "control": {
+      "type": "door",
+      "mode": "toggle",
+      "initialState": "closed",
+      "switchPosition": {
+        "x": 6,
+        "y": 29,
+        "z": 164
+      },
+      "segments": {
+        "open": {
+          "fromTick": 0,
+          "toTick": 3
+        },
+        "close": {
+          "fromTick": 3,
+          "toTick": 21
+        }
+      },
+      "aperture": {
+        "normal": "x",
+        "depth": [
+          5
+        ],
+        "a": [
+          28,
+          28
+        ],
+        "b": [
+          167,
+          167
+        ],
+        "inferredFrom": "title_dimensions_and_moved_panel"
+      }
+    },
+    "total": 1
+  },
+  {
+    "id": "existing-theb0b-glass2",
+    "title": "theb0b 2×2 玻璃瞬时门",
+    "source": "https://www.youtube.com/watch?v=RA9dgCg7eGA",
+    "slug": "existingtheb0bglass2",
+    "status": "open_close_once_verified",
+    "gate": {
+      "normal": "z",
+      "depth": [
+        7
+      ],
+      "a": [
+        -4,
+        -3
+      ],
+      "b": [
+        -40,
+        -39
+      ]
+    },
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "existing-theb0b-glass2.litematic",
+    "excludedFromSuccess": false,
+    "control": {
+      "type": "door",
+      "mode": "toggle",
+      "initialState": "open",
+      "switchPosition": {
+        "x": -4,
+        "y": -40,
+        "z": 12
+      },
+      "segments": {
+        "close": {
+          "fromTick": 0,
+          "toTick": 3
+        },
+        "open": {
+          "fromTick": 3,
+          "toTick": 26
+        }
+      },
+      "aperture": {
+        "normal": "z",
+        "depth": [
+          7
+        ],
+        "a": [
+          -4,
+          -3
+        ],
+        "b": [
+          -40,
+          -39
+        ]
+      }
+    },
+    "total": 4
+  },
+  {
+    "id": "existing-lumendo-fast3",
+    "title": "lumendo-fast3",
+    "source": "https://www.youtube.com/watch?v=lSY1s11D4Rg",
+    "slug": "existinglumendofast3",
+    "status": "open_close_once_verified",
+    "gate": {
+      "normal": "z",
+      "depth": [
+        -9
+      ],
+      "a": [
+        -11,
+        -9
+      ],
+      "b": [
+        57,
+        59
+      ]
+    },
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "existing-lumendo-fast3.litematic",
+    "excludedFromSuccess": false,
+    "control": {
+      "type": "door",
+      "mode": "toggle",
+      "initialState": "open",
+      "switchPosition": {
+        "x": -5,
+        "y": 57,
+        "z": -11
+      },
+      "segments": {
+        "close": {
+          "fromTick": 0,
+          "toTick": 14
+        },
+        "open": {
+          "fromTick": 14,
+          "toTick": 40
+        }
+      },
+      "aperture": {
+        "normal": "z",
+        "depth": [
+          -9
+        ],
+        "a": [
+          -11,
+          -9
+        ],
+        "b": [
+          57,
+          59
+        ]
+      }
+    },
+    "total": 9
+  },
+  {
+    "id": "existing-reden-33pidibang-1",
+    "title": "pidibang 3×3 活塞门",
+    "source": "https://redenmc.com/litematica/33pidibang",
+    "slug": "existingreden33pidibang1",
+    "status": "open_close_once_verified",
+    "gate": {
+      "normal": "x",
+      "depth": [
+        3
+      ],
+      "a": [
+        3,
+        5
+      ],
+      "b": [
+        4,
+        6
+      ],
+      "inferredFrom": "title_dimensions_and_moved_panel"
+    },
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "existing-reden-33pidibang-1.litematic",
+    "excludedFromSuccess": false,
+    "control": {
+      "type": "door",
+      "mode": "toggle",
+      "initialState": "open",
+      "switchPosition": {
+        "x": 5,
+        "y": 1,
+        "z": 5
+      },
+      "segments": {
+        "close": {
+          "fromTick": 0,
+          "toTick": 6
+        },
+        "open": {
+          "fromTick": 6,
+          "toTick": 36
+        }
+      },
+      "aperture": {
+        "normal": "x",
+        "depth": [
+          3
+        ],
+        "a": [
+          3,
+          5
+        ],
+        "b": [
+          4,
+          6
+        ],
+        "inferredFrom": "title_dimensions_and_moved_panel"
+      }
+    },
+    "total": 9
+  },
+  {
+    "id": "existing-reden-44pdb-1",
+    "title": "pidibang 4×4 蜂蜜活塞门",
+    "source": "https://redenmc.com/litematica/44pdb",
+    "slug": "existingreden44pdb1",
+    "status": "open_close_once_verified",
+    "gate": {
+      "normal": "x",
+      "depth": [
+        2
+      ],
+      "a": [
+        6,
+        9
+      ],
+      "b": [
+        3,
+        6
+      ],
+      "inferredFrom": "title_dimensions_and_moved_panel"
+    },
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "existing-reden-44pdb-1.litematic",
+    "excludedFromSuccess": false,
+    "control": {
+      "type": "door",
+      "mode": "toggle",
+      "initialState": "open",
+      "switchPosition": {
+        "x": 2,
+        "y": 1,
+        "z": 6
+      },
+      "segments": {
+        "close": {
+          "fromTick": 0,
+          "toTick": 8
+        },
+        "open": {
+          "fromTick": 8,
+          "toTick": 44
+        }
+      },
+      "aperture": {
+        "normal": "x",
+        "depth": [
+          2
+        ],
+        "a": [
+          6,
+          9
+        ],
+        "b": [
+          3,
+          6
+        ],
+        "inferredFrom": "title_dimensions_and_moved_panel"
+      }
+    },
+    "total": 16
+  },
+  {
+    "id": "mcbuild-3903",
+    "title": "Castle Portcullis  Redstone door",
+    "source": "https://mcbuild.org/schematics/3903:castle-portcullis--redstone-door",
+    "slug": "mcbuild3903",
+    "status": "not_yet_verified",
+    "gate": null,
+    "checkedOperations": "one open and one close",
+    "originalFileUnmodified": true,
+    "sourceFile": "mcbuild-3903.litematic",
+    "excludedFromSuccess": true
+  }
+]

@@ -1,0 +1,3398 @@
+[
+  {
+    "id": "mcbuild-12379",
+    "title": "3x3 Piston Door FAST!!!!!",
+    "status": "not_reversible",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "persistent_state_difference",
+        "count": 5,
+        "evidence": [
+          {
+            "position": "6,1,3",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=none,power=0,south=up,west=side]"
+          },
+          {
+            "position": "6,2,4",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=0,south=none,west=up]"
+          },
+          {
+            "position": "3,3,4",
+            "before": "minecraft:iron_block",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "5,3,4",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+          },
+          {
+            "position": "3,4,4",
+            "before": "minecraft:air",
+            "after": "minecraft:iron_block"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      }
+    ],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-13796",
+    "title": "6x6 Piston door",
+    "status": "not_reversible",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "persistent_state_difference",
+        "count": 68,
+        "evidence": [
+          {
+            "position": "5,2,1",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+          },
+          {
+            "position": "6,2,1",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+          },
+          {
+            "position": "7,2,1",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+          },
+          {
+            "position": "8,2,1",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+          },
+          {
+            "position": "0,2,2",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=12,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=up,north=none,power=12,south=side,west=none]"
+          },
+          {
+            "position": "3,2,2",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=15,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=15,south=side,west=none]"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      }
+    ],
+    "specialBlocks": {
+      "minecraft:furnace": 10,
+      "minecraft:dropper": 2
+    },
+    "entities": []
+  },
+  {
+    "id": "mcbuild-1797",
+    "title": "Door 3x3",
+    "status": "not_reversible",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "persistent_state_difference",
+        "count": 5,
+        "evidence": [
+          {
+            "position": "0,1,2",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=up,power=0,south=none,west=none]"
+          },
+          {
+            "position": "0,2,1",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=up,north=none,power=0,south=side,west=none]"
+          },
+          {
+            "position": "1,3,1",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+          },
+          {
+            "position": "3,3,1",
+            "before": "minecraft:stone_bricks",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "3,4,1",
+            "before": "minecraft:air",
+            "after": "minecraft:stone_bricks"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      }
+    ],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-8993",
+    "title": "spiral door",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-12435",
+    "title": "3x3 piston door",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {
+      "minecraft:dropper": 2
+    },
+    "entities": []
+  },
+  {
+    "id": "mcbuild-9229",
+    "title": "Door 4x5 v1.2",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-4744",
+    "title": "Castle Gate",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {
+      "minecraft:gravel": 10
+    },
+    "entities": []
+  },
+  {
+    "id": "mcbuild-1826",
+    "title": "FAST 4x4 Vault Door",
+    "status": "no_input",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "no_saved_supported_input",
+        "certainty": "confirmed_file_observation"
+      },
+      {
+        "cause": "external_input_unconfirmed",
+        "certainty": "needs_source_instructions"
+      }
+    ],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-595",
+    "title": "Compact Easy Piston Door",
+    "status": "not_reversible",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "persistent_state_difference",
+        "count": 16,
+        "evidence": [
+          {
+            "position": "1,1,2",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=up,power=0,south=side,west=none]"
+          },
+          {
+            "position": "0,1,3",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=0,south=side,west=none]"
+          },
+          {
+            "position": "1,1,3",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=side,power=0,south=side,west=side]"
+          },
+          {
+            "position": "2,1,3",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=none,power=0,south=side,west=side]"
+          },
+          {
+            "position": "0,1,4",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=side,power=0,south=none,west=none]"
+          },
+          {
+            "position": "1,1,4",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=side,power=0,south=side,west=side]"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      }
+    ],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-9238",
+    "title": "Automated doors",
+    "status": "support_or_destroy_loss",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "unsupported_command_execution",
+        "evidence": [
+          [
+            "minecraft:command_block",
+            13
+          ],
+          [
+            "minecraft:chain_command_block",
+            17
+          ]
+        ],
+        "commands": [],
+        "certainty": "confirmed_missing_feature"
+      },
+      {
+        "cause": "support_loss_or_piston_destruction",
+        "evidence": [
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 147,
+            "previousState": "minecraft:redstone_wire[east=up,north=none,power=0,south=none,west=up]",
+            "state": "minecraft:air",
+            "x": 7,
+            "y": 0,
+            "z": 3
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 241,
+            "previousState": "minecraft:redstone_wire[east=up,north=none,power=0,south=none,west=up]",
+            "state": "minecraft:air",
+            "x": 7,
+            "y": 0,
+            "z": 3
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 90,
+            "previousState": "minecraft:redstone_wire[east=up,north=none,power=0,south=none,west=up]",
+            "state": "minecraft:air",
+            "x": 7,
+            "y": 0,
+            "z": 15
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 233,
+            "previousState": "minecraft:redstone_wire[east=up,north=none,power=0,south=none,west=up]",
+            "state": "minecraft:air",
+            "x": 7,
+            "y": 0,
+            "z": 15
+          }
+        ],
+        "certainty": "observed_not_all_are_engine_errors"
+      },
+      {
+        "cause": "persistent_state_difference",
+        "count": 18,
+        "evidence": [
+          {
+            "position": "7,0,3",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "8,1,1",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+          },
+          {
+            "position": "9,1,1",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=none,power=0,south=up,west=side]"
+          },
+          {
+            "position": "3,1,3",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=0,south=side,west=none]"
+          },
+          {
+            "position": "4,1,3",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+          },
+          {
+            "position": "5,1,3",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      },
+      {
+        "cause": "command_data_missing_in_downloaded_file",
+        "savedBlockEntityCount": 0,
+        "savedCommandEntityCount": 0,
+        "certainty": "confirmed_source_file_content",
+        "consequence": "Implementing the command executor alone cannot recover commands absent from this converted file."
+      }
+    ],
+    "specialBlocks": {
+      "minecraft:command_block": 13,
+      "minecraft:chain_command_block": 17
+    },
+    "entities": []
+  },
+  {
+    "id": "mcbuild-1395",
+    "title": "3x3 completely hidden piston door",
+    "status": "not_reversible",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "persistent_state_difference",
+        "count": 36,
+        "evidence": [
+          {
+            "position": "5,2,8",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=up,north=side,power=0,south=none,west=none]"
+          },
+          {
+            "position": "7,3,2",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+          },
+          {
+            "position": "8,3,2",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=none,power=0,south=side,west=side]"
+          },
+          {
+            "position": "8,3,3",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+          },
+          {
+            "position": "8,3,4",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+          },
+          {
+            "position": "8,3,5",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      }
+    ],
+    "specialBlocks": {
+      "minecraft:dropper": 1,
+      "minecraft:comparator": 1,
+      "minecraft:hopper": 1
+    },
+    "entities": []
+  },
+  {
+    "id": "mcbuild-9335",
+    "title": "Door 4x5 v2.0 (Decorated)",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-11845",
+    "title": "3 x 3 combo lock with door",
+    "status": "not_reversible",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "persistent_state_difference",
+        "count": 88,
+        "evidence": [
+          {
+            "position": "12,4,14",
+            "before": "minecraft:redstone_wall_torch[facing=east,lit=false]",
+            "after": "minecraft:redstone_wall_torch[facing=east,lit=true]"
+          },
+          {
+            "position": "11,5,14",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=15,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]"
+          },
+          {
+            "position": "12,6,14",
+            "before": "minecraft:repeater[delay=1,facing=east,locked=false,powered=true]",
+            "after": "minecraft:repeater[delay=1,facing=east,locked=false,powered=false]"
+          },
+          {
+            "position": "13,6,14",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=15,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+          },
+          {
+            "position": "14,6,14",
+            "before": "minecraft:redstone_wall_torch[facing=west,lit=true]",
+            "after": "minecraft:redstone_wall_torch[facing=west,lit=false]"
+          },
+          {
+            "position": "6,7,14",
+            "before": "minecraft:repeater[delay=1,facing=north,locked=false,powered=true]",
+            "after": "minecraft:repeater[delay=1,facing=north,locked=false,powered=false]"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      }
+    ],
+    "specialBlocks": {
+      "minecraft:note_block": 12
+    },
+    "entities": []
+  },
+  {
+    "id": "mcbuild-15276",
+    "title": "2x1 redstone door",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {
+      "minecraft:hopper": 1
+    },
+    "entities": []
+  },
+  {
+    "id": "mcbuild-9334",
+    "title": "Door 4x5 v2.0 (Redstone only)",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-16347",
+    "title": "3x3 Door",
+    "status": "not_reversible",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "persistent_state_difference",
+        "count": 19,
+        "evidence": [
+          {
+            "position": "0,2,0",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=9,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=up,north=none,power=9,south=side,west=none]"
+          },
+          {
+            "position": "0,2,2",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=15,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=15,south=side,west=none]"
+          },
+          {
+            "position": "0,2,3",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=14,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=14,south=side,west=none]"
+          },
+          {
+            "position": "0,2,4",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=13,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=13,south=side,west=none]"
+          },
+          {
+            "position": "0,2,5",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=12,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=side,power=12,south=none,west=none]"
+          },
+          {
+            "position": "1,3,0",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=10,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=up,north=none,power=10,south=none,west=side]"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      }
+    ],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-3891",
+    "title": "Automated Gate - Day/Night, Castle/Wall",
+    "status": "not_reversible",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "persistent_state_difference",
+        "count": 1,
+        "evidence": [
+          {
+            "position": "2,9,12",
+            "before": "minecraft:iron_door[facing=west,half=lower,hinge=right,open=false,powered=false]",
+            "after": "minecraft:iron_door[facing=east,half=lower,hinge=left,open=false,powered=false]"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      }
+    ],
+    "specialBlocks": {
+      "minecraft:sand": 152,
+      "minecraft:gravel": 28,
+      "minecraft:red_sand": 28,
+      "minecraft:hopper": 2,
+      "minecraft:comparator": 2,
+      "minecraft:dropper": 2
+    },
+    "entities": []
+  },
+  {
+    "id": "mcbuild-13056",
+    "title": "Piston Door 2x3",
+    "status": "not_reversible",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "persistent_state_difference",
+        "count": 17,
+        "evidence": [
+          {
+            "position": "2,1,5",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=up,power=0,south=side,west=none]"
+          },
+          {
+            "position": "2,1,6",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+          },
+          {
+            "position": "2,2,4",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+          },
+          {
+            "position": "1,4,3",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+          },
+          {
+            "position": "2,4,3",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=none,power=0,south=side,west=side]"
+          },
+          {
+            "position": "2,4,4",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      }
+    ],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-12940",
+    "title": "laser door",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-9371",
+    "title": "3by3 vault door",
+    "status": "not_reversible",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-657",
+    "title": "System redstone door (5 by 3 pistons)",
+    "status": "not_reversible",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "persistent_state_difference",
+        "count": 49,
+        "evidence": [
+          {
+            "position": "7,1,3",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=12,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=12,south=none,west=up]"
+          },
+          {
+            "position": "8,1,3",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=13,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=13,south=none,west=side]"
+          },
+          {
+            "position": "9,1,3",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=14,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=14,south=none,west=side]"
+          },
+          {
+            "position": "10,1,3",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=15,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=15,south=none,west=side]"
+          },
+          {
+            "position": "12,1,3",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=7,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=7,south=none,west=side]"
+          },
+          {
+            "position": "13,1,3",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=8,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=8,south=none,west=side]"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      }
+    ],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-13957",
+    "title": "Automatic Doors revisited for MC1.14.4",
+    "status": "unsupported_behavior",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "unsupported_command_execution",
+        "evidence": [
+          [
+            "minecraft:command_block",
+            13
+          ],
+          [
+            "minecraft:chain_command_block",
+            17
+          ]
+        ],
+        "commands": [],
+        "certainty": "confirmed_missing_feature"
+      },
+      {
+        "cause": "persistent_state_difference",
+        "count": 4,
+        "evidence": [
+          {
+            "position": "5,1,2",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=up,north=none,power=0,south=none,west=up]"
+          },
+          {
+            "position": "4,2,2",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=side]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+          },
+          {
+            "position": "6,2,2",
+            "before": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+          },
+          {
+            "position": "1,2,4",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=side,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      },
+      {
+        "cause": "command_data_missing_in_downloaded_file",
+        "savedBlockEntityCount": 0,
+        "savedCommandEntityCount": 0,
+        "certainty": "confirmed_source_file_content",
+        "consequence": "Implementing the command executor alone cannot recover commands absent from this converted file."
+      }
+    ],
+    "specialBlocks": {
+      "minecraft:command_block": 13,
+      "minecraft:chain_command_block": 17
+    },
+    "entities": []
+  },
+  {
+    "id": "mcbuild-9370",
+    "title": "3by3 spiral piston door",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-17355",
+    "title": "3x3piston door",
+    "status": "support_or_destroy_loss",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "support_loss_or_piston_destruction",
+        "evidence": [
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 52,
+            "previousState": "minecraft:redstone_wire[east=up,north=none,power=0,south=side,west=none]",
+            "state": "minecraft:air",
+            "x": 6,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 77,
+            "previousState": "minecraft:redstone_wire[east=none,north=side,power=0,south=none,west=side]",
+            "state": "minecraft:air",
+            "x": 6,
+            "y": 0,
+            "z": 2
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 102,
+            "previousState": "minecraft:redstone_wire[east=side,north=none,power=15,south=side,west=side]",
+            "state": "minecraft:air",
+            "x": 6,
+            "y": 0,
+            "z": 4
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 122,
+            "previousState": "minecraft:repeater[delay=4,facing=north,locked=true,powered=false]",
+            "state": "minecraft:air",
+            "x": 5,
+            "y": 0,
+            "z": 5
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 130,
+            "previousState": "minecraft:repeater[delay=1,facing=west,locked=false,powered=true]",
+            "state": "minecraft:air",
+            "x": 4,
+            "y": 0,
+            "z": 5
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 133,
+            "previousState": "minecraft:repeater[delay=4,facing=south,locked=false,powered=true]",
+            "state": "minecraft:air",
+            "x": 6,
+            "y": 0,
+            "z": 5
+          }
+        ],
+        "certainty": "observed_not_all_are_engine_errors"
+      },
+      {
+        "cause": "persistent_state_difference",
+        "count": 48,
+        "evidence": [
+          {
+            "position": "6,0,0",
+            "before": "minecraft:redstone_wire[east=up,north=none,power=0,south=side,west=none]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "6,0,1",
+            "before": "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "2,0,2",
+            "before": "minecraft:redstone_wire[east=side,north=none,power=0,south=side,west=none]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "3,0,2",
+            "before": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "4,0,2",
+            "before": "minecraft:repeater[delay=1,facing=east,locked=false,powered=false]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "5,0,2",
+            "before": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+            "after": "minecraft:air"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      }
+    ],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-1669",
+    "title": "Door 4x4 + 2x2",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-10642",
+    "title": "Staircase Vault",
+    "status": "no_input",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "no_saved_supported_input",
+        "certainty": "confirmed_file_observation"
+      },
+      {
+        "cause": "external_input_unconfirmed",
+        "certainty": "needs_source_instructions"
+      }
+    ],
+    "specialBlocks": {
+      "minecraft:hopper": 1,
+      "minecraft:comparator": 1
+    },
+    "entities": []
+  },
+  {
+    "id": "mcbuild-8073",
+    "title": "4x4 seamless glass door",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {
+      "minecraft:sand": 16
+    },
+    "entities": []
+  },
+  {
+    "id": "mcbuild-4222",
+    "title": "3x3 Redstone Door",
+    "status": "not_reversible",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "persistent_state_difference",
+        "count": 10,
+        "evidence": [
+          {
+            "position": "5,1,0",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=none,power=0,south=side,west=side]"
+          },
+          {
+            "position": "3,1,1",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=15,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=none,power=15,south=side,west=side]"
+          },
+          {
+            "position": "5,1,1",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+          },
+          {
+            "position": "5,1,2",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+          },
+          {
+            "position": "5,1,3",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+          },
+          {
+            "position": "5,1,4",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=0,south=none,west=side]"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      }
+    ],
+    "specialBlocks": {
+      "minecraft:gravel": 1
+    },
+    "entities": []
+  },
+  {
+    "id": "mcbuild-1571",
+    "title": "Double 2 Ground Piston Door",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-8989",
+    "title": "secret door",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-9372",
+    "title": "2by2 flush trapdoor",
+    "status": "support_or_destroy_loss",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "support_loss_or_piston_destruction",
+        "evidence": [
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 56,
+            "previousState": "minecraft:redstone_wire[east=none,north=none,power=15,south=none,west=none]",
+            "state": "minecraft:air",
+            "x": 2,
+            "y": 1,
+            "z": 7
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 59,
+            "previousState": "minecraft:repeater[delay=1,facing=east,locked=false,powered=true]",
+            "state": "minecraft:air",
+            "x": 3,
+            "y": 0,
+            "z": 7
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 85,
+            "previousState": "minecraft:redstone_wire[east=none,north=none,power=8,south=none,west=none]",
+            "state": "minecraft:air",
+            "x": 8,
+            "y": 0,
+            "z": 5
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 103,
+            "previousState": "minecraft:redstone_wire[east=none,north=none,power=6,south=none,west=none]",
+            "state": "minecraft:air",
+            "x": 8,
+            "y": 0,
+            "z": 3
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 146,
+            "previousState": "minecraft:redstone_wire[east=none,north=none,power=7,south=none,west=none]",
+            "state": "minecraft:air",
+            "x": 8,
+            "y": 0,
+            "z": 4
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 171,
+            "previousState": "minecraft:redstone_wire[east=none,north=none,power=9,south=none,west=none]",
+            "state": "minecraft:air",
+            "x": 8,
+            "y": 0,
+            "z": 6
+          }
+        ],
+        "certainty": "observed_not_all_are_engine_errors"
+      },
+      {
+        "cause": "persistent_state_difference",
+        "count": 25,
+        "evidence": [
+          {
+            "position": "8,0,3",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=6,south=none,west=none]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "8,0,4",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=7,south=none,west=none]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "2,0,5",
+            "before": "minecraft:sticky_piston[extended=true,facing=east]",
+            "after": "minecraft:sticky_piston[extended=false,facing=east]"
+          },
+          {
+            "position": "3,0,5",
+            "before": "minecraft:piston_head[facing=east,short=false,type=sticky]",
+            "after": "minecraft:sticky_piston[extended=false,facing=up]"
+          },
+          {
+            "position": "4,0,5",
+            "before": "minecraft:sticky_piston[extended=true,facing=up]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "5,0,5",
+            "before": "minecraft:sticky_piston[extended=true,facing=up]",
+            "after": "minecraft:air"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      }
+    ],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-8642",
+    "title": "8x5 Piston Gate",
+    "status": "not_reversible",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "persistent_state_difference",
+        "count": 155,
+        "evidence": [
+          {
+            "position": "5,1,0",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+          },
+          {
+            "position": "5,1,1",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+          },
+          {
+            "position": "5,1,2",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+          },
+          {
+            "position": "0,1,3",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=0,south=side,west=none]"
+          },
+          {
+            "position": "2,1,3",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=up,north=none,power=0,south=none,west=side]"
+          },
+          {
+            "position": "5,1,3",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+          }
+        ],
+        "auxiliaryExact": false,
+        "certainty": "cause_not_proven"
+      }
+    ],
+    "specialBlocks": {
+      "minecraft:sand": 32
+    },
+    "entities": []
+  },
+  {
+    "id": "mcbuild-1671",
+    "title": "Secret Door 2x2",
+    "status": "no_input",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "no_saved_supported_input",
+        "certainty": "confirmed_file_observation"
+      },
+      {
+        "cause": "external_input_unconfirmed",
+        "certainty": "needs_source_instructions"
+      }
+    ],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-630",
+    "title": "Secret Base entrance",
+    "status": "not_reversible",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "fluid_propagation_not_implemented",
+        "evidence": [
+          [
+            "minecraft:water",
+            65
+          ]
+        ],
+        "certainty": "feature_gap_dependency_not_proven"
+      },
+      {
+        "cause": "persistent_state_difference",
+        "count": 76,
+        "evidence": [
+          {
+            "position": "13,1,28",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+          },
+          {
+            "position": "13,1,29",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=side,power=0,south=none,west=none]"
+          },
+          {
+            "position": "14,1,29",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+          },
+          {
+            "position": "15,1,29",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+          },
+          {
+            "position": "13,4,24",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=0,south=side,west=none]"
+          },
+          {
+            "position": "13,4,25",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=side,power=0,south=none,west=none]"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      }
+    ],
+    "specialBlocks": {
+      "minecraft:water": 65
+    },
+    "entities": []
+  },
+  {
+    "id": "mcbuild-4597",
+    "title": "Concealing 2x2 Door",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-3058",
+    "title": "commandblock based redstone door (5 by 3 pistons)",
+    "status": "unsupported_behavior",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "unsupported_command_execution",
+        "evidence": [
+          [
+            "minecraft:command_block",
+            8
+          ]
+        ],
+        "commands": [],
+        "certainty": "confirmed_missing_feature"
+      },
+      {
+        "cause": "persistent_state_difference",
+        "count": 20,
+        "evidence": [
+          {
+            "position": "2,1,2",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=11,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=11,south=side,west=none]"
+          },
+          {
+            "position": "6,1,2",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=11,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=11,south=side,west=none]"
+          },
+          {
+            "position": "2,1,3",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=12,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=12,south=side,west=side]"
+          },
+          {
+            "position": "6,1,3",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=12,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=side,power=12,south=side,west=none]"
+          },
+          {
+            "position": "2,1,4",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=13,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=13,south=side,west=none]"
+          },
+          {
+            "position": "6,1,4",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=13,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=13,south=side,west=none]"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      },
+      {
+        "cause": "command_data_missing_in_downloaded_file",
+        "savedBlockEntityCount": 0,
+        "savedCommandEntityCount": 0,
+        "certainty": "confirmed_source_file_content",
+        "consequence": "Implementing the command executor alone cannot recover commands absent from this converted file."
+      }
+    ],
+    "specialBlocks": {
+      "minecraft:command_block": 8
+    },
+    "entities": []
+  },
+  {
+    "id": "mcbuild-3820",
+    "title": "Automatic Door",
+    "status": "not_reversible",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "persistent_state_difference",
+        "count": 14,
+        "evidence": [
+          {
+            "position": "4,1,0",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=0,south=side,west=none]"
+          },
+          {
+            "position": "5,1,0",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=none,power=0,south=side,west=side]"
+          },
+          {
+            "position": "3,1,1",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=up]"
+          },
+          {
+            "position": "4,1,1",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=side,power=0,south=side,west=side]"
+          },
+          {
+            "position": "5,1,1",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=side,power=0,south=side,west=side]"
+          },
+          {
+            "position": "6,1,1",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=up,north=none,power=0,south=none,west=side]"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      }
+    ],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-9065",
+    "title": "Piston Door",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {
+      "minecraft:furnace": 1
+    },
+    "entities": []
+  },
+  {
+    "id": "mcbuild-308",
+    "title": "simple piston door",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-1596",
+    "title": "Automatic Piston Gate",
+    "status": "not_reversible",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "persistent_state_difference",
+        "count": 38,
+        "evidence": [
+          {
+            "position": "0,1,0",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=0,south=side,west=none]"
+          },
+          {
+            "position": "1,1,0",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+          },
+          {
+            "position": "2,1,0",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+          },
+          {
+            "position": "3,1,0",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+          },
+          {
+            "position": "4,1,0",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+          },
+          {
+            "position": "5,1,0",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      }
+    ],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-2892",
+    "title": "Stargate Ring Transporter",
+    "status": "unsupported_behavior",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "unsupported_command_execution",
+        "evidence": [
+          [
+            "minecraft:command_block",
+            1
+          ]
+        ],
+        "commands": [],
+        "certainty": "confirmed_missing_feature"
+      },
+      {
+        "cause": "persistent_state_difference",
+        "count": 210,
+        "evidence": [
+          {
+            "position": "4,1,0",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=up,north=none,power=0,south=side,west=none]"
+          },
+          {
+            "position": "4,1,1",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+          },
+          {
+            "position": "4,1,4",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+          },
+          {
+            "position": "4,1,8",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+          },
+          {
+            "position": "4,1,9",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+          },
+          {
+            "position": "4,1,10",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      },
+      {
+        "cause": "command_data_missing_in_downloaded_file",
+        "savedBlockEntityCount": 0,
+        "savedCommandEntityCount": 0,
+        "certainty": "confirmed_source_file_content",
+        "consequence": "Implementing the command executor alone cannot recover commands absent from this converted file."
+      }
+    ],
+    "specialBlocks": {
+      "minecraft:gravel": 64,
+      "minecraft:command_block": 1,
+      "minecraft:note_block": 5
+    },
+    "entities": []
+  },
+  {
+    "id": "mcbuild-3012",
+    "title": "Redstone torch key 4 door system",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-1062",
+    "title": "completely hidden redstone door",
+    "status": "support_or_destroy_loss",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "support_loss_or_piston_destruction",
+        "evidence": [
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 6,
+            "previousState": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "state": "minecraft:air",
+            "x": 5,
+            "y": 0,
+            "z": 4
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 32,
+            "previousState": "minecraft:repeater[delay=3,facing=east,locked=false,powered=false]",
+            "state": "minecraft:air",
+            "x": 3,
+            "y": 0,
+            "z": 4
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 35,
+            "previousState": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "state": "minecraft:air",
+            "x": 1,
+            "y": 0,
+            "z": 4
+          }
+        ],
+        "certainty": "observed_not_all_are_engine_errors"
+      },
+      {
+        "cause": "persistent_state_difference",
+        "count": 4,
+        "evidence": [
+          {
+            "position": "1,0,4",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "3,0,4",
+            "before": "minecraft:repeater[delay=3,facing=east,locked=false,powered=false]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "5,0,4",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "7,1,4",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=0,south=none,west=side]"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      }
+    ],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-4786",
+    "title": "triple piston door for hidden room",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {
+      "minecraft:chest": 2
+    },
+    "entities": []
+  },
+  {
+    "id": "mcbuild-1017",
+    "title": "redstone hidden double doors",
+    "status": "support_or_destroy_loss",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "support_loss_or_piston_destruction",
+        "evidence": [
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 333,
+            "previousState": "minecraft:redstone_wire[east=side,north=side,power=11,south=none,west=up]",
+            "state": "minecraft:air",
+            "x": 9,
+            "y": 0,
+            "z": 14
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 351,
+            "previousState": "minecraft:redstone_wire[east=none,north=side,power=9,south=side,west=none]",
+            "state": "minecraft:air",
+            "x": 9,
+            "y": 0,
+            "z": 12
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 385,
+            "previousState": "minecraft:redstone_wire[east=none,north=none,power=13,south=none,west=none]",
+            "state": "minecraft:air",
+            "x": 11,
+            "y": 0,
+            "z": 12
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 403,
+            "previousState": "minecraft:redstone_wire[east=none,north=none,power=11,south=none,west=none]",
+            "state": "minecraft:air",
+            "x": 11,
+            "y": 0,
+            "z": 10
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 421,
+            "previousState": "minecraft:redstone_wire[east=none,north=none,power=9,south=none,west=none]",
+            "state": "minecraft:air",
+            "x": 11,
+            "y": 0,
+            "z": 8
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 439,
+            "previousState": "minecraft:redstone_wire[east=none,north=none,power=7,south=none,west=none]",
+            "state": "minecraft:air",
+            "x": 11,
+            "y": 0,
+            "z": 6
+          }
+        ],
+        "certainty": "observed_not_all_are_engine_errors"
+      },
+      {
+        "cause": "persistent_state_difference",
+        "count": 75,
+        "evidence": [
+          {
+            "position": "7,0,3",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=13,south=none,west=none]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "8,0,3",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=14,south=none,west=none]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "9,0,3",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=15,south=none,west=none]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "10,0,3",
+            "before": "minecraft:repeater[delay=1,facing=east,locked=false,powered=true]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "11,0,3",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=4,south=none,west=none]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "11,0,4",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=5,south=none,west=none]",
+            "after": "minecraft:air"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      }
+    ],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-687",
+    "title": "Simple Piston Door",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-13116",
+    "title": "Smallest Hipster Door",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {
+      "minecraft:dropper": 2
+    },
+    "entities": []
+  },
+  {
+    "id": "mcbuild-1401",
+    "title": "Door 2X2 futurist",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-1298",
+    "title": "Futuristic Redstone Gate",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {
+      "minecraft:gravel": 59
+    },
+    "entities": []
+  },
+  {
+    "id": "mcbuild-6355",
+    "title": "Redstone Hidden Door",
+    "status": "support_or_destroy_loss",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "support_loss_or_piston_destruction",
+        "evidence": [
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 8,
+            "previousState": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "state": "minecraft:air",
+            "x": 2,
+            "y": 0,
+            "z": 7
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 26,
+            "previousState": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "state": "minecraft:air",
+            "x": 2,
+            "y": 0,
+            "z": 5
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 44,
+            "previousState": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "state": "minecraft:air",
+            "x": 2,
+            "y": 0,
+            "z": 3
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 59,
+            "previousState": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "state": "minecraft:air",
+            "x": 3,
+            "y": 0,
+            "z": 2
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 80,
+            "previousState": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "state": "minecraft:air",
+            "x": 4,
+            "y": 0,
+            "z": 3
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 95,
+            "previousState": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "state": "minecraft:air",
+            "x": 5,
+            "y": 0,
+            "z": 2
+          }
+        ],
+        "certainty": "observed_not_all_are_engine_errors"
+      },
+      {
+        "cause": "persistent_state_difference",
+        "count": 34,
+        "evidence": [
+          {
+            "position": "2,0,2",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "3,0,2",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "4,0,2",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "5,0,2",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "6,0,2",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "2,0,3",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:air"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      }
+    ],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-5683",
+    "title": "3H Gate Redstone Mockup (h-2.1x)",
+    "status": "not_reversible",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "persistent_state_difference",
+        "count": 96,
+        "evidence": [
+          {
+            "position": "4,1,9",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+          },
+          {
+            "position": "6,2,2",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=none,power=0,south=side,west=side]"
+          },
+          {
+            "position": "2,2,3",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=12,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=side,power=12,south=none,west=none]"
+          },
+          {
+            "position": "3,2,3",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=13,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=13,south=side,west=side]"
+          },
+          {
+            "position": "6,2,3",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=side]"
+          },
+          {
+            "position": "3,2,4",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=14,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=14,south=side,west=none]"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      }
+    ],
+    "specialBlocks": {
+      "minecraft:gravel": 18
+    },
+    "entities": []
+  },
+  {
+    "id": "mcbuild-1404",
+    "title": "hidden door",
+    "status": "support_or_destroy_loss",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "fluid_propagation_not_implemented",
+        "evidence": [
+          [
+            "minecraft:lava",
+            1
+          ]
+        ],
+        "certainty": "feature_gap_dependency_not_proven"
+      },
+      {
+        "cause": "support_loss_or_piston_destruction",
+        "evidence": [
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 73,
+            "previousState": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "state": "minecraft:air",
+            "x": 4,
+            "y": 0,
+            "z": 5
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 106,
+            "previousState": "minecraft:repeater[delay=1,facing=west,locked=false,powered=false]",
+            "state": "minecraft:air",
+            "x": 6,
+            "y": 0,
+            "z": 5
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 114,
+            "previousState": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "state": "minecraft:air",
+            "x": 5,
+            "y": 0,
+            "z": 5
+          }
+        ],
+        "certainty": "observed_not_all_are_engine_errors"
+      },
+      {
+        "cause": "persistent_state_difference",
+        "count": 3,
+        "evidence": [
+          {
+            "position": "4,0,5",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "5,0,5",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "6,0,5",
+            "before": "minecraft:repeater[delay=1,facing=west,locked=false,powered=false]",
+            "after": "minecraft:air"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      }
+    ],
+    "specialBlocks": {
+      "minecraft:lava": 1
+    },
+    "entities": []
+  },
+  {
+    "id": "mcbuild-2762",
+    "title": "Redstone Door",
+    "status": "no_input",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "no_saved_supported_input",
+        "certainty": "confirmed_file_observation"
+      },
+      {
+        "cause": "external_input_unconfirmed",
+        "certainty": "needs_source_instructions"
+      }
+    ],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-13055",
+    "title": "Barn Door",
+    "status": "not_reversible",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "persistent_state_difference",
+        "count": 34,
+        "evidence": [
+          {
+            "position": "3,1,0",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+          },
+          {
+            "position": "4,1,0",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=none,power=0,south=side,west=side]"
+          },
+          {
+            "position": "4,1,1",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+          },
+          {
+            "position": "0,1,2",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=0,south=side,west=none]"
+          },
+          {
+            "position": "1,1,2",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+          },
+          {
+            "position": "4,1,2",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      }
+    ],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-7864",
+    "title": "2x2 seamless flush piston door [updated in description]",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-1779",
+    "title": "Horse Door",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-1305",
+    "title": "UndercoverDoor",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-658",
+    "title": "Skin System redstone door (5 by 3 pistons)",
+    "status": "not_reversible",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {
+      "minecraft:dispenser": 4,
+      "minecraft:trapped_chest": 1,
+      "minecraft:chest": 6,
+      "minecraft:gravel": 3,
+      "minecraft:water_cauldron": 2
+    },
+    "entities": []
+  },
+  {
+    "id": "mcbuild-1827",
+    "title": "Lava door",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "fluid_propagation_not_implemented",
+        "evidence": [
+          [
+            "minecraft:lava",
+            2
+          ]
+        ],
+        "certainty": "feature_gap_dependency_not_proven"
+      }
+    ],
+    "specialBlocks": {
+      "minecraft:lava": 2
+    },
+    "entities": []
+  },
+  {
+    "id": "mcbuild-10016",
+    "title": "Iron Piston Doors",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-3120",
+    "title": "Button 4 Door System Revamped",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-8674",
+    "title": "(not the real) JEB Door",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-3121",
+    "title": "Redstone torch key 4 door system revamped",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-8990",
+    "title": "Emergency door",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {
+      "minecraft:comparator": 2
+    },
+    "entities": []
+  },
+  {
+    "id": "mcbuild-3809",
+    "title": "Slide Door",
+    "status": "not_reversible",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "persistent_state_difference",
+        "count": 24,
+        "evidence": [
+          {
+            "position": "0,1,1",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=up,north=none,power=0,south=side,west=none]"
+          },
+          {
+            "position": "2,1,1",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=none,power=0,south=side,west=up]"
+          },
+          {
+            "position": "0,1,2",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+          },
+          {
+            "position": "2,1,2",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+          },
+          {
+            "position": "0,1,3",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+          },
+          {
+            "position": "2,1,3",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      }
+    ],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-9389",
+    "title": "1 Wide Super Small 2x2 Spiral Door",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "mcbuild-1244",
+    "title": "2W 3H Piston Gravel Door",
+    "status": "not_reversible",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {
+      "minecraft:gravel": 31,
+      "minecraft:sand": 85
+    },
+    "entities": []
+  },
+  {
+    "id": "mcbuild-5540",
+    "title": "Bank Vault 2",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "persistent_state_difference",
+        "count": 10,
+        "evidence": [
+          {
+            "position": "5,4,13",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=up]"
+          },
+          {
+            "position": "4,5,13",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+          },
+          {
+            "position": "3,5,14",
+            "before": "minecraft:redstone_torch[lit=false]",
+            "after": "minecraft:redstone_torch[lit=true]"
+          },
+          {
+            "position": "6,5,14",
+            "before": "minecraft:dropper[facing=west,triggered=true]",
+            "after": "minecraft:dropper[facing=west,triggered=false]"
+          },
+          {
+            "position": "4,6,14",
+            "before": "minecraft:redstone_wall_torch[facing=east,lit=true]",
+            "after": "minecraft:redstone_wall_torch[facing=east,lit=false]"
+          },
+          {
+            "position": "5,6,14",
+            "before": "minecraft:repeater[delay=1,facing=west,locked=false,powered=true]",
+            "after": "minecraft:repeater[delay=1,facing=west,locked=false,powered=false]"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      }
+    ],
+    "specialBlocks": {
+      "minecraft:comparator": 2,
+      "minecraft:dropper": 3,
+      "minecraft:chest": 1,
+      "minecraft:hopper": 3
+    },
+    "entities": []
+  },
+  {
+    "id": "mcbuild-5539",
+    "title": "Bank Vault 1",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {
+      "minecraft:chest": 1,
+      "minecraft:dropper": 3,
+      "minecraft:comparator": 2,
+      "minecraft:hopper": 3
+    },
+    "entities": []
+  },
+  {
+    "id": "mcbuild-5167",
+    "title": "Grinning Devil Gate",
+    "status": "not_reversible",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "persistent_state_difference",
+        "count": 3,
+        "evidence": [
+          {
+            "position": "1,1,12",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=side,power=0,south=none,west=none]"
+          },
+          {
+            "position": "3,3,9",
+            "before": "minecraft:quartz_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]",
+            "after": "minecraft:quartz_stairs[facing=north,half=bottom,shape=inner_right,waterlogged=false]"
+          },
+          {
+            "position": "3,3,11",
+            "before": "minecraft:quartz_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]",
+            "after": "minecraft:quartz_stairs[facing=south,half=bottom,shape=inner_left,waterlogged=false]"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      }
+    ],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "phantom-hidden-door-0k14jqdv",
+    "title": "Hidden door",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {
+      "minecraft:comparator": 4
+    },
+    "entities": []
+  },
+  {
+    "id": "phantom-double-7x8-reds-bo932jgi",
+    "title": "Double 7x8 Redstone Door",
+    "status": "not_reversible",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "persistent_state_difference",
+        "count": 644,
+        "evidence": [
+          {
+            "position": "19,6,2",
+            "before": "minecraft:observer[facing=west,powered=false]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "27,6,2",
+            "before": "minecraft:observer[facing=east,powered=false]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "19,6,3",
+            "before": "minecraft:observer[facing=west,powered=false]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "27,6,3",
+            "before": "minecraft:observer[facing=east,powered=false]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "19,6,4",
+            "before": "minecraft:observer[facing=west,powered=false]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "27,6,4",
+            "before": "minecraft:observer[facing=east,powered=false]",
+            "after": "minecraft:air"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      }
+    ],
+    "specialBlocks": {
+      "minecraft:dropper": 30,
+      "minecraft:barrel": 109
+    },
+    "entities": []
+  },
+  {
+    "id": "phantom-puerta-automtic-p4bbqbvh",
+    "title": "2x2 Automatic Door",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "phantom-puerta-4x4-muy-478k0jzd",
+    "title": "4x4 Very Compact Door",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {
+      "minecraft:structure_block": 1,
+      "minecraft:furnace": 2
+    },
+    "entities": []
+  },
+  {
+    "id": "phantom-portal-con-puer-nj75sgrc",
+    "title": "Redstone Door Portal: Viking Model",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "fluid_propagation_not_implemented",
+        "evidence": [
+          [
+            "minecraft:water",
+            40
+          ]
+        ],
+        "certainty": "feature_gap_dependency_not_proven"
+      }
+    ],
+    "specialBlocks": {
+      "minecraft:comparator": 23,
+      "minecraft:calibrated_sculk_sensor": 1,
+      "minecraft:waxed_copper_bulb": 21,
+      "minecraft:barrel": 73,
+      "minecraft:water": 40,
+      "minecraft:soul_sand": 2,
+      "minecraft:tripwire_hook": 1
+    },
+    "entities": []
+  },
+  {
+    "id": "phantom-la-puerta-3x3-m-2mxtun5j",
+    "title": "The Most Compact 3x3 Door",
+    "status": "no_input",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "no_saved_supported_input",
+        "certainty": "confirmed_file_observation"
+      },
+      {
+        "cause": "external_input_unconfirmed",
+        "certainty": "needs_source_instructions"
+      }
+    ],
+    "specialBlocks": {
+      "minecraft:structure_block": 1,
+      "minecraft:dropper": 1,
+      "minecraft:comparator": 1
+    },
+    "entities": []
+  },
+  {
+    "id": "phantom-puerta-de-8x4-v-3luxsj7d",
+    "title": "8x4 Door V2",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {
+      "minecraft:structure_block": 1,
+      "minecraft:note_block": 20
+    },
+    "entities": []
+  },
+  {
+    "id": "phantom-puerta-de-8x4-x7qwfloo",
+    "title": "8x4 Piston Door",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {
+      "minecraft:structure_block": 1,
+      "minecraft:note_block": 8
+    },
+    "entities": []
+  },
+  {
+    "id": "phantom-2x1-puerta-secr-3nkmh06a",
+    "title": "2x1 Hidden Door in Stairs COMPACT",
+    "status": "note50_pass",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "external_input_unconfirmed",
+        "certainty": "needs_source_instructions"
+      }
+    ],
+    "specialBlocks": {
+      "minecraft:note_block": 1
+    },
+    "entities": []
+  },
+  {
+    "id": "phantom-puerta-3x3-hech-awdbwhny",
+    "title": "3x3 Door made by Rubik",
+    "status": "note50_pass",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "external_input_unconfirmed",
+        "certainty": "needs_source_instructions"
+      },
+      {
+        "cause": "persistent_state_difference",
+        "count": 1,
+        "evidence": [
+          {
+            "position": "8,6,0",
+            "before": "minecraft:note_block[instrument=basedrum,note=7,powered=false]",
+            "after": "minecraft:note_block[instrument=basedrum,note=9,powered=false]"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      }
+    ],
+    "specialBlocks": {
+      "minecraft:note_block": 3
+    },
+    "entities": []
+  },
+  {
+    "id": "phantom-puerta-3x3-reds-4nmg61ty",
+    "title": "3x3 Redstone Door",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {
+      "minecraft:dropper": 3
+    },
+    "entities": []
+  },
+  {
+    "id": "phantom-puerta-automtic-ygt74756",
+    "title": "3x4 PISTON DOOR",
+    "status": "note50_pass",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "external_input_unconfirmed",
+        "certainty": "needs_source_instructions"
+      }
+    ],
+    "specialBlocks": {
+      "minecraft:hopper": 4,
+      "minecraft:note_block": 2
+    },
+    "entities": []
+  },
+  {
+    "id": "phantom-puerta-3x3-dobl-r7kwkbxh",
+    "title": "3x3 Double Opening Door",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {
+      "minecraft:dropper": 2,
+      "minecraft:comparator": 1,
+      "minecraft:waxed_copper_bulb": 1
+    },
+    "entities": []
+  },
+  {
+    "id": "phantom-puerta-voladora-vjk8itz4",
+    "title": "Flying Machines Gate",
+    "status": "support_or_destroy_loss",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "support_loss_or_piston_destruction",
+        "evidence": [
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 48,
+            "previousState": "minecraft:redstone_wire[east=none,north=up,power=0,south=side,west=none]",
+            "state": "minecraft:air",
+            "x": 6,
+            "y": 0,
+            "z": 13
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 360,
+            "previousState": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+            "state": "minecraft:air",
+            "x": 11,
+            "y": 0,
+            "z": 14
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 381,
+            "previousState": "minecraft:redstone_wire[east=side,north=side,power=0,south=none,west=none]",
+            "state": "minecraft:air",
+            "x": 12,
+            "y": 0,
+            "z": 15
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 420,
+            "previousState": "minecraft:redstone_wire[east=up,north=none,power=0,south=none,west=side]",
+            "state": "minecraft:air",
+            "x": 13,
+            "y": 0,
+            "z": 15
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 435,
+            "previousState": "minecraft:redstone_wire[east=none,north=none,power=0,south=side,west=side]",
+            "state": "minecraft:air",
+            "x": 12,
+            "y": 0,
+            "z": 14
+          }
+        ],
+        "certainty": "observed_not_all_are_engine_errors"
+      },
+      {
+        "cause": "persistent_state_difference",
+        "count": 2,
+        "evidence": [
+          {
+            "position": "6,0,13",
+            "before": "minecraft:redstone_wire[east=none,north=up,power=0,south=side,west=none]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "6,1,12",
+            "before": "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=side,power=0,south=side,west=side]"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      }
+    ],
+    "specialBlocks": {
+      "minecraft:waxed_exposed_copper_bulb": 2
+    },
+    "entities": []
+  },
+  {
+    "id": "existing-mines4x5",
+    "title": "4×5 活塞门",
+    "status": "support_or_destroy_loss",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "support_loss_or_piston_destruction",
+        "evidence": [
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 22,
+            "previousState": "minecraft:comparator[facing=east,mode=compare,powered=true]",
+            "state": "minecraft:air",
+            "x": 7,
+            "y": 0,
+            "z": 1
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 24,
+            "previousState": "minecraft:redstone_wire[east=side,north=none,power=15,south=none,west=side]",
+            "state": "minecraft:air",
+            "x": 6,
+            "y": 0,
+            "z": 1
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 50,
+            "previousState": "minecraft:redstone_wire[east=side,north=none,power=13,south=none,west=side]",
+            "state": "minecraft:air",
+            "x": 4,
+            "y": 0,
+            "z": 1
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 76,
+            "previousState": "minecraft:redstone_wire[east=side,north=none,power=11,south=none,west=side]",
+            "state": "minecraft:air",
+            "x": 2,
+            "y": 0,
+            "z": 1
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 96,
+            "previousState": "minecraft:redstone_wire[east=none,north=side,power=9,south=side,west=none]",
+            "state": "minecraft:air",
+            "x": 1,
+            "y": 0,
+            "z": 2
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 121,
+            "previousState": "minecraft:repeater[delay=1,facing=north,locked=false,powered=true]",
+            "state": "minecraft:air",
+            "x": 1,
+            "y": 0,
+            "z": 4
+          }
+        ],
+        "certainty": "observed_not_all_are_engine_errors"
+      },
+      {
+        "cause": "persistent_state_difference",
+        "count": 162,
+        "evidence": [
+          {
+            "position": "1,0,1",
+            "before": "minecraft:redstone_wire[east=side,north=none,power=10,south=side,west=none]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "2,0,1",
+            "before": "minecraft:redstone_wire[east=side,north=none,power=11,south=none,west=side]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "3,0,1",
+            "before": "minecraft:redstone_wire[east=side,north=none,power=12,south=none,west=side]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "4,0,1",
+            "before": "minecraft:redstone_wire[east=side,north=none,power=13,south=none,west=side]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "5,0,1",
+            "before": "minecraft:redstone_wire[east=side,north=none,power=14,south=none,west=side]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "6,0,1",
+            "before": "minecraft:redstone_wire[east=side,north=none,power=15,south=none,west=side]",
+            "after": "minecraft:air"
+          }
+        ],
+        "auxiliaryExact": false,
+        "certainty": "cause_not_proven"
+      }
+    ],
+    "specialBlocks": {
+      "minecraft:comparator": 2,
+      "minecraft:waxed_copper_bulb": 1
+    },
+    "entities": []
+  },
+  {
+    "id": "existing-redcill6",
+    "title": "redcill 紧凑活塞门",
+    "status": "support_or_destroy_loss",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "support_loss_or_piston_destruction",
+        "evidence": [
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 212,
+            "previousState": "minecraft:redstone_wire[east=none,north=up,power=0,south=side,west=none]",
+            "state": "minecraft:air",
+            "x": 10,
+            "y": 0,
+            "z": 26
+          }
+        ],
+        "certainty": "observed_not_all_are_engine_errors"
+      },
+      {
+        "cause": "persistent_state_difference",
+        "count": 2,
+        "evidence": [
+          {
+            "position": "10,0,26",
+            "before": "minecraft:redstone_wire[east=none,north=up,power=0,south=side,west=none]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "10,1,25",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=side,west=up]",
+            "after": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=up]"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      }
+    ],
+    "specialBlocks": {
+      "minecraft:hopper": 10,
+      "minecraft:comparator": 9,
+      "minecraft:red_shulker_box": 3,
+      "minecraft:cauldron": 1
+    },
+    "entities": []
+  },
+  {
+    "id": "existing-minimtrap5",
+    "title": "5×5 无痕活板门",
+    "status": "note50_pass",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "external_input_unconfirmed",
+        "certainty": "needs_source_instructions"
+      },
+      {
+        "cause": "persistent_state_difference",
+        "count": 1,
+        "evidence": [
+          {
+            "position": "4,1,18",
+            "before": "minecraft:note_block[instrument=bass,note=0,powered=false]",
+            "after": "minecraft:note_block[instrument=bass,note=2,powered=false]"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      }
+    ],
+    "specialBlocks": {
+      "minecraft:barrel": 13,
+      "minecraft:note_block": 4
+    },
+    "entities": []
+  },
+  {
+    "id": "existing-secretentrance",
+    "title": "秘密入口",
+    "status": "input_unconfirmed",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "external_input_unconfirmed",
+        "certainty": "needs_source_instructions"
+      },
+      {
+        "cause": "persistent_state_difference",
+        "count": 1,
+        "evidence": [
+          {
+            "position": "5,2,5",
+            "before": "minecraft:detector_rail[powered=true,shape=east_west,waterlogged=false]",
+            "after": "minecraft:detector_rail[powered=false,shape=east_west,waterlogged=false]"
+          }
+        ],
+        "auxiliaryExact": false,
+        "certainty": "cause_not_proven"
+      }
+    ],
+    "specialBlocks": {
+      "minecraft:chest": 2,
+      "minecraft:hopper": 1,
+      "minecraft:comparator": 5,
+      "minecraft:rail": 1,
+      "minecraft:detector_rail": 1
+    },
+    "entities": [
+      {
+        "id": "minecraft:hopper_minecart",
+        "pos": [
+          -2.115000009536743,
+          2.0625,
+          -2.5
+        ]
+      }
+    ]
+  },
+  {
+    "id": "existing-trap2a",
+    "title": "2×2 活板门 A",
+    "status": "support_or_destroy_loss",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "support_loss_or_piston_destruction",
+        "evidence": [
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 94,
+            "previousState": "minecraft:repeater[delay=1,facing=north,locked=false,powered=false]",
+            "state": "minecraft:air",
+            "x": 1,
+            "y": 0,
+            "z": 1
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 106,
+            "previousState": "minecraft:redstone_wire[east=none,north=none,power=0,south=side,west=side]",
+            "state": "minecraft:air",
+            "x": 1,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 144,
+            "previousState": "minecraft:redstone_wire[east=side,north=none,power=0,south=up,west=none]",
+            "state": "minecraft:air",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 431,
+            "previousState": "minecraft:repeater[delay=1,facing=south,locked=false,powered=false]",
+            "state": "minecraft:air",
+            "x": 1,
+            "y": 0,
+            "z": 6
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 444,
+            "previousState": "minecraft:redstone_wire[east=none,north=side,power=0,south=none,west=side]",
+            "state": "minecraft:air",
+            "x": 1,
+            "y": 0,
+            "z": 7
+          },
+          {
+            "cause": "neighbor_support_loss",
+            "microStep": 482,
+            "previousState": "minecraft:redstone_wire[east=side,north=up,power=0,south=none,west=none]",
+            "state": "minecraft:air",
+            "x": 0,
+            "y": 0,
+            "z": 7
+          }
+        ],
+        "certainty": "observed_not_all_are_engine_errors"
+      },
+      {
+        "cause": "persistent_state_difference",
+        "count": 8,
+        "evidence": [
+          {
+            "position": "0,0,0",
+            "before": "minecraft:redstone_wire[east=side,north=none,power=0,south=up,west=none]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "1,0,0",
+            "before": "minecraft:redstone_wire[east=none,north=none,power=0,south=side,west=side]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "1,0,1",
+            "before": "minecraft:repeater[delay=1,facing=north,locked=false,powered=false]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "1,0,6",
+            "before": "minecraft:repeater[delay=1,facing=south,locked=false,powered=false]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "0,0,7",
+            "before": "minecraft:redstone_wire[east=side,north=up,power=0,south=none,west=none]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "1,0,7",
+            "before": "minecraft:redstone_wire[east=none,north=side,power=0,south=none,west=side]",
+            "after": "minecraft:air"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      }
+    ],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "existing-trap2b",
+    "title": "2×2 活板门 B",
+    "status": "not_reversible",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "persistent_state_difference",
+        "count": 4,
+        "evidence": [
+          {
+            "position": "1,0,4",
+            "before": "minecraft:dark_oak_trapdoor[facing=west,half=top,open=true,powered=true,waterlogged=false]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "1,1,4",
+            "before": "minecraft:piston_head[facing=down,short=false,type=sticky]",
+            "after": "minecraft:dark_oak_trapdoor[facing=west,half=top,open=false,powered=false,waterlogged=false]"
+          },
+          {
+            "position": "2,1,4",
+            "before": "minecraft:dark_oak_trapdoor[facing=east,half=top,open=true,powered=true,waterlogged=false]",
+            "after": "minecraft:dark_oak_trapdoor[facing=east,half=top,open=false,powered=false,waterlogged=false]"
+          },
+          {
+            "position": "1,2,4",
+            "before": "minecraft:sticky_piston[extended=true,facing=down]",
+            "after": "minecraft:sticky_piston[extended=false,facing=down]"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      }
+    ],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "existing-stairsecret",
+    "title": "楼梯秘密入口",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {
+      "minecraft:structure_block": 1
+    },
+    "entities": []
+  },
+  {
+    "id": "existing-floorstairs",
+    "title": "地板隐藏楼梯",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {
+      "minecraft:note_block": 4,
+      "minecraft:hopper": 1
+    },
+    "entities": []
+  },
+  {
+    "id": "existing-blackm-fast4",
+    "title": "BlackM 0.25 秒 4×4",
+    "status": "input_unconfirmed",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "external_input_unconfirmed",
+        "certainty": "needs_source_instructions"
+      },
+      {
+        "cause": "persistent_state_difference",
+        "count": 1,
+        "evidence": [
+          {
+            "position": "0,1,0",
+            "before": "minecraft:note_block[instrument=harp,note=0,powered=false]",
+            "after": "minecraft:note_block[instrument=harp,note=2,powered=false]"
+          }
+        ],
+        "auxiliaryExact": false,
+        "certainty": "cause_not_proven"
+      }
+    ],
+    "specialBlocks": {
+      "minecraft:note_block": 16,
+      "minecraft:activator_rail": 3,
+      "minecraft:water_cauldron": 8,
+      "minecraft:hopper": 7,
+      "minecraft:comparator": 24,
+      "minecraft:detector_rail": 2,
+      "minecraft:waxed_weathered_copper_bulb": 4,
+      "minecraft:barrel": 1
+    },
+    "entities": [
+      {
+        "id": "minecraft:minecart",
+        "pos": [
+          12.5,
+          3,
+          0.5
+        ]
+      },
+      {
+        "id": "minecraft:minecart",
+        "pos": [
+          5.5,
+          3,
+          0.5
+        ]
+      },
+      {
+        "id": "minecraft:item",
+        "pos": [
+          3.175897842455697,
+          1,
+          4.2825698661145
+        ]
+      },
+      {
+        "id": "minecraft:item",
+        "pos": [
+          3.0953018748696763,
+          2,
+          3.8493485710209825
+        ]
+      },
+      {
+        "id": "minecraft:item",
+        "pos": [
+          14.574374630665147,
+          2,
+          3.261515371580799
+        ]
+      },
+      {
+        "id": "minecraft:item",
+        "pos": [
+          13.206862915426655,
+          3.125,
+          3.557779896082934
+        ]
+      }
+    ]
+  },
+  {
+    "id": "existing-space-fast4",
+    "title": "SpaceWalker / G4me4u 瞬时 4×4",
+    "status": "input_unconfirmed",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "external_input_unconfirmed",
+        "certainty": "needs_source_instructions"
+      },
+      {
+        "cause": "persistent_state_difference",
+        "count": 240,
+        "evidence": [
+          {
+            "position": "2,-5,-6",
+            "before": "minecraft:redstone_wire[east=side,north=none,power=0,south=up,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=none,power=15,south=up,west=side]"
+          },
+          {
+            "position": "3,-5,-6",
+            "before": "minecraft:detector_rail[powered=false,shape=north_south,waterlogged=false]",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "4,-5,-6",
+            "before": "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=side]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+          },
+          {
+            "position": "1,-5,-5",
+            "before": "minecraft:redstone_block",
+            "after": "minecraft:air"
+          },
+          {
+            "position": "4,-5,-5",
+            "before": "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]",
+            "after": "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=side]"
+          },
+          {
+            "position": "3,-5,-4",
+            "before": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=none]",
+            "after": "minecraft:redstone_wire[east=side,north=side,power=0,south=none,west=none]"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      },
+      {
+        "cause": "old_mechanism_version",
+        "dataVersion": 1976,
+        "certainty": "version_semantics_requires_comparison"
+      }
+    ],
+    "specialBlocks": {
+      "minecraft:activator_rail": 20,
+      "minecraft:detector_rail": 10,
+      "minecraft:furnace": 20,
+      "minecraft:comparator": 24,
+      "minecraft:hopper": 4,
+      "minecraft:powered_rail": 2
+    },
+    "entities": []
+  },
+  {
+    "id": "existing-algi-fast6",
+    "title": "Algi / Yendari 0.75 秒 6×6",
+    "status": "input_unconfirmed",
+    "fullDoorwayVerified": false,
+    "findings": [
+      {
+        "cause": "external_input_unconfirmed",
+        "certainty": "needs_source_instructions"
+      },
+      {
+        "cause": "persistent_state_difference",
+        "count": 1,
+        "evidence": [
+          {
+            "position": "5,0,6",
+            "before": "minecraft:note_block[instrument=harp,note=0,powered=false]",
+            "after": "minecraft:note_block[instrument=harp,note=2,powered=false]"
+          }
+        ],
+        "auxiliaryExact": true,
+        "certainty": "cause_not_proven"
+      },
+      {
+        "cause": "old_mechanism_version",
+        "dataVersion": 2580,
+        "certainty": "version_semantics_requires_comparison"
+      }
+    ],
+    "specialBlocks": {
+      "minecraft:note_block": 124,
+      "minecraft:hopper": 85,
+      "minecraft:powered_rail": 20,
+      "minecraft:comparator": 84,
+      "minecraft:water_cauldron": 21,
+      "minecraft:scaffolding": 26,
+      "minecraft:sand": 29,
+      "minecraft:barrel": 18,
+      "minecraft:furnace": 3,
+      "minecraft:trapped_chest": 42,
+      "minecraft:composter": 6,
+      "minecraft:dropper": 3,
+      "minecraft:detector_rail": 1
+    },
+    "entities": []
+  },
+  {
+    "id": "existing-avogaado-ten-1",
+    "title": "avogaado-ten-1",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {
+      "minecraft:note_block": 47,
+      "minecraft:powered_rail": 16,
+      "minecraft:detector_rail": 10,
+      "minecraft:comparator": 10,
+      "minecraft:composter": 10,
+      "minecraft:sand": 8
+    },
+    "entities": []
+  },
+  {
+    "id": "existing-avogaado-ten-2",
+    "title": "5×3 瞬时门（合集）",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {
+      "minecraft:note_block": 72,
+      "minecraft:detector_rail": 7,
+      "minecraft:scaffolding": 1,
+      "minecraft:composter": 7,
+      "minecraft:comparator": 11,
+      "minecraft:barrel": 2
+    },
+    "entities": []
+  },
+  {
+    "id": "existing-avogaado-ten-3",
+    "title": "5×5 瞬时门（合集）",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {
+      "minecraft:note_block": 16,
+      "minecraft:comparator": 7,
+      "minecraft:composter": 5,
+      "minecraft:barrel": 2,
+      "minecraft:tripwire_hook": 1,
+      "minecraft:activator_rail": 1,
+      "minecraft:detector_rail": 1
+    },
+    "entities": []
+  },
+  {
+    "id": "existing-avogaado-ten-4",
+    "title": "3×3 瞬时门（合集）",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {
+      "minecraft:powered_rail": 1,
+      "minecraft:note_block": 5,
+      "minecraft:detector_rail": 2
+    },
+    "entities": []
+  },
+  {
+    "id": "existing-avogaado-ten-5",
+    "title": "avogaado-ten-5",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {
+      "minecraft:note_block": 10,
+      "minecraft:barrel": 1,
+      "minecraft:comparator": 2,
+      "minecraft:detector_rail": 1,
+      "minecraft:powered_rail": 2,
+      "minecraft:composter": 2,
+      "minecraft:dropper": 1
+    },
+    "entities": []
+  },
+  {
+    "id": "existing-avogaado-ten-6",
+    "title": "3×3 十字瞬时门（合集）",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {
+      "minecraft:note_block": 4
+    },
+    "entities": []
+  },
+  {
+    "id": "existing-avogaado-ten-7",
+    "title": "2×2 无痕瞬时门（合集）",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {
+      "minecraft:note_block": 7,
+      "minecraft:sand": 1
+    },
+    "entities": []
+  },
+  {
+    "id": "existing-avogaado-ten-8",
+    "title": "2×2 瞬时门（合集）",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {
+      "minecraft:note_block": 1
+    },
+    "entities": []
+  },
+  {
+    "id": "existing-avogaado-ten-9",
+    "title": "1×1 瞬时门（合集）",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "existing-theb0b-glass2",
+    "title": "theb0b 2×2 玻璃瞬时门",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {
+      "minecraft:composter": 2,
+      "minecraft:tripwire_hook": 1,
+      "minecraft:note_block": 3,
+      "minecraft:comparator": 2,
+      "minecraft:hopper": 4
+    },
+    "entities": []
+  },
+  {
+    "id": "existing-avogaado-fast5x3",
+    "title": "avogaado 5×3 瞬时门",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {
+      "minecraft:note_block": 72,
+      "minecraft:detector_rail": 7,
+      "minecraft:composter": 7,
+      "minecraft:comparator": 11,
+      "minecraft:barrel": 2,
+      "minecraft:scaffolding": 1
+    },
+    "entities": []
+  },
+  {
+    "id": "existing-lumendo-fast3",
+    "title": "lumendo-fast3",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {
+      "minecraft:note_block": 7,
+      "minecraft:scaffolding": 2,
+      "minecraft:dropper": 1,
+      "minecraft:comparator": 1,
+      "minecraft:hopper": 2,
+      "minecraft:activator_rail": 2
+    },
+    "entities": []
+  },
+  {
+    "id": "existing-reden-33pidibang-1",
+    "title": "pidibang 3×3 活塞门",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {},
+    "entities": []
+  },
+  {
+    "id": "existing-reden-44pdb-1",
+    "title": "pidibang 4×4 蜂蜜活塞门",
+    "status": "repeat20_pass",
+    "fullDoorwayVerified": false,
+    "findings": [],
+    "specialBlocks": {},
+    "entities": []
+  }
+]

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "mcbuild-16345",
+    "title": "Hades Vault",
+    "source": "https://mcbuild.org/schematics/16345:hades-vault",
+    "error": "方块状态解析失败: 26.1.2 不存在方块状态: minecraft:chain {\"axis\": \"y\", \"waterlogged\": \"false\"}",
+    "phase": "structure_import"
+  },
+  {
+    "id": "mcbuild-16307",
+    "title": "Pandora's Vault",
+    "source": "https://mcbuild.org/schematics/16307:pandora's-vault",
+    "error": "Maximum call stack size exceeded",
+    "phase": "benchmark_deduplication"
+  },
+  {
+    "id": "mcbuild-13137",
+    "title": "Tower Gate (ZeroHero1458)",
+    "source": "https://mcbuild.org/schematics/13137:tower-gate-(zerohero1458)",
+    "error": "方块状态解析失败: 26.1.2 不存在方块状态: minecraft:cobblestone_wall {\"east\": \"false\", \"north\": \"false\", \"south\": \"false\", \"up\": \"false\", \"waterlogged\": \"false\", \"west\": \"false\"}",
+    "phase": "structure_import"
+  },
+  {
+    "id": "mcbuild-15381",
+    "title": "Frigate",
+    "source": "https://mcbuild.org/schematics/15381:frigate",
+    "error": "方块状态解析失败: 26.1.2 不存在方块状态: minecraft:cobblestone_wall {\"east\": \"false\", \"north\": \"false\", \"south\": \"false\", \"up\": \"false\", \"waterlogged\": \"false\", \"west\": \"false\"}",
+    "phase": "structure_import"
+  },
+  {
+    "id": "mcbuild-13708",
+    "title": "Magic Wall gate (1.12.2)",
+    "source": "https://mcbuild.org/schematics/13708:magic-wall-gate-(1.12.2)",
+    "error": "方块状态解析失败: 26.1.2 不存在方块状态: minecraft:cobblestone_wall {\"east\": \"false\", \"north\": \"false\", \"south\": \"false\", \"up\": \"false\", \"waterlogged\": \"false\", \"west\": \"false\"}",
+    "phase": "structure_import"
+  },
+  {
+    "id": "mcbuild-10569",
+    "title": "Castle gate",
+    "source": "https://mcbuild.org/schematics/10569:castle-gate",
+    "error": "方块状态解析失败: 26.1.2 不存在方块状态: minecraft:cobblestone_wall {\"east\": \"false\", \"north\": \"false\", \"south\": \"false\", \"up\": \"false\", \"waterlogged\": \"false\", \"west\": \"false\"}",
+    "phase": "structure_import"
+  },
+  {
+    "id": "mcbuild-8807",
+    "title": "Medieval Castle Redstone lift and Hidden Doors",
+    "source": "https://mcbuild.org/schematics/8807:medieval-castle-redstone-lift-and-hidden-doors",
+    "error": "方块状态解析失败: 26.1.2 不存在方块状态: minecraft:cobblestone_wall {\"east\": \"false\", \"north\": \"false\", \"south\": \"false\", \"up\": \"false\", \"waterlogged\": \"false\", \"west\": \"false\"}",
+    "phase": "structure_import"
+  },
+  {
+    "id": "phantom-portale-decorad-ba55znrd",
+    "title": "Decorated Portals with Redstone Door",
+    "source": "https://market.phantom-node.com/post/portale-decorad-ba55znrd",
+    "error": "方块状态解析失败: 26.1.2 不存在方块状态: minecraft:chain {\"axis\": \"y\", \"waterlogged\": \"false\"}",
+    "phase": "structure_import"
+  },
+  {
+    "id": "phantom-astral-rift-sta-k5vxuzts",
+    "title": "Circular Nether Portal | ASTRAL RIFT STARGATE | 100% Survival-Ready 1.17.1 - 26.3",
+    "source": "https://market.phantom-node.com/post/astral-rift-sta-k5vxuzts",
+    "error": "方块状态解析失败: 26.1.2 不存在方块状态: minecraft:chain {\"axis\": \"y\", \"waterlogged\": \"false\"}",
+    "phase": "structure_import"
+  },
+  {
+    "id": "phantom-puerta-de-fanta-k6c3pdiv",
+    "title": "Fantasy Gate",
+    "source": "https://market.phantom-node.com/post/puerta-de-fanta-k6c3pdiv",
+    "error": "方块状态解析失败: 26.1.2 不存在方块状态: minecraft:chain {\"axis\": \"y\", \"waterlogged\": \"false\"}",
+    "phase": "structure_import"
+  },
+  {
+    "id": "phantom-puerta-torii-ja-f9blhrgo",
+    "title": "Japanese Torii Gate",
+    "source": "https://market.phantom-node.com/post/puerta-torii-ja-f9blhrgo",
+    "error": "方块状态解析失败: 26.1.2 不存在方块状态: minecraft:chain {\"axis\": \"y\", \"waterlogged\": \"false\"}",
+    "phase": "structure_import"
+  },
+  {
+    "id": "phantom-japanese-style-7cs04eg0",
+    "title": "Japanese-style Portal and Base Entrance",
+    "source": "https://market.phantom-node.com/post/japanese-style-7cs04eg0",
+    "error": "方块状态解析失败: 26.1.2 不存在方块状态: minecraft:grass {}",
+    "phase": "structure_import"
+  }
+]

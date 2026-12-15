@@ -1,0 +1,435 @@
+[
+  {
+    "id": "mcbuild-16520",
+    "title": "Doorbell",
+    "reason": "no_piston",
+    "source": "https://mcbuild.org/schematics/16520:doorbell"
+  },
+  {
+    "id": "mcbuild-5851",
+    "title": "Pay system/Security door",
+    "reason": "no_piston",
+    "source": "https://mcbuild.org/schematics/5851:pay-system/security-door"
+  },
+  {
+    "id": "mcbuild-4748",
+    "title": "Castle Gate 2.0",
+    "reason": "no_piston",
+    "source": "https://mcbuild.org/schematics/4748:castle-gate-2.0"
+  },
+  {
+    "id": "mcbuild-5199",
+    "title": "Digital code for redstone system (door, piston, etc)",
+    "reason": "no_piston",
+    "source": "https://mcbuild.org/schematics/5199:digital-code-for-redstone-system-(door,-piston,-etc)"
+  },
+  {
+    "id": "mcbuild-4647",
+    "title": "Automatic Door Vertical Design",
+    "reason": "no_piston",
+    "source": "https://mcbuild.org/schematics/4647:automatic-door-vertical-design"
+  },
+  {
+    "id": "mcbuild-12941",
+    "title": "button door system",
+    "reason": "no_piston",
+    "source": "https://mcbuild.org/schematics/12941:button-door-system"
+  },
+  {
+    "id": "mcbuild-2926",
+    "title": "Stargate",
+    "reason": "no_piston",
+    "source": "https://mcbuild.org/schematics/2926:stargate"
+  },
+  {
+    "id": "mcbuild-245",
+    "title": "Door with security",
+    "reason": "no_piston",
+    "source": "https://mcbuild.org/schematics/245:door-with-security"
+  },
+  {
+    "id": "mcbuild-7359",
+    "title": "Indestructible Iron Door",
+    "reason": "no_piston",
+    "source": "https://mcbuild.org/schematics/7359:indestructible-iron-door"
+  },
+  {
+    "id": "mcbuild-16517",
+    "title": "Lava protection of the entrance of the house",
+    "reason": "no_piston",
+    "source": "https://mcbuild.org/schematics/16517:lava-protection-of-the-entrance-of-the-house"
+  },
+  {
+    "id": "mcbuild-10556",
+    "title": "Japan Door",
+    "reason": "no_piston",
+    "source": "https://mcbuild.org/schematics/10556:japan-door"
+  },
+  {
+    "id": "mcbuild-4103",
+    "title": "Vault boy",
+    "reason": "no_piston",
+    "source": "https://mcbuild.org/schematics/4103:vault-boy"
+  },
+  {
+    "id": "mcbuild-6548",
+    "title": "Esher Vault Arena",
+    "reason": "no_piston",
+    "source": "https://mcbuild.org/schematics/6548:esher-vault-arena"
+  },
+  {
+    "id": "mcbuild-5676",
+    "title": "IceVault",
+    "reason": "no_piston",
+    "source": "https://mcbuild.org/schematics/5676:icevault"
+  },
+  {
+    "id": "mcbuild-11901",
+    "title": "Small Faction Storage Vault",
+    "reason": "no_piston",
+    "source": "https://mcbuild.org/schematics/11901:small-faction-storage-vault"
+  },
+  {
+    "id": "mcbuild-3045",
+    "title": "small bank with vault",
+    "reason": "no_piston",
+    "source": "https://mcbuild.org/schematics/3045:small-bank-with-vault"
+  },
+  {
+    "id": "mcbuild-14553",
+    "title": "Tower of gold bank vault",
+    "reason": "no_piston",
+    "source": "https://mcbuild.org/schematics/14553:tower-of-gold-bank-vault"
+  },
+  {
+    "id": "mcbuild-17318",
+    "title": "VAULT",
+    "reason": "no_piston",
+    "source": "https://mcbuild.org/schematics/17318:vault"
+  },
+  {
+    "id": "mcbuild-11281",
+    "title": "Asian Gate",
+    "reason": "no_piston",
+    "source": "https://mcbuild.org/schematics/11281:asian-gate"
+  },
+  {
+    "id": "mcbuild-202",
+    "title": "Tudor Gatehouse",
+    "reason": "no_piston",
+    "source": "https://mcbuild.org/schematics/202:tudor-gatehouse"
+  },
+  {
+    "id": "mcbuild-9569",
+    "title": "Royal Navy Merchant Frigate",
+    "reason": "no_piston",
+    "source": "https://mcbuild.org/schematics/9569:royal-navy-merchant-frigate"
+  },
+  {
+    "id": "mcbuild-16950",
+    "title": "Asian Gate",
+    "reason": "no_piston",
+    "source": "https://mcbuild.org/schematics/16950:asian-gate"
+  },
+  {
+    "id": "phantom-corridor-module-r0584g0h",
+    "title": "Corridor Module with Turn and Door",
+    "reason": "no_piston",
+    "source": "https://market.phantom-node.com/post/corridor-module-r0584g0h"
+  },
+  {
+    "id": "phantom-puerta-medieval-0fg3h7or",
+    "title": "⚒️Giant Medieval Gate ⚒️",
+    "reason": "no_piston",
+    "source": "https://market.phantom-node.com/post/puerta-medieval-0fg3h7or"
+  },
+  {
+    "id": "phantom-puerta-de-garaj-evgcihdo",
+    "title": "Functional Garage Door with Commands",
+    "reason": "no_piston",
+    "source": "https://market.phantom-node.com/post/puerta-de-garaj-evgcihdo"
+  },
+  {
+    "id": "phantom-giant-japanese-i9ldm6ph",
+    "title": "Giant Japanese Torii Gate",
+    "reason": "no_piston",
+    "source": "https://market.phantom-node.com/post/giant-japanese-i9ldm6ph"
+  },
+  {
+    "id": "phantom-medieval-gateho-irmuirsx",
+    "title": "Medieval Gatehouse",
+    "reason": "no_piston",
+    "source": "https://market.phantom-node.com/post/medieval-gateho-irmuirsx"
+  },
+  {
+    "id": "phantom-sandstone-gate-j0j0x6pp",
+    "title": "Sandstone Gate",
+    "reason": "no_piston",
+    "source": "https://market.phantom-node.com/post/sandstone-gate-j0j0x6pp"
+  },
+  {
+    "id": "phantom-la-puerta-hacia-2qbmaeea",
+    "title": "The Gate to Heaven - Portal Decoration",
+    "reason": "no_piston",
+    "source": "https://market.phantom-node.com/post/la-puerta-hacia-2qbmaeea"
+  },
+  {
+    "id": "phantom-gran-puerta-pri-9uxp5eb1",
+    "title": "Grand Main Entrance Gate",
+    "reason": "no_piston",
+    "source": "https://market.phantom-node.com/post/gran-puerta-pri-9uxp5eb1"
+  },
+  {
+    "id": "phantom-gran-puerta-de-hrr3gmvv",
+    "title": "Dwarf Gate",
+    "reason": "no_piston",
+    "source": "https://market.phantom-node.com/post/gran-puerta-de-hrr3gmvv"
+  },
+  {
+    "id": "phantom-puerta-grande-p-kfgmm6bo",
+    "title": "Large Las Ventas Bullring Gate. Pixel art",
+    "reason": "no_piston",
+    "source": "https://market.phantom-node.com/post/puerta-grande-p-kfgmm6bo"
+  },
+  {
+    "id": "phantom-japanese-torii-13plhbq8",
+    "title": "Japanese Torii Gate",
+    "reason": "no_piston",
+    "source": "https://market.phantom-node.com/post/japanese-torii-13plhbq8"
+  },
+  {
+    "id": "phantom-nether-portal-g-jnftbzaq",
+    "title": "Nether Portal Gate",
+    "reason": "no_piston",
+    "source": "https://market.phantom-node.com/post/nether-portal-g-jnftbzaq"
+  },
+  {
+    "id": "phantom-porton-mediano-so9hlnpo",
+    "title": "Medium Gray Gothic/Medieval Gate",
+    "reason": "no_piston",
+    "source": "https://market.phantom-node.com/post/porton-mediano-so9hlnpo"
+  },
+  {
+    "id": "phantom-portn-de-piedra-myn5c11v",
+    "title": "🏛️ High Guard Stone Gate",
+    "reason": "no_piston",
+    "source": "https://market.phantom-node.com/post/portn-de-piedra-myn5c11v"
+  },
+  {
+    "id": "phantom-el-gran-portn-l-eg16rjtm",
+    "title": "🛡️ The Great Gate: The Entrance to the Fortress",
+    "reason": "no_piston",
+    "source": "https://market.phantom-node.com/post/el-gran-portn-l-eg16rjtm"
+  },
+  {
+    "id": "phantom-wall-entrance-2482vsn3",
+    "title": "Wall Entrance",
+    "reason": "no_piston",
+    "source": "https://market.phantom-node.com/post/wall-entrance-2482vsn3"
+  },
+  {
+    "id": "phantom-pale-oak-torii-fyi2bev7",
+    "title": "Pale Oak Torii Gate Nether Portal",
+    "reason": "no_piston",
+    "source": "https://market.phantom-node.com/post/pale-oak-torii-fyi2bev7"
+  },
+  {
+    "id": "phantom-japanse-red-tor-nvyubpxx",
+    "title": "Japanse Red Tori Gate",
+    "reason": "no_piston",
+    "source": "https://market.phantom-node.com/post/japanse-red-tor-nvyubpxx"
+  },
+  {
+    "id": "phantom-trading-hall-em-69mz2k18",
+    "title": "TRADING HALL | EMERALD SOVEREIGN | Futuristic Trade Citadel and Vault [1.17.1 - 26.3+]",
+    "reason": "no_piston",
+    "source": "https://market.phantom-node.com/post/trading-hall-em-69mz2k18"
+  },
+  {
+    "id": "phantom-bveda-del-nethe-00xabtkn",
+    "title": "Nether Vault - interior (Nether side)",
+    "reason": "no_piston",
+    "source": "https://market.phantom-node.com/post/bveda-del-nethe-00xabtkn"
+  },
+  {
+    "id": "phantom-bveda-del-nethe-jg7p8hkb",
+    "title": "Nether Vault - Interior",
+    "reason": "no_piston",
+    "source": "https://market.phantom-node.com/post/bveda-del-nethe-jg7p8hkb"
+  },
+  {
+    "id": "existing-kwipla4",
+    "title": "Kwipla 紧凑 4×4",
+    "reason": "same_rotated_structure",
+    "duplicateOf": "phantom-puerta-4x4-muy-478k0jzd",
+    "source": "https://market.phantom-node.com/post/puerta-4x4-muy-478k0jzd"
+  },
+  {
+    "id": "existing-reox2",
+    "title": "Reox 2×2 自动门",
+    "reason": "same_rotated_structure",
+    "duplicateOf": "phantom-puerta-automtic-p4bbqbvh",
+    "source": "https://market.phantom-node.com/post/puerta-automtic-p4bbqbvh"
+  },
+  {
+    "id": "existing-compact3",
+    "title": "紧凑 3×3 门",
+    "reason": "same_rotated_structure",
+    "duplicateOf": "phantom-la-puerta-3x3-m-2mxtun5j",
+    "source": "https://market.phantom-node.com/post/la-puerta-3x3-m-2mxtun5j"
+  },
+  {
+    "id": "existing-large8v2",
+    "title": "8×4 门 V2",
+    "reason": "same_rotated_structure",
+    "duplicateOf": "phantom-puerta-de-8x4-v-3luxsj7d",
+    "source": "https://market.phantom-node.com/post/puerta-de-8x4-v-3luxsj7d"
+  },
+  {
+    "id": "existing-large8v1",
+    "title": "8×4 门 V1",
+    "reason": "same_rotated_structure",
+    "duplicateOf": "phantom-puerta-de-8x4-x7qwfloo",
+    "source": "https://market.phantom-node.com/post/puerta-de-8x4-x7qwfloo"
+  },
+  {
+    "id": "existing-stair2x1",
+    "title": "2×1 楼梯隐藏门",
+    "reason": "same_rotated_structure",
+    "duplicateOf": "phantom-2x1-puerta-secr-3nkmh06a",
+    "source": "https://market.phantom-node.com/post/2x1-puerta-secr-3nkmh06a"
+  },
+  {
+    "id": "existing-double7x8",
+    "title": "双联 7×8 红石门",
+    "reason": "same_rotated_structure",
+    "duplicateOf": "phantom-double-7x8-reds-bo932jgi",
+    "source": "https://market.phantom-node.com/post/double-7x8-reds-bo932jgi"
+  },
+  {
+    "id": "existing-mcbuild-7864",
+    "title": "2x2 seamless flush piston door [updated in description]",
+    "reason": "same_rotated_structure",
+    "duplicateOf": "mcbuild-7864",
+    "source": "https://mcbuild.org/schematics/7864:2x2-seamless-flush-piston-door-%5Bupdated-in-description%5D"
+  },
+  {
+    "id": "existing-mcbuild-12435",
+    "title": "3x3 Piston Door",
+    "reason": "same_rotated_structure",
+    "duplicateOf": "mcbuild-12435",
+    "source": "https://mcbuild.org/schematics/12435:3x3-piston-door"
+  },
+  {
+    "id": "existing-mcbuild-1826",
+    "title": "FAST 4x4 Vault Door",
+    "reason": "same_rotated_structure",
+    "duplicateOf": "mcbuild-1826",
+    "source": "https://mcbuild.org/schematics/1826:fast-4x4-vault-door"
+  },
+  {
+    "id": "existing-mcbuild-13796",
+    "title": "6x6 Piston door",
+    "reason": "same_rotated_structure",
+    "duplicateOf": "mcbuild-13796",
+    "source": "https://mcbuild.org/schematics/13796:6x6-piston-door"
+  },
+  {
+    "id": "existing-mcbuild-595",
+    "title": "Compact Easy Piston Door",
+    "reason": "same_rotated_structure",
+    "duplicateOf": "mcbuild-595",
+    "source": "https://mcbuild.org/schematics/595:compact-easy-piston-door"
+  },
+  {
+    "id": "existing-mcbuild-13056",
+    "title": "Piston Door 2x3",
+    "reason": "same_rotated_structure",
+    "duplicateOf": "mcbuild-13056",
+    "source": "https://mcbuild.org/schematics/13056:piston-door-2x3"
+  },
+  {
+    "id": "existing-mcbuild-12379",
+    "title": "3x3 Piston Door FAST!!!!!",
+    "reason": "same_rotated_structure",
+    "duplicateOf": "mcbuild-12379",
+    "source": "https://mcbuild.org/schematics/12379:3x3-piston-door-fast!!!!!"
+  },
+  {
+    "id": "existing-mcbuild-9370",
+    "title": "3by3 spiral piston door",
+    "reason": "same_rotated_structure",
+    "duplicateOf": "mcbuild-9370",
+    "source": "https://mcbuild.org/schematics/9370:3by3-spiral-piston-door"
+  },
+  {
+    "id": "existing-mcbuild-17355",
+    "title": "3x3piston door",
+    "reason": "same_rotated_structure",
+    "duplicateOf": "mcbuild-17355",
+    "source": "https://mcbuild.org/schematics/17355:3x3piston-door"
+  },
+  {
+    "id": "existing-mcbuild-1395",
+    "title": "3x3 completely hidden piston door",
+    "reason": "same_rotated_structure",
+    "duplicateOf": "mcbuild-1395",
+    "source": "https://mcbuild.org/schematics/1395:3x3-completely-hidden-piston-door"
+  },
+  {
+    "id": "existing-mcbuild-4786",
+    "title": "triple piston door for hidden room",
+    "reason": "same_rotated_structure",
+    "duplicateOf": "mcbuild-4786",
+    "source": "https://mcbuild.org/schematics/4786:triple-piston-door-for-hidden-room"
+  },
+  {
+    "id": "existing-mcbuild-9065",
+    "title": "Piston Door",
+    "reason": "same_rotated_structure",
+    "duplicateOf": "mcbuild-9065",
+    "source": "https://mcbuild.org/schematics/9065:piston-door"
+  },
+  {
+    "id": "existing-mcbuild-308",
+    "title": "simple piston door",
+    "reason": "same_rotated_structure",
+    "duplicateOf": "mcbuild-308",
+    "source": "https://mcbuild.org/schematics/308:simple-piston-door"
+  },
+  {
+    "id": "existing-mcbuild-1571",
+    "title": "Double 2 Ground Piston Door",
+    "reason": "same_rotated_structure",
+    "duplicateOf": "mcbuild-1571",
+    "source": "https://mcbuild.org/schematics/1571:double-2-ground-piston-door"
+  },
+  {
+    "id": "existing-mcbuild-687",
+    "title": "Simple Piston Door",
+    "reason": "same_rotated_structure",
+    "duplicateOf": "mcbuild-687",
+    "source": "https://mcbuild.org/schematics/687:simple-piston-door"
+  },
+  {
+    "id": "existing-blackm-fast4",
+    "title": "BlackM 0.25 秒 4×4",
+    "reason": "same_rotated_structure",
+    "duplicateOf": "existing-blackm-fast4",
+    "source": "https://www.reddit.com/r/redstone/comments/1jruxv2/"
+  },
+  {
+    "id": "existing-space-fast4",
+    "title": "SpaceWalker / G4me4u 瞬时 4×4",
+    "reason": "same_rotated_structure",
+    "duplicateOf": "existing-space-fast4",
+    "source": "https://www.reddit.com/r/redstone/comments/eb9a0j/"
+  },
+  {
+    "id": "existing-algi-fast6",
+    "title": "Algi / Yendari 0.75 秒 6×6",
+    "reason": "same_rotated_structure",
+    "duplicateOf": "existing-algi-fast6",
+    "source": "https://www.youtube.com/watch?v=rUT7qwURCNI"
+  }
+]
